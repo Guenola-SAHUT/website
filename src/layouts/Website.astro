@@ -16,12 +16,14 @@ const { title, description, heading = title, image, structuredData = [] } = Astr
 const site = Astro.site!;
 const canonical = new URL(Astro.url.pathname, site);
 const name = 'Guénola SAHUT';
+const contactEmail = 'guenola@guenola-sahut.fr';
 const pageTitle = `${title} | ${name}`;
 const person = {
   '@type': 'Person',
   '@id': new URL(sitePath('/moi#guenola-sahut'), site).href,
   name,
   jobTitle: 'Peintre',
+  email: contactEmail,
   url: new URL(sitePath('/moi'), site).href,
 };
 const json = JSON.stringify({ '@context': 'https://schema.org', '@graph': [person, ...structuredData] })
@@ -31,8 +33,6 @@ const navigation = (await getCollection('pages', ({ id }) =>
   ['huile/index', 'aquarelle/index', 'sanguine', 'stages', 'moi'].includes(id)))
   .sort((first, second) => first.data.order - second.data.order);
 
-// To be confirmed with Guénola before publication.
-const contactEmail: string | null = null;
 ---
 
 <!doctype html>
@@ -83,7 +83,7 @@ const contactEmail: string | null = null;
       <div class="container footer-content">
         <address>
           <a href="tel:+33679644880">06 79 64 48 80</a>
-          {contactEmail ? <a href={`mailto:${contactEmail}`}>{contactEmail}</a> : <span>Adresse e-mail à confirmer</span>}
+          <a href={`mailto:${contactEmail}`}>{contactEmail}</a>
         </address>
         <a href={sitePath('/terms')}>Conditions générales de vente</a>
       </div>

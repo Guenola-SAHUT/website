@@ -51,7 +51,6 @@ Set these as Actions repository variables when the domain moves. Use the same va
 
 ## Open choices
 
-- Confirm the public email address. Until then, the site shows the public phone number and a placeholder for the email.
 - Choose how visitors send workshop and artwork enquiries. The static site has no enquiry form.
 - Choose the newsletter service and how visitors subscribe. The static site has no subscription form.
 - Confirm the terms of sale before the domain moves. The `/terms` page retains the legacy template, including its English clauses.
