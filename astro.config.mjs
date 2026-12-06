@@ -12,10 +12,14 @@ const prefixMarkdownLinks = {
   },
 };
 
+const homepage = new URL(sitePath('/'), site).href;
+
 export default defineConfig({
   site,
   base,
-  integrations: [sitemap(), {
+  integrations: [sitemap({
+    serialize: (entry) => entry.url === homepage.slice(0, -1) ? { ...entry, url: homepage } : entry,
+  }), {
     name: 'allow-local-artwork',
     hooks: {
       'astro:config:setup': ({ command, updateConfig }) => {
