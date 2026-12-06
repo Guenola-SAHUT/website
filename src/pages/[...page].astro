@@ -1,0 +1,101 @@
+---
+import { getCollection, render, type CollectionEntry } from 'astro:content';
+import type { GetStaticPaths } from 'astro';
+import Gallery from '../components/Gallery.astro';
+import SeriesLinks from '../components/SeriesLinks.astro';
+import Website from '../layouts/Website.astro';
+import { getArtwork, seriesName, seriesPath, techniqueNames, type Artwork, type Technique } from '../utilities/artwork';
+import { sitePath } from '../utilities/deployment.mjs';
+import { pagePath } from '../utilities/pages';
+
+type Series = { technique: Technique; name: string };
+type Props = { entry: CollectionEntry<'pages'> | null; series: Series | null; works: Artwork[] };
+
+export const getStaticPaths = (async () => {
+  const pages = await getCollection('pages');
+  const works = await getArtwork();
+  const routes = new Map<string, Props>();
+  for (const entry of pages) {
+    routes.set(pagePath(entry.id), { entry, series: null, works: [] });
+  }
+
+  for (const work of works) {
+    const { technique, series: name } = work.data;
+    const series = { technique, name };
+    const path = seriesPath(technique, name);
+    if (!routes.has(path)) routes.set(path, { entry: null, series, works: [] });
+    routes.get(path)!.works.push(work);
+
+    const index = technique === 'huile' ? '/huile/galerie' : `/${technique}`;
+    if (path !== index) routes.get(index)!.works.push(work);
+  }
+
+  return Array.from(routes, ([path, props]) => ({
+    params: { page: path.slice(1) || undefined },
+    props,
+  }));
+}) satisfies GetStaticPaths;
+
+const { entry, series, works } = Astro.props;
+const { Content } = entry ? await render(entry) : { Content: undefined };
+const { title, heading, description, galleryGroups, courses } = entry?.data ?? {
+  title: `${techniqueNames[series!.technique]} - ${seriesName(series!.name)}`,
+  description: `Les œuvres de la série « ${seriesName(series!.name)} » de Guénola Sahut.`,
+};
+const person = { '@id': new URL(sitePath('/moi#guenola-sahut'), Astro.site).href };
+const structuredData = courses?.map((course) => ({
+  '@type': 'Course',
+  ...course,
+  provider: person,
+}));
+const otherOilWorks = galleryGroups
+  ? works.filter((work) => !galleryGroups.some((group) => group.series.includes(work.data.series)))
+  : [];
+const watercolourPages = ['portraits-de-maison', 'portraits-de-vie', 'villes-et-paysages'];
+const commissionGallery = entry?.id === 'sanguine' || (
+  entry?.id.startsWith('aquarelle/') && watercolourPages.includes(entry.id.split('/')[1])
+);
+---
+
+<Website {title} {heading} {description} {structuredData}>
+  {commissionGallery && <p><a href="#galerie">Voir la galerie</a></p>}
+  {Content && <article><Content /></article>}
+
+  {series && <Gallery {works} />}
+
+  {commissionGallery && (
+    <section aria-labelledby="galerie">
+      <h2 id="galerie">Galerie</h2>
+      <Gallery {works} />
+      {entry?.id === 'sanguine' && <SeriesLinks technique="sanguine" {works} />}
+    </section>
+  )}
+
+  {entry?.id === 'aquarelle/index' && <SeriesLinks technique="aquarelle" {works} exclude={watercolourPages} />}
+
+  {galleryGroups && (
+    <>
+      <ul>
+        {galleryGroups.map((group) => <li><a href={`#${group.identifier}`}>{group.title}</a></li>)}
+      </ul>
+      {works.length === 0 && <Gallery {works} />}
+      {galleryGroups.map((group) => {
+        const selection = works.filter((work) => group.series.includes(work.data.series));
+        return (
+          <section aria-labelledby={group.identifier}>
+            <h2 id={group.identifier}>{group.title}</h2>
+            <SeriesLinks technique="huile" works={selection} />
+            {selection.length > 0 && <Gallery works={selection} />}
+          </section>
+        );
+      })}
+      {otherOilWorks.length > 0 && (
+        <section aria-labelledby="autres-series">
+          <h2 id="autres-series">Autres séries</h2>
+          <SeriesLinks technique="huile" works={otherOilWorks} />
+          <Gallery works={otherOilWorks} />
+        </section>
+      )}
+    </>
+  )}
+</Website>

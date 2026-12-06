@@ -1,0 +1,55 @@
+---
+import { getImage } from 'astro:assets';
+import type { GetStaticPaths } from 'astro';
+import ArtworkPicture from '../../components/ArtworkPicture.astro';
+import Website from '../../layouts/Website.astro';
+import { artworkAlt, getArtwork, seriesName, seriesPath, techniqueNames, type Artwork } from '../../utilities/artwork';
+import { sitePath } from '../../utilities/deployment.mjs';
+
+export const getStaticPaths = (async () => (await getArtwork()).map((work) => ({
+  params: { slug: work.id },
+  props: { work },
+}))) satisfies GetStaticPaths;
+
+interface Props {
+  work: Artwork;
+}
+
+const { work } = Astro.props;
+const { title, technique, series, size_cm: dimensions, image } = work.data;
+const techniqueName = techniqueNames[technique];
+const description = `${title}, ${techniqueName.toLowerCase()} de Guénola Sahut, série « ${seriesName(series)} ».`;
+const preview = await getImage({ src: image, width: Math.min(1200, image.width), format: 'webp' });
+const shareImage = {
+  url: new URL(preview.src, Astro.site).href,
+  alt: artworkAlt(work),
+  width: Number(preview.attributes.width),
+  height: Number(preview.attributes.height),
+};
+const format = new Intl.NumberFormat('fr');
+const structuredData = [{
+  '@type': 'VisualArtwork',
+  name: title,
+  description,
+  artMedium: techniqueName,
+  image: shareImage.url,
+  creator: { '@id': new URL(sitePath('/moi#guenola-sahut'), Astro.site).href },
+  isPartOf: { '@type': 'Collection', name: seriesName(series) },
+  ...(dimensions && {
+    width: { '@type': 'QuantitativeValue', value: dimensions[0], unitCode: 'CMT' },
+    height: { '@type': 'QuantitativeValue', value: dimensions[1], unitCode: 'CMT' },
+  }),
+}];
+---
+
+<Website {title} {description} image={shareImage} {structuredData}>
+  <dl>
+    <dt>Technique</dt>
+    <dd>{techniqueName}</dd>
+    <dt>Série</dt>
+    <dd><a href={sitePath(seriesPath(technique, series))}>{seriesName(series)}</a></dd>
+    <dt>Dimensions</dt>
+    <dd>{dimensions ? `${format.format(dimensions[0])} × ${format.format(dimensions[1])} cm` : 'Non renseignées'}</dd>
+  </dl>
+  <ArtworkPicture {work} />
+</Website>

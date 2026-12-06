@@ -1,0 +1,29 @@
+---
+import { Picture } from 'astro:assets';
+import { artworkAlt, type Artwork } from '../utilities/artwork';
+
+interface Props {
+  work: Artwork;
+  gallery?: boolean;
+}
+
+const { work, gallery = false } = Astro.props;
+const { image } = work.data;
+const width = Math.min(image.width, gallery ? 960 : 1600);
+const widths = [...[320, 640, 960, 1280].filter((candidate) => candidate < width), width];
+const sizes = gallery
+  ? '(max-width: 36rem) 92vw, (max-width: 62rem) 46vw, 21rem'
+  : '(max-width: 56rem) 92vw, 50rem';
+---
+
+<Picture
+  src={image}
+  alt={artworkAlt(work)}
+  width={width}
+  widths={widths}
+  sizes={sizes}
+  formats={['avif']}
+  fallbackFormat="webp"
+  loading="lazy"
+  decoding="async"
+/>

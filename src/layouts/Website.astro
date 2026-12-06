@@ -1,0 +1,92 @@
+---
+import { getCollection } from 'astro:content';
+import { pagePath } from '../utilities/pages';
+import { preview, sitePath } from '../utilities/deployment.mjs';
+import '../styles/website.css';
+
+interface Props {
+  title: string;
+  description: string;
+  heading?: string;
+  image?: { url: string; alt: string; width: number; height: number };
+  structuredData?: Record<string, unknown>[];
+}
+
+const { title, description, heading = title, image, structuredData = [] } = Astro.props;
+const site = Astro.site!;
+const canonical = new URL(Astro.url.pathname, site);
+const name = 'Guénola SAHUT';
+const pageTitle = `${title} | ${name}`;
+const person = {
+  '@type': 'Person',
+  '@id': new URL(sitePath('/moi#guenola-sahut'), site).href,
+  name,
+  jobTitle: 'Peintre',
+  url: new URL(sitePath('/moi'), site).href,
+};
+const json = JSON.stringify({ '@context': 'https://schema.org', '@graph': [person, ...structuredData] })
+  .replaceAll('<', '\\u003c');
+
+const navigation = (await getCollection('pages', ({ id }) =>
+  ['huile/index', 'aquarelle/index', 'sanguine', 'stages', 'moi'].includes(id)))
+  .sort((first, second) => first.data.order - second.data.order);
+
+// To be confirmed with Guénola before publication.
+const contactEmail: string | null = null;
+---
+
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{pageTitle}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    {preview && <meta name="robots" content="noindex, nofollow" />}
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="fr_FR" />
+    <meta property="og:site_name" content={name} />
+    <meta property="og:title" content={pageTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    {image && (
+      <>
+        <meta property="og:image" content={image.url} />
+        <meta property="og:image:alt" content={image.alt} />
+        <meta property="og:image:width" content={String(image.width)} />
+        <meta property="og:image:height" content={String(image.height)} />
+      </>
+    )}
+    <script type="application/ld+json" set:html={json} />
+  </head>
+  <body>
+    <a class="skip-link" href="#contenu">Aller au contenu</a>
+    <header class="site-header">
+      <div class="container header-content">
+        <a class="site-name" href={sitePath('/')}>{name}</a>
+        <nav aria-label="Navigation principale">
+          <ul>
+            {navigation.map(({ id, data }) => {
+              const href = sitePath(pagePath(id));
+              return <li><a href={href} aria-current={Astro.url.pathname.replace(/\/$/, '') === href ? 'page' : undefined}>{data.title}</a></li>;
+            })}
+          </ul>
+        </nav>
+      </div>
+    </header>
+    <main id="contenu" class="container" tabindex="-1">
+      <h1>{heading}</h1>
+      <slot />
+    </main>
+    <footer class="site-footer">
+      <div class="container footer-content">
+        <address>
+          <a href="tel:+33679644880">06 79 64 48 80</a>
+          {contactEmail ? <a href={`mailto:${contactEmail}`}>{contactEmail}</a> : <span>Adresse e-mail à confirmer</span>}
+        </address>
+        <a href={sitePath('/terms')}>Conditions générales de vente</a>
+      </div>
+    </footer>
+  </body>
+</html>

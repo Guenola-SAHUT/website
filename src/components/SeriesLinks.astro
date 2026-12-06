@@ -1,0 +1,23 @@
+---
+import { seriesName, seriesPath, type Artwork, type Technique } from '../utilities/artwork';
+import { sitePath } from '../utilities/deployment.mjs';
+
+interface Props {
+  technique: Technique;
+  works: Artwork[];
+  exclude?: string[];
+}
+
+const { technique, works, exclude = [] } = Astro.props;
+const series = [...new Set(works.map((work) => work.data.series))]
+  .filter((name) => name !== technique && !exclude.includes(name))
+  .sort((first, second) => seriesName(first).localeCompare(seriesName(second), 'fr'));
+---
+
+{series.length > 0 && (
+  <ul>
+    {series.map((name) => (
+      <li><a href={sitePath(seriesPath(technique, name))}>{seriesName(name)}</a></li>
+    ))}
+  </ul>
+)}

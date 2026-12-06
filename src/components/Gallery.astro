@@ -1,0 +1,26 @@
+---
+import ArtworkPicture from './ArtworkPicture.astro';
+import { sitePath } from '../utilities/deployment.mjs';
+import type { Artwork } from '../utilities/artwork';
+
+interface Props {
+  works: Artwork[];
+}
+
+const { works } = Astro.props;
+---
+
+{works.length > 0 ? (
+  <ul class="gallery">
+    {works.map((work) => (
+      <li>
+        <a href={sitePath(`/oeuvres/${work.id}`)}>
+          <ArtworkPicture work={work} gallery />
+          <span>{work.data.title}</span>
+        </a>
+      </li>
+    ))}
+  </ul>
+) : (
+  <p>Aucune œuvre publiée pour le moment.</p>
+)}
