@@ -14,3 +14,16 @@ Website of Guénola SAHUT (guenola-sahut.fr), a French painter: static Astro sit
 - Commit directly on `main`. Messages follow Conventional Commits, in English. Do not mention AI tools or assistants, and add no `Co-Authored-By` or "Generated with" lines.
 - Never commit the original photographs or scans (often 100 MB to 1 GB), and never commit anything from `Contacts/` or `Devis & Factures/` in the asset folder: they hold private client data.
 - Do not use `/tmp`. Put scratch files in `~/.cache/guenola-sahut-scratch/`.
+
+## Layout
+
+| Path | Contents |
+| --- | --- |
+| `src/content/pages/` | French Markdown pages and their metadata. |
+| `src/content.config.ts` | Page and artwork collection schemas. |
+| `src/utilities/artwork-loader.ts` | Imports validated AVIF or JPEG sources and artwork details from the catalogue. |
+| `src/pages/` | Static routes for the pages, galleries, artwork and crawler instructions. |
+| `src/components/`, `src/layouts/` | Shared gallery components and page layout. |
+| `src/styles/website.css` | Site styles and variables for the visual identity. |
+| `.github/workflows/deploy-website.yml` | Build and deployment workflow for GitHub Pages. |
+| `mise.toml` | Node.js version for local work and deployment. |
