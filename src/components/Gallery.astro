@@ -11,11 +11,14 @@ interface Props {
 
 const { works, eager = 0 } = Astro.props;
 const format = new Intl.NumberFormat('fr');
+const landscapeRatio = 1.1;
+const ratios = works.map(({ data: { image } }) => image.width / image.height);
+let firstPortraitInRow = false;
 // From 40 rem the rows have a base height of 14 rem, then 19 rem from 64 rem.
 // An image grows by 80 % at most. Below 40 rem the gallery uses two columns.
 function sizes(ratio: number) {
   const galleryWidth = '100vw - 2 * clamp(1rem, 4vw, 3rem)';
-  const small = ratio >= 1.1 ? `calc(${galleryWidth})` : `calc((${galleryWidth} - 1rem) / 2)`;
+  const small = ratio >= landscapeRatio ? `calc(${galleryWidth})` : `calc((${galleryWidth} - 1rem) / 2)`;
   const width = (rowHeight: number) => `${Math.round(ratio * rowHeight * 16 * 1.8)}px`;
   return `(width < 40rem) ${small}, (width < 64rem) ${width(14)}, ${width(19)}`;
 }
@@ -24,9 +27,12 @@ function sizes(ratio: number) {
 {works.length > 0 && (
   <ul class="gallery" role="list">
     {works.map((work, index) => {
-      const ratio = work.data.image.width / work.data.image.height;
+      const ratio = ratios[index];
+      const landscape = ratio >= landscapeRatio;
+      firstPortraitInRow = !landscape && !firstPortraitInRow;
+      const singlePortrait = firstPortraitInRow && (index === works.length - 1 || ratios[index + 1] >= landscapeRatio);
       return (
-        <li class:list={{ 'gallery-landscape': ratio >= 1.1 }} style={`--ratio: ${ratio.toFixed(4)}`}>
+        <li class:list={{ 'gallery-landscape': landscape, 'gallery-single-portrait': singlePortrait }} style={`--ratio: ${ratio.toFixed(4)}`}>
           <a href={sitePath(`/oeuvres/${work.id}`)}>
             <ArtworkPicture work={work} sizes={sizes(ratio)} maxWidth={1280} eager={index < eager} decorative />
             <span class="gallery-caption">

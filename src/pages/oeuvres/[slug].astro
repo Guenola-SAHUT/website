@@ -91,9 +91,11 @@ const structuredData = [{
       {work.data.workingVersion && <WorkingVersionNotice />}
     </div>
     <div class="work-information">
-      <dl class="work-facts">
-        <div><dt>Série</dt><dd><a href={sitePath(seriesPath(technique, series))}>{seriesName(series)}</a></dd></div>
-      </dl>
+      {series !== technique && (
+        <dl class="work-facts">
+          <div><dt>Série</dt><dd><a href={sitePath(seriesPath(technique, series))}>{seriesName(series)}</a></dd></div>
+        </dl>
+      )}
       <p><a class="button" href={`mailto:${contactEmail}?subject=${encodeURIComponent(`Œuvre « ${title} »`)}`}>Me contacter au sujet de cette œuvre</a></p>
     </div>
   </div>

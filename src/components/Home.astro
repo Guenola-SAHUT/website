@@ -176,7 +176,8 @@ const studioDetailSizes = '(min-width: 48rem) calc((min(100vw - 2 * clamp(1rem, 
     // previous or next work and stop the rotation. Reduced motion: no automatic rotation.
     (() => {
       const hanging = document.querySelector('[data-hanging]');
-      const works = [...hanging.querySelectorAll('.hanging-work')];
+      const workList = hanging.querySelector('.hanging-works');
+      const works = [...workList.querySelectorAll('.hanging-work')];
       const position = hanging.querySelector('[data-hanging-position]');
       const pause = hanging.querySelector('[data-hanging-pause]');
       const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -195,7 +196,7 @@ const studioDetailSizes = '(min-width: 48rem) calc((min(100vw - 2 * clamp(1rem, 
       function start() {
         stop();
         if (pause.getAttribute('aria-pressed') === 'true' || document.hidden
-          || hanging.contains(document.activeElement) || hanging.matches(':hover')) return;
+          || workList.contains(document.activeElement) || workList.matches(':hover')) return;
         position.setAttribute('aria-live', 'off');
         timer = setInterval(() => show(current + 1), 7000);
       }
@@ -204,9 +205,9 @@ const studioDetailSizes = '(min-width: 48rem) calc((min(100vw - 2 * clamp(1rem, 
         position.setAttribute('aria-live', 'polite');
       }
       function step(offset) {
+        pause.setAttribute('aria-pressed', 'true');
         stop();
         show(current + offset);
-        start();
       }
       hanging.querySelector('[data-hanging-previous]').addEventListener('click', () => step(-1));
       hanging.querySelector('[data-hanging-next]').addEventListener('click', () => step(1));
@@ -215,10 +216,10 @@ const studioDetailSizes = '(min-width: 48rem) calc((min(100vw - 2 * clamp(1rem, 
         pause.setAttribute('aria-pressed', String(paused));
         start();
       });
-      hanging.addEventListener('mouseenter', stop);
-      hanging.addEventListener('mouseleave', start);
-      hanging.addEventListener('focusin', stop);
-      hanging.addEventListener('focusout', () => setTimeout(start, 0));
+      workList.addEventListener('mouseenter', stop);
+      workList.addEventListener('mouseleave', start);
+      workList.addEventListener('focusin', stop);
+      workList.addEventListener('focusout', () => setTimeout(start, 0));
       document.addEventListener('visibilitychange', () => (document.hidden ? stop() : start()));
       hanging.querySelector('.hanging-controls').hidden = false;
       if (still) pause.setAttribute('aria-pressed', 'true');
