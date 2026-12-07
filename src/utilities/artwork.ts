@@ -32,7 +32,10 @@ export async function getArtwork() {
     const workingVersion = works.find((work) => work.data.workingVersion !== false);
     if (workingVersion) throw new Error(`Production requires a validated image for ${workingVersion.id}.`);
   }
-  return works.sort((first, second) => first.data.title.localeCompare(second.data.title, 'fr'));
+  // Works with an `order` come first, in that order. The others follow, by title.
+  return works.sort((first, second) =>
+    (first.data.order ?? Infinity) - (second.data.order ?? Infinity)
+    || first.data.title.localeCompare(second.data.title, 'fr'));
 }
 
 export function artworkAlt(work: Artwork) {

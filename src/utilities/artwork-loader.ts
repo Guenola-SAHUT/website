@@ -13,6 +13,9 @@ export const artworkMetadata = z.object({
   technique: z.enum(techniques),
   series: catalogueIdentifier,
   size_cm: z.tuple([z.number().positive(), z.number().positive()]).nullable(),
+  // Position of the work in the main gallery of its technique. For watercolours, the
+  // position is in the gallery of the series.
+  order: z.number().int().positive().optional(),
 });
 
 async function isFile(path: string) {
