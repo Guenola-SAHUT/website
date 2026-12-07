@@ -68,6 +68,8 @@ export default defineConfig({
   base,
   trailingSlash: 'never',
   build: { format: 'file' },
+  // Keep this order: collectNoIndexPaths reads the robots directives of the rendered pages
+  // before sitemap() filters them, and validateSitemap checks the written sitemap after it.
   integrations: [...(preview ? [] : [collectNoIndexPaths, sitemap({
     filter: (url) => !noIndexPaths.has(sitemapPath(url)),
     serialize: (entry) => ({ ...entry, url: new URL(entry.url).pathname === '/' ? entry.url : entry.url.replace(/\/$/, '') }),
