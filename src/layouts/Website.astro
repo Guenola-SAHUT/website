@@ -2,7 +2,7 @@
 import { getCollection } from 'astro:content';
 import { contactEmail, contactTelephone, contactTelephoneLink } from '../utilities/contact';
 import { pagePath } from '../utilities/pages';
-import { preview, sitePath } from '../utilities/deployment.mjs';
+import { preview, sitePath, umamiDomain, umamiScriptUrl, umamiWebsiteId } from '../utilities/deployment.mjs';
 import '../styles/website.css';
 
 interface Props {
@@ -46,6 +46,7 @@ const navigation = (await getCollection('pages', ({ id }) =>
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{pageTitle}</title>
     <meta name="description" content={description} />
+    {!preview && <script defer src={umamiScriptUrl} data-website-id={umamiWebsiteId} data-domains={umamiDomain} />}
     <link rel="canonical" href={canonical} />
     {(preview || noIndex) && <meta name="robots" content={preview ? 'noindex, nofollow' : 'noindex'} />}
     {refreshTo && <meta http-equiv="refresh" content={`0;url=${refreshTo}`} />}
