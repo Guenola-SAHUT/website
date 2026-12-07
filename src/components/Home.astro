@@ -2,116 +2,158 @@
 import { Picture } from 'astro:assets';
 import ArtworkPicture from './ArtworkPicture.astro';
 import Cartel from './Cartel.astro';
-import WorkingVersionNotice from './WorkingVersionNotice.astro';
+import Contact from './Contact.astro';
 import studio from '../assets/atelier/atelier.jpg';
-import { getArtwork, pickWork, type Artwork } from '../utilities/artwork';
+import plan from '../assets/atelier/plan-atelier.jpg';
+import entrance from '../assets/atelier/plan/entree.jpg';
+import centralTable from '../assets/atelier/plan/grande-table-centrale.jpg';
+import computerCorner from '../assets/atelier/plan/coin-ordinateur.jpg';
+import oilPaints from '../assets/atelier/plan/peintures-a-l-huile.jpg';
+import watercolourBox from '../assets/atelier/plan/aquarelle.jpg';
+import worktops from '../assets/atelier/plan/plans-de-travail.jpg';
+import palette from '../assets/atelier/stages/palette.jpg';
+import garden from '../assets/atelier/guenola-au-jardin.jpg';
+import { contactEmail, contactTelephone } from '../utilities/contact';
 import { sitePath } from '../utilities/deployment.mjs';
+import { homeWorks } from '../utilities/home';
+import { seriesName, type Artwork } from '../utilities/artwork';
+import { upcomingWorkshops } from '../utilities/workshops';
 
 interface Props {
   heading: string;
 }
 
 const { heading } = Astro.props;
-const works = await getArtwork();
-const oils = works.filter((work) => work.data.technique === 'huile');
-// The works on the first wall: the preferred works that exist, then the first oil paintings.
-const preferred = ['cabourg', 'mer-agitee', 'place-du-marche'];
-// Works of a similar landscape format: the wall keeps about the same height for each work.
-const landscape = (work: Artwork) => {
-  const format = work.data.image.width / work.data.image.height;
-  return format >= 1.2 && format <= 2.1;
-};
-const hung = [...new Set([
-  ...preferred.map((id) => oils.find((work) => work.id === id)).filter((work): work is Artwork => work !== undefined),
-  ...oils.filter(landscape),
-  ...oils,
-])].slice(0, 4);
-const others = works.filter((work) => !hung.includes(work));
-const rooms = [
+const { works, oil, oilDetail, watercolour, sanguine } = await homeWorks();
+const count = (technique: string) => works.filter((work) => work.data.technique === technique).length;
+const countLabel = (number: number) => `${number} ${number > 1 ? 'œuvres' : 'œuvre'}`;
+const nextSession = upcomingWorkshops
+  .flatMap(({ sessions }) => sessions)
+  .sort((first, second) => first.startDate.localeCompare(second.startDate))[0];
+const watercolourSeries = ['portraits-de-maison', 'portraits-de-vie', 'villes-et-paysages'];
+
+// The places of the studio plan. `place` is the handwritten label of the drawing.
+// `x` and `y` are the position of the callout on the drawing, from 0 to 1, beside the
+// handwritten label. `card` is the side of the callout where the preview opens.
+const places = [
   {
-    title: 'Huile',
+    place: 'Peintures à l’huile',
+    detail: count('huile') > 0 ? `Huile : ${countLabel(count('huile'))}` : 'Huile',
     href: sitePath('/huile'),
-    linkLabel: 'Voir les peintures à l’huile',
-    work: pickWork(others, ['bateau-orange', 'chalutier-au-port', 'le-bureau-des-annees-40'], (work) => work.data.technique === 'huile') ?? hung[1],
+    x: 0.716, y: 0.331, card: 'left',
+    vignette: oilPaints,
+    work: oilDetail ?? oil,
   },
   {
-    title: 'Aquarelle',
+    place: 'Aquarelle',
+    detail: 'Portraits de maison, portraits de vie, villes et paysages',
     href: sitePath('/aquarelle'),
-    linkLabel: 'Voir les aquarelles',
-    work: pickWork(others, ['les-falaises-dyport', 'la-maison-familiale'], (work) => work.data.technique === 'aquarelle'),
-    links: [
-      { label: 'Villes & paysages', href: sitePath('/aquarelle/villes-et-paysages') },
-      { label: 'Portraits de vie', href: sitePath('/aquarelle/portraits-de-vie') },
-      { label: 'Portraits de maison', href: sitePath('/aquarelle/portraits-de-maison') },
-    ],
+    x: 0.302, y: 0.846, card: 'above',
+    vignette: watercolourBox,
+    work: watercolour,
   },
   {
-    title: 'Sanguine',
+    place: 'Plans de travail',
+    detail: 'Sanguine : portraits d’enfants',
     href: sitePath('/sanguine'),
-    linkLabel: 'Voir les portraits à la sanguine',
-    work: pickWork(others, ['chloe', 'edouard'], (work) => work.data.technique === 'sanguine'),
+    x: 0.068, y: 0.6, card: 'right',
+    vignette: worktops,
+    work: sanguine,
   },
   {
-    title: 'Stage',
+    place: 'Grande table centrale',
+    detail: 'Stages d’aquarelle et de peinture à l’huile',
     href: sitePath('/stages'),
-    linkLabel: 'Voir les stages',
-    studio: true,
+    x: 0.432, y: 0.268, card: 'below',
+    vignette: centralTable,
+    photograph: palette,
+    more: nextSession && `Prochaine session : ${nextSession.label.charAt(0).toLowerCase()}${nextSession.label.slice(1)}`,
+  },
+  {
+    place: 'Entrée',
+    detail: 'À propos de Guénola',
+    href: sitePath('/moi'),
+    x: 0.086, y: 0.265, card: 'right',
+    vignette: entrance,
+    photograph: garden,
+  },
+  {
+    place: 'Coin ordinateur',
+    detail: 'Rentrons en contact',
+    href: '#contact',
+    x: 0.787, y: 0.256, card: 'left',
+    vignette: computerCorner,
+    more: `${contactEmail}, ${contactTelephone}`,
   },
 ];
-const workingVersion = [...hung, ...rooms.map(({ work }) => work)].some((work) => work?.data.workingVersion);
 const ratio = (work: Artwork) => (work.data.image.width / work.data.image.height).toFixed(4);
-// Widths from website.css: the hung work takes the page width below 60 rem, then about
-// 58 % of the viewport, 52 rem at most. A room image takes half of the page at most.
-const hungSizes = '(max-width: 60rem) calc(100vw - 2rem), (max-width: 90rem) 58vw, 52rem';
-const roomSizes = '(max-width: 48rem) calc(100vw - 4rem), (max-width: 80rem) 40vw, 32rem';
-// Cover scales the studio image to the height of the 4:3 frame.
-const studioDetailSizes = '(min-width: 48rem) calc((min(100vw - 2 * clamp(1rem, 4vw, 3rem), 84rem) - clamp(2rem, 5vw, 5rem)) * 0.764), calc((100vw - 2 * clamp(1rem, 4vw, 3rem)) * 10 / 7)';
+// The plan is square. From 62 rem it takes the height of the viewport below the header,
+// and the space beside the key at most (see --plate in home.css).
+const planSizes = '(min-width: 62rem) min(100svh - 10rem, 100vw - 32rem, 58rem), calc(100vw - 2 * clamp(1rem, 4vw, 3.25rem))';
+const wallSizes = '(max-width: 48rem) calc(100vw - 2rem), min(72vw, 62rem)';
+const matSizes = '(max-width: 48rem) calc(100vw - 4rem), 34vw';
 ---
 
-<section class="hero wall" aria-labelledby="titre">
-  <div class="container hero-content" class:list={{ 'hero-with-image': hung.length > 0 }}>
-    <div class="hero-text">
-      <h1 id="titre" class="hero-title">{heading}</h1>
-      <p class="hero-actions">
-        <a class="button" href="#mes-creations">Tableaux</a>
-        <a class="button button-quiet" href={sitePath('/stages')}>Stages</a>
-      </p>
-    </div>
-    {hung.length > 0 && (
-      <div class="hanging" data-hanging>
-        <ol class="hanging-works" role="list">
-          {hung.map((work, index) => (
-            <li class="hanging-work" data-current={index === 0 ? '' : undefined} style={`--ratio: ${ratio(work)}`}>
-              <a href={sitePath(`/oeuvres/${work.id}`)}>
-                <ArtworkPicture {work} sizes={hungSizes} priority={index === 0} decorative />
-                <Cartel {work} />
+<section class="plan" aria-labelledby="titre">
+  <div class="container plan-frame">
+    <div class="plan-stage">
+      <div class="plan-head">
+        <h1 id="titre" class="plan-title">{heading}</h1>
+        <p class="plan-introduction">J’ai dessiné mon atelier à l’aquarelle. Chaque numéro du dessin ouvre une partie du site.</p>
+      </div>
+      <figure class="plan-plate">
+        <Picture
+          src={plan}
+          formats={['avif', 'webp']}
+          widths={[480, 720, 960, 1280, 1600, 2400, 3200]}
+          sizes={planSizes}
+          alt="Planche à l’aquarelle de l’atelier de Guénola Sahut : le plan de l’atelier au centre, entouré de vues de l’entrée, de la grande table centrale, du coin ordinateur, des peintures à l’huile, du rangement des couleurs, du jardin, des bibliothèques, d’une lampe-botte, d’une boîte d’aquarelle et d’une perspective sur le jardin, avec des légendes écrites à la main."
+          loading="eager"
+          fetchpriority="high"
+        />
+      </figure>
+      <nav class="plan-key" aria-label="Plan de l’atelier">
+        <ol role="list">
+          {places.map(({ place, detail, href, x, y, card, vignette, work, photograph, more }, index) => (
+            <li style={`--x: ${x}; --y: ${y}; --order: ${index}`}>
+              <a href={href}>
+                <span class="plan-vignette">
+                  <Picture src={vignette} formats={['avif', 'webp']} widths={[160, 240, 320, 480]} sizes="(min-width: 62rem) 1px, 6.5rem" alt="" loading="lazy" />
+                </span>
+                <span class="plan-number">{index + 1}</span>
+                <span class="plan-entry">
+                  <span class="plan-place">{place}</span>
+                  <span class="plan-detail">{detail}</span>
+                </span>
+                <span class="plan-pin" aria-hidden="true">{index + 1}</span>
+                <span class="plan-card" data-side={card} aria-hidden="true">
+                  {work && (
+                    <span class="plan-card-image" style={`--ratio: ${ratio(work)}`}>
+                      <ArtworkPicture {work} sizes="12rem" maxWidth={480} decorative />
+                    </span>
+                  )}
+                  {photograph && (
+                    <span class="plan-card-image" style={`--ratio: ${(photograph.width / photograph.height).toFixed(4)}`}>
+                      <Picture src={photograph} formats={['avif', 'webp']} widths={[240, 480]} sizes="12rem" alt="" loading="lazy" />
+                    </span>
+                  )}
+                  <span class="plan-card-title">{work ? <em>{work.data.title}</em> : detail}</span>
+                  {(work || more) && <span class="plan-card-detail">{work ? detail : more}</span>}
+                </span>
               </a>
             </li>
           ))}
         </ol>
-        {hung.length > 1 && (
-          <p class="hanging-controls" hidden>
-            <button type="button" data-hanging-previous aria-label="Œuvre précédente">
-              <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="1.5" /></svg>
-            </button>
-            <span data-hanging-position aria-live="off">1 / {hung.length}</span>
-            <button type="button" data-hanging-next aria-label="Œuvre suivante">
-              <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="1.5" /></svg>
-            </button>
-            <button type="button" data-hanging-pause aria-pressed="false">Pause</button>
-          </p>
-        )}
-      </div>
-    )}
+      </nav>
+    </div>
   </div>
-  {workingVersion && <div class="container"><WorkingVersionNotice /></div>}
 </section>
 
 <section class="studio">
-  <div class="container studio-text" data-reveal>
+  <div class="container studio-text">
     <slot />
   </div>
-  <figure class="studio-figure" data-reveal>
+  <figure class="studio-figure">
     <Picture
       src={studio}
       formats={['avif', 'webp']}
@@ -120,111 +162,80 @@ const studioDetailSizes = '(min-width: 48rem) calc((min(100vw - 2 * clamp(1rem, 
       alt="L’atelier de Guénola Sahut, dessiné à l’aquarelle : la bibliothèque, les chevalets, la table de travail et les verrières ouvertes sur le jardin."
       loading="lazy"
     />
+    <figcaption class="container">Perspective sur le jardin, aquarelle.</figcaption>
   </figure>
 </section>
 
-<section class="rooms" aria-labelledby="mes-creations">
-  <div class="container">
-    <h2 id="mes-creations" class="display-title" data-reveal>Mes créations</h2>
-    <ol class="room-list" role="list">
-      {rooms.map(({ title, href, linkLabel, work, links, studio: showsStudio }, index) => (
-        <li class="room" data-reveal>
-          {work ? (
-            <span class="room-image wall" style={`--ratio: ${ratio(work)}`}>
-              <ArtworkPicture {work} sizes={roomSizes} maxWidth={1280} decorative />
-            </span>
-          ) : !showsStudio ? (
-            // No work of this technique is published yet: the wall shows the icon.
-            <span class="room-image wall">
-              <img class="room-icon" src={sitePath('/brand/icone.svg')} alt="" width="181" height="181" loading="lazy" />
-            </span>
-          ) : (
-            // A detail of the studio drawing: the whole drawing is above, on the same page.
-            <span class="room-image room-image-detail">
-              <Picture src={studio} formats={['avif', 'webp']} widths={[640, 960, 1280, 1600, 1920, 2400]} sizes={studioDetailSizes} alt="" loading="lazy" />
-            </span>
-          )}
-          <div class="room-text">
-            <span class="room-number" aria-hidden="true">{String(index + 1).padStart(2, '0')}</span>
-            <h3 class="room-title"><a class="room-link" href={href}>{title}</a></h3>
-            <p class="room-action" aria-hidden="true">{linkLabel}</p>
-            {links && (
-              <ul class="room-links" role="list">
-                {links.map((link) => <li><a href={link.href}>{link.label}</a></li>)}
-              </ul>
-            )}
-          </div>
-        </li>
-      ))}
-    </ol>
+<section class="creations" aria-labelledby="mes-creations">
+  <div class="container creations-head">
+    <h2 id="mes-creations">Mes créations</h2>
   </div>
+
+  <article class="creation-oil wall">
+    <div class="container creation-oil-content">
+      {oil && (
+        <a class="creation-oil-work" href={sitePath(`/oeuvres/${oil.id}`)} style={`--ratio: ${ratio(oil)}`}>
+          <ArtworkPicture work={oil} sizes={wallSizes} decorative />
+          <Cartel work={oil} />
+        </a>
+      )}
+      <div class="creation-text">
+        <h3><a href={sitePath('/huile')}>Huile</a></h3>
+        {count('huile') > 0 && <p class="creation-count">{countLabel(count('huile'))}</p>}
+        <p><a class="arrow-link" href={sitePath('/huile/galerie')}>Voir les peintures à l’huile</a></p>
+      </div>
+    </div>
+  </article>
+
+  <div class="container creation-pair">
+    <article class="creation creation-watercolour">
+      {watercolour && (
+        <a class="creation-mat" href={sitePath(`/oeuvres/${watercolour.id}`)} style={`--ratio: ${ratio(watercolour)}`}>
+          <ArtworkPicture work={watercolour} sizes={matSizes} maxWidth={1280} decorative />
+          <Cartel work={watercolour} />
+        </a>
+      )}
+      <div class="creation-text">
+        <h3><a href={sitePath('/aquarelle')}>Aquarelle</a></h3>
+        {count('aquarelle') > 0 && <p class="creation-count">{countLabel(count('aquarelle'))}</p>}
+        <ul class="creation-links" role="list">
+          {watercolourSeries.map((name) => <li><a href={sitePath(`/aquarelle/${name}`)}>{seriesName(name)}</a></li>)}
+        </ul>
+        <p><a class="arrow-link" href={sitePath('/aquarelle')}>Voir les aquarelles</a></p>
+      </div>
+    </article>
+    <article class="creation creation-sanguine">
+      {sanguine && (
+        <a class="creation-mat" href={sitePath(`/oeuvres/${sanguine.id}`)} style={`--ratio: ${ratio(sanguine)}`}>
+          <ArtworkPicture work={sanguine} sizes={matSizes} maxWidth={1280} decorative />
+          <Cartel work={sanguine} />
+        </a>
+      )}
+      <div class="creation-text">
+        <h3><a href={sitePath('/sanguine')}>Sanguine</a></h3>
+        {count('sanguine') > 0 && <p class="creation-count">{countLabel(count('sanguine'))}</p>}
+        <p><a class="arrow-link" href={sitePath('/sanguine')}>Voir les portraits à la sanguine</a></p>
+      </div>
+    </article>
+  </div>
+
+  <article class="container creation-workshop">
+    <figure class="creation-photograph">
+      <Picture
+        src={palette}
+        formats={['avif', 'webp']}
+        widths={[480, 800, 1200, 1920]}
+        sizes="(max-width: 48rem) calc(100vw - 2rem), 56vw"
+        alt="Une palette couverte de couleurs à l’huile, des brosses plates et des tubes de peinture."
+        loading="lazy"
+      />
+    </figure>
+    <div class="creation-text">
+      <h3><a href={sitePath('/stages')}>Stages</a></h3>
+      {nextSession && <p class="creation-count">Prochaine session : {nextSession.label.charAt(0).toLowerCase()}{nextSession.label.slice(1)}</p>}
+      <p><a class="arrow-link" href={sitePath('/stages')}>Voir les stages</a></p>
+    </div>
+  </article>
 </section>
 
-<section class="follow wall" aria-labelledby="suivez-moi">
-  <div class="container" data-reveal>
-    <h2 id="suivez-moi" class="eyebrow">Suivez-moi</h2>
-    <p class="follow-links">
-      <a href="https://www.instagram.com/guenolasahut/">Instagram</a>
-      <a href="https://www.pinterest.fr/guenolasahut/">Pinterest</a>
-    </p>
-  </div>
-</section>
-
-{hung.length > 1 && (
-  <script is:inline>
-    // Shows the works of the first wall one after the other. The visitor can go to the
-    // previous or next work and stop the rotation. Reduced motion: no automatic rotation.
-    (() => {
-      const hanging = document.querySelector('[data-hanging]');
-      const workList = hanging.querySelector('.hanging-works');
-      const works = [...workList.querySelectorAll('.hanging-work')];
-      const position = hanging.querySelector('[data-hanging-position]');
-      const pause = hanging.querySelector('[data-hanging-pause]');
-      const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
-      let current = 0;
-      let timer;
-      function show(index) {
-        current = (index + works.length) % works.length;
-        works.forEach((work, workIndex) => {
-          work.toggleAttribute('data-current', workIndex === current);
-          work.inert = workIndex !== current;
-        });
-        const image = works[current].querySelector('img');
-        image.loading = 'eager';
-        position.textContent = `${current + 1} / ${works.length}`;
-      }
-      function start() {
-        stop();
-        if (pause.getAttribute('aria-pressed') === 'true' || document.hidden
-          || workList.contains(document.activeElement) || workList.matches(':hover')) return;
-        position.setAttribute('aria-live', 'off');
-        timer = setInterval(() => show(current + 1), 7000);
-      }
-      function stop() {
-        clearInterval(timer);
-        position.setAttribute('aria-live', 'polite');
-      }
-      function step(offset) {
-        pause.setAttribute('aria-pressed', 'true');
-        stop();
-        show(current + offset);
-      }
-      hanging.querySelector('[data-hanging-previous]').addEventListener('click', () => step(-1));
-      hanging.querySelector('[data-hanging-next]').addEventListener('click', () => step(1));
-      pause.addEventListener('click', () => {
-        const paused = pause.getAttribute('aria-pressed') === 'false';
-        pause.setAttribute('aria-pressed', String(paused));
-        start();
-      });
-      workList.addEventListener('mouseenter', stop);
-      workList.addEventListener('mouseleave', start);
-      workList.addEventListener('focusin', stop);
-      workList.addEventListener('focusout', () => setTimeout(start, 0));
-      document.addEventListener('visibilitychange', () => (document.hidden ? stop() : start()));
-      hanging.querySelector('.hanging-controls').hidden = false;
-      if (still) pause.setAttribute('aria-pressed', 'true');
-      show(0);
-      start();
-    })();
-  </script>
-)}
+<Contact subject="Prise de contact" follow />
