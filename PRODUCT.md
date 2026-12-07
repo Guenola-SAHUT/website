@@ -27,7 +27,7 @@ The artist studied architecture (DPLG diploma) and paints from life. She drew he
 
 - Static Astro site on GitHub Pages. There is no form and no shop: the visitor contacts the artist by email or by telephone.
 - The artwork images come from the `oeuvres` catalogue repository. A daily build picks up the validated works and hides the workshop sessions that ended.
-- Every origin other than `https://www.guenola-sahut.fr` is a preview build: no indexing, no sitemap, no statistics, and a "Version de travail" notice.
+- Every origin other than `https://www.guenola-sahut.fr` is a preview build. Preview builds disable indexing and statistics and omit the sitemap. Every preview page shows a "Version de travail" notice. On pages with unvalidated images, the notice explains that the artist still needs to check the colours and framing.
 
 ## Capabilities and Constraints
 

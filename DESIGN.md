@@ -174,6 +174,10 @@ The works and the drawings of the artist carry the colour. The interface uses th
 - The work, its label and its actions fit in one viewport.
 - "Agrandir" opens a `dialog` on a night background. "Voir le détail" shows the image at full size and lets the visitor scroll.
 
+### Preview notice
+
+- Every preview page shows the "Version de travail" strip above the header on a wash background. If the page shows unvalidated images, the strip tells the visitor that the artist still needs to check the colours and framing. On other preview pages it identifies the site as a test version. Production pages omit the strip.
+
 ## Do's and Don'ts
 
 ### Do:

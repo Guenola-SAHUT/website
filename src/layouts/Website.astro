@@ -114,10 +114,12 @@ const headingMain = (heading ?? title).includes(' - ') ? (heading ?? title).spli
   </head>
   <body>
     <a class="skip-link" href="#contenu">Aller au contenu</a>
-    {workingVersion && (
+    {preview && (
       <p class="working-version">
         <strong>Version de travail</strong>
-        <span>L’artiste doit encore valider les couleurs et les cadrages de ces images.</span>
+        <span>{workingVersion
+          ? 'L’artiste doit encore valider les couleurs et les cadrages de ces images.'
+          : 'Vous consultez une version de test du site.'}</span>
       </p>
     )}
     <header class="site-header wall">

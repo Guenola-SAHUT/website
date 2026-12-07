@@ -26,7 +26,7 @@ mise exec -- npm run preview
 
 Set `ARTWORK_CATALOGUE` to the root of the catalogue repository. The default is `../oeuvres`, relative to the website root. Astro reads the entries in `catalogue/<series>/<slug>.yaml`. The slug must be unique across the catalogue because it identifies the work at `/oeuvres/<slug>`.
 
-A production build includes entries with `valide: true`. Each validated entry requires `images/<series>/<slug>.avif` or `images/<series>/<slug>.jpg`. The loader prefers AVIF. A preview build also reads `apercus/<series>/<slug>.avif` for unvalidated entries. Pages that show these working versions display a notice. The loader warns and skips malformed drafts. Astro makes responsive AVIF and WebP files from the selected source. The build shows gallery sections and links when artwork is available.
+A production build includes entries with `valide: true`. Each validated entry requires `images/<series>/<slug>.avif` or `images/<series>/<slug>.jpg`. The loader prefers AVIF. A preview build also reads `apercus/<series>/<slug>.avif` for unvalidated entries. The loader warns and skips malformed drafts. Astro makes responsive AVIF and WebP files from the selected source. The build shows gallery sections and links when artwork is available.
 
 The preview deployment reads the working versions from the `apercus` branch of `oeuvres`. To build the preview locally, extract the published catalogue and working versions into a new directory. A new directory excludes files removed from the current branch.
 
@@ -73,7 +73,7 @@ The art direction is "the studio of an architect-painter". The pages are on whit
 - Motion: the rings of the plan appear one after the other, the pages use a view transition, and links and images react to the pointer. All motion stops when the visitor asks for reduced motion.
 - Galleries: `/huile/galerie` groups the works in chapters, one for each `galleryGroups` entry, with a chapter navigation that stays in view. The rows have an equal height and no image is cropped. A work with a known width of 110 cm or more takes a full row on the wall. The "Accrochage" and "Index" buttons change the size of the images.
 - Artwork page: the work, its label and its actions fit in one viewport. "Agrandir" opens the image in a `dialog`. "Voir le détail" shows it at full size. The left and right arrow keys open the previous and the next work.
-- Preview builds show a "Version de travail" strip above the header.
+- Every preview page shows a "Version de travail" strip above the header. On pages with unvalidated images, it explains that the artist still needs to check the colours and framing. On other preview pages it identifies the site as a test version. Production pages omit the strip.
 - Favicon and default sharing image: `sh scripts/make-brand-images.sh` makes `public/favicon.svg`, the PNG icons at 16, 32 and 180 pixels and `public/brand/partage.png` (1200 x 630 pixels) from the SVG masters of `../identite/originale`. Pages without artwork use this sharing image.
 - `src/components/Prose.astro` groups the HTML of the Markdown pages: one section for each second-level heading, blocks for the third-level headings, figures for the testimonials and terms for the price and career lists. Keep the Markdown structure (`##`, `###`, a quotation followed by "Name, Technique - Year") so that the layout stays correct. The text before the first second-level heading is the introduction: the page layout shows it beside the title.
 
