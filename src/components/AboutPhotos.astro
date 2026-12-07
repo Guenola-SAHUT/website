@@ -1,23 +1,31 @@
 ---
-// Photographs of the artist at work, beside the text of the page "À propos".
+// Photographs of the artist at work. The first one opens the page "À propos".
+// The two others go beside the text.
 import { Picture } from 'astro:assets';
 import garden from '../assets/atelier/guenola-au-jardin.jpg';
 import brittany from '../assets/atelier/guenola-en-bretagne.jpg';
 import outdoors from '../assets/atelier/guenola-sur-le-motif.jpg';
 
-const photographs = [
-  { src: garden, alt: 'Guénola Sahut devant son chevalet, palette à la main, dans un jardin.' },
-  { src: brittany, alt: 'Guénola Sahut de profil, peignant un paysage sur un chevalet de campagne.' },
-  { src: outdoors, alt: 'Guénola Sahut assise dans le coffre ouvert de sa voiture, son chevalet posé devant elle dans un champ.' },
-];
-// Below 64 rem, each photograph takes one third of the content width.
-const smallSizes = '(width < 64rem) calc((100vw - 2 * clamp(1rem, 4vw, 3rem) - 1.5rem) / 3)';
+interface Props {
+  part: 'first' | 'others';
+}
+
+const { part } = Astro.props;
+const photographs = part === 'first'
+  ? [{ src: garden, alt: 'Guénola Sahut devant son chevalet, palette à la main, dans un jardin.' }]
+  : [
+    { src: brittany, alt: 'Guénola Sahut de profil, peignant un paysage sur un chevalet de campagne.' },
+    { src: outdoors, alt: 'Guénola Sahut assise dans le coffre ouvert de sa voiture, son chevalet posé devant elle dans un champ.' },
+  ];
+// From 62 rem a photograph takes the side column, 24 rem at most. Below, the first one takes
+// the content width and the two others share it.
+const sizes = part === 'first'
+  ? '(min-width: 62rem) min(34vw, 24rem), calc(100vw - 2 * clamp(1rem, 4vw, 3.25rem))'
+  : '(min-width: 62rem) min(24vw, 16rem), calc((100vw - 2 * clamp(1rem, 4vw, 3.25rem) - 1rem) / 2)';
 ---
 
-<div class="about-photos">
-  {photographs.map(({ src, alt }, index) => (
-    <figure>
-      <Picture {src} {alt} formats={['avif', 'webp']} widths={[320, 480, 800, 1200]} sizes={`${smallSizes}, ${index === 0 ? 'min(28vw, 22rem)' : 'min(21vw, 17rem)'}`} loading={index === 0 ? 'eager' : 'lazy'} />
-    </figure>
-  ))}
-</div>
+{photographs.map(({ src, alt }) => (
+  <figure class="about-photograph">
+    <Picture {src} {alt} formats={['avif', 'webp']} widths={[320, 480, 800, 1200]} {sizes} loading={part === 'first' ? 'eager' : 'lazy'} />
+  </figure>
+))}
