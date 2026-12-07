@@ -1,3 +1,4 @@
+import { readFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
 import { satteri } from '@astrojs/markdown-satteri';
 import sitemap from '@astrojs/sitemap';
@@ -12,13 +13,31 @@ const prefixMarkdownLinks = {
   },
 };
 
+const noIndexPaths = new Set();
+const collectNoIndexPaths = {
+  name: 'collect-noindex-paths',
+  hooks: {
+    'astro:build:done': async ({ dir, pages }) => {
+      noIndexPaths.clear();
+      for (const { pathname } of pages) {
+        const path = pathname.replace(/^\/|\/$/g, '');
+        const html = await readFile(new URL(`./${path || 'index'}.html`, dir), 'utf8');
+        if (html.includes('<meta name="robots" content="noindex">')) {
+          noIndexPaths.add(sitePath(`/${path}`));
+        }
+      }
+    },
+  },
+};
+
 export default defineConfig({
   site,
   base,
   trailingSlash: 'never',
   build: { format: 'file' },
-  integrations: [...(preview ? [] : [sitemap({
-    filter: (url) => new URL(url).pathname.replace(/\/$/, '') !== '/terms',
+  // Read the robots directives from the rendered pages before generating the sitemap.
+  integrations: [...(preview ? [] : [collectNoIndexPaths, sitemap({
+    filter: (url) => !noIndexPaths.has(new URL(url).pathname.replace(/\/$/, '') || '/'),
     serialize: (entry) => ({ ...entry, url: new URL(entry.url).pathname === '/' ? entry.url : entry.url.replace(/\/$/, '') }),
   })]), {
     name: 'allow-local-artwork',
