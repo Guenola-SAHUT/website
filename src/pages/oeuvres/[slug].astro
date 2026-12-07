@@ -3,8 +3,6 @@ import { getImage } from 'astro:assets';
 import { getCollection } from 'astro:content';
 import type { GetStaticPaths } from 'astro';
 import ArtworkPicture from '../../components/ArtworkPicture.astro';
-import Cartel from '../../components/Cartel.astro';
-import WorkingVersionNotice from '../../components/WorkingVersionNotice.astro';
 import Website from '../../layouts/Website.astro';
 import { contactEmail } from '../../utilities/contact';
 import { artworkAlt, getArtwork, seriesName, seriesPath, techniqueNames, type Artwork } from '../../utilities/artwork';
@@ -50,8 +48,9 @@ const shareImage = {
   height: Number(preview.attributes.height),
 };
 const ratio = image.width / image.height;
-// Match the width, height and minimum width limits of the work figure in website.css.
-const sizes = `min(100vw - 2 * clamp(1rem, 4vw, 3rem), clamp(16rem, min(100svh - 14rem, 50rem) * ${ratio.toFixed(4)}, 72rem))`;
+const format = new Intl.NumberFormat('fr');
+// Match the width and height limits of the work figure in artwork.css.
+const sizes = `min(100vw - 2 * clamp(1rem, 4vw, 3.25rem), max(16rem, min(100svh - 17rem, 44rem) * ${ratio.toFixed(4)}), 76rem)`;
 const siblingSizes = '(max-width: 40rem) 4.5rem, 7rem';
 const artworkUrl = new URL(sitePath(`/oeuvres/${work.id}`), Astro.site).href;
 const structuredData = [{
@@ -71,8 +70,8 @@ const structuredData = [{
 }];
 ---
 
-<Website {title} {description} image={shareImage} {structuredData} layout="full">
-  <div class="work-stage wall">
+<Website {title} {description} image={shareImage} {structuredData} layout="full" workingVersion={work.data.workingVersion}>
+  <div class:list={['work-stage', technique === 'huile' ? 'wall' : 'work-stage-paper']} style={`--ratio: ${ratio.toFixed(4)}`}>
     <div class="container">
       <nav class="breadcrumb" aria-label="Fil d’Ariane">
         <ol role="list">
@@ -80,23 +79,26 @@ const structuredData = [{
           {series !== technique && <li><a href={sitePath(seriesPath(technique, series))}>{seriesName(series)}</a></li>}
         </ol>
       </nav>
-      <figure class="work-figure" style={`--ratio: ${ratio.toFixed(4)}`}>
+      <figure class="work-figure">
         <ArtworkPicture {work} {sizes} maxWidth={1920} priority />
       </figure>
-    </div>
-  </div>
-  <div class="container work-details">
-    <div class="work-cartel">
-      <Cartel {work} titleElement="h1" />
-      {work.data.workingVersion && <WorkingVersionNotice />}
-    </div>
-    <div class="work-information">
-      {series !== technique && (
-        <dl class="work-facts">
-          <div><dt>Série</dt><dd><a href={sitePath(seriesPath(technique, series))}>{seriesName(series)}</a></dd></div>
-        </dl>
-      )}
-      <p><a class="button" href={`mailto:${contactEmail}?subject=${encodeURIComponent(`Œuvre « ${title} »`)}`}>Me contacter au sujet de cette œuvre</a></p>
+      <div class="work-caption">
+        <div class="work-cartel">
+          <h1 class="work-title">{title}</h1>
+          <p class="work-facts">
+            <span>{techniqueName}</span>
+            {dimensions && <span>{format.format(dimensions[0])} x {format.format(dimensions[1])}&nbsp;cm</span>}
+            {series !== technique && <span>Série <a href={sitePath(seriesPath(technique, series))}>{seriesName(series)}</a></span>}
+          </p>
+        </div>
+        <div class="work-actions">
+          <button class="work-zoom" type="button" data-zoom-open hidden>
+            <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" fill="none" stroke="currentColor" stroke-width="1.5" /></svg>
+            Agrandir
+          </button>
+          <a class="arrow-link" href={`mailto:${contactEmail}?subject=${encodeURIComponent(`Œuvre « ${title} »`)}`}>Me contacter au sujet de cette œuvre</a>
+        </div>
+      </div>
     </div>
   </div>
   {(previous || next) && (
@@ -117,14 +119,46 @@ const structuredData = [{
       </div>
     </nav>
   )}
+  <dialog class="work-viewer" aria-label={`${title}, vue agrandie`} data-zoom-dialog>
+    <div class="work-viewer-frame" data-zoom-frame>
+      <ArtworkPicture {work} sizes="100vw" maxWidth={1920} />
+    </div>
+    <p class="work-viewer-controls">
+      <button type="button" data-zoom-toggle aria-pressed="false">Voir le détail</button>
+      <button type="button" data-zoom-close>Fermer</button>
+    </p>
+  </dialog>
   <script is:inline>
-    // The left and right arrow keys open the previous and next work.
-    document.addEventListener('keydown', (event) => {
-      if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
-      if (event.target instanceof Element && event.target.closest('input, textarea, select, [contenteditable]')) return;
-      const relation = { ArrowLeft: 'prev', ArrowRight: 'next' }[event.key];
-      const link = relation && document.querySelector(`.work-pagination a[rel="${relation}"]`);
-      if (link) location.assign(link.href);
-    });
+    (() => {
+      const dialog = document.querySelector('[data-zoom-dialog]');
+      const open = document.querySelector('[data-zoom-open]');
+      // The left and right arrow keys open the previous and next work.
+      document.addEventListener('keydown', (event) => {
+        if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey || dialog.open) return;
+        if (event.target instanceof Element && event.target.closest('input, textarea, select, [contenteditable]')) return;
+        const relation = { ArrowLeft: 'prev', ArrowRight: 'next' }[event.key];
+        const link = relation && document.querySelector(`.work-pagination a[rel="${relation}"]`);
+        if (link) location.assign(link.href);
+      });
+
+      // The enlarged view: the whole work in the viewport. "Voir le détail" shows the image at
+      // its full size, and the visitor scrolls in it. Without this script the button stays hidden.
+      if (!dialog.showModal) return;
+      const frame = dialog.querySelector('[data-zoom-frame]');
+      const toggle = dialog.querySelector('[data-zoom-toggle]');
+      function detail(state) {
+        frame.toggleAttribute('data-detail', state);
+        toggle.setAttribute('aria-pressed', String(state));
+        if (state) {
+          frame.scrollTo({ left: (frame.scrollWidth - frame.clientWidth) / 2, top: (frame.scrollHeight - frame.clientHeight) / 2 });
+        }
+      }
+      open.hidden = false;
+      open.addEventListener('click', () => { detail(false); dialog.showModal(); });
+      document.querySelector('.work-figure img').addEventListener('click', () => open.click());
+      toggle.addEventListener('click', () => detail(toggle.getAttribute('aria-pressed') === 'false'));
+      frame.addEventListener('click', () => toggle.click());
+      dialog.querySelector('[data-zoom-close]').addEventListener('click', () => dialog.close());
+    })();
   </script>
 </Website>

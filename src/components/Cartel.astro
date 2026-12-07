@@ -6,18 +6,22 @@ interface Props {
   work: Artwork;
   // Element of the title: a heading on the page of the work, a plain text elsewhere.
   titleElement?: 'h1' | 'span';
+  // Leave out the technique when the context states it.
+  withoutTechnique?: boolean;
 }
 
-const { work, titleElement: Title = 'span' } = Astro.props;
+const { work, titleElement: Title = 'span', withoutTechnique = false } = Astro.props;
 // A heading needs a block container. Inside a link, the label stays a phrase.
 const Label = Title === 'h1' ? 'div' : 'span';
 const { title, technique, size_cm: dimensions } = work.data;
 const format = new Intl.NumberFormat('fr');
+const facts = [
+  !withoutTechnique && techniqueNames[technique],
+  dimensions && `${format.format(dimensions[0])} x ${format.format(dimensions[1])} cm`,
+].filter(Boolean).join(', ');
 ---
 
 <Label class="cartel">
   <Title class="cartel-title">{title}</Title>
-  <span class="cartel-facts">
-    {techniqueNames[technique]}{dimensions && <>, {format.format(dimensions[0])} x {format.format(dimensions[1])}&nbsp;cm</>}
-  </span>
+  {facts && <span class="cartel-facts">{facts}</span>}
 </Label>
