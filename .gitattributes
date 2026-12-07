@@ -1,0 +1,6 @@
+# Impeccable design skill, copied from https://github.com/pbakaus/impeccable (Apache 2.0).
+.claude/skills/impeccable/** linguist-vendored
+.claude/agents/impeccable-*.md linguist-vendored
+.agents/skills/impeccable/** linguist-vendored
+.agent/skills/impeccable/** linguist-vendored
+.vibe/skills/impeccable/** linguist-vendored

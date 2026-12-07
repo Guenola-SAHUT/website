@@ -17,6 +17,13 @@ Website of Guénola SAHUT (guenola-sahut.fr), a French painter: static Astro sit
 - Never commit the original photographs or scans (often 100 MB to 1 GB), and never commit anything from `Contacts/` or `Devis & Factures/` in the asset folder: they hold private client data.
 - Do not use `/tmp`. Put scratch files in `~/.cache/guenola-sahut-scratch/`.
 
+## Design work
+
+- Use the Impeccable design skill for design, critique, audit and polish work: `/impeccable` in Claude Code, `$impeccable` in Codex. Copies for Claude Code, Codex, Antigravity and Mistral Vibe are in `.claude/`, `.agents/`, `.agent/` and `.vibe/`. They come from [pbakaus/impeccable](https://github.com/pbakaus/impeccable) (Apache 2.0). Do not edit them by hand: replace them with a newer copy.
+- The constraints above take precedence over the skill.
+- Telemetry is off in `.impeccable/config.json`. Keep it off unless the owner decides otherwise.
+- The skill downloads its engine binary once into `~/.impeccable/`. The design hook is not installed.
+
 ## Layout
 
 | Path | Contents |

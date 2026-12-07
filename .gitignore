@@ -2,3 +2,7 @@ node_modules/
 dist/
 .astro/
 .env
+# Impeccable runtime files. Only the project configuration is versioned.
+.impeccable/*
+!.impeccable/config.json
+**/.impeccable/hook.cache.json
