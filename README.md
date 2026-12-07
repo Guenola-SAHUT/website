@@ -1,6 +1,6 @@
 # Guénola SAHUT website
 
-Static [Astro](https://astro.build/) website for Guénola Sahut, painter. It presents oil paintings, watercolours, sanguine drawings and painting workshops. GitHub Pages hosts the [preview](https://guenola-sahut.github.io/website/).
+Static [Astro](https://astro.build/) website for Guénola Sahut, painter. It presents oil paintings, watercolours, sanguine drawings and painting workshops. GitHub Pages hosts the [test site](https://test.guenola-sahut.fr/).
 
 This repository is part of the [espace-de-travail](https://github.com/Guenola-SAHUT/espace-de-travail).
 
@@ -40,7 +40,7 @@ The development server prefers a validated web source where available. It then c
 
 The workflow deploys on a push to `main`, manual dispatch, or on the daily schedule at 04:23 UTC. The daily build hides ended workshop sessions using the Europe/Paris date and picks up artwork approved in the public catalogue. Edit `src/utilities/workshops.ts` to change the workshop dates. The workflow checks out the catalogue next to the website and caches the image derivatives in `node_modules/.astro/assets`. In the GitHub Pages settings, use GitHub Actions as the source.
 
-Set the Actions repository variable `WEBSITE_ORIGIN` to `https://www.guenola-sahut.fr` when the domain moves. Use the same variable to check a local production build. The default origin is `https://guenola-sahut.github.io`. On that origin, the build uses `/website`, adds `noindex`, and omits the sitemap. Other origins use `/` and include the sitemap. Each former path keeps its slash-less URL. The `/terms` page points to the legal notice and is excluded from the sitemap. Preserve the Cloudflare mail records during the domain move.
+Set the Actions repository variable `WEBSITE_ORIGIN` to `https://www.guenola-sahut.fr` when the domain moves. Use the same variable to check a local production build. The test site uses `https://test.guenola-sahut.fr`. The default origin is `https://guenola-sahut.github.io`, where the build uses `/website`. Other origins use `/`. Only `https://www.guenola-sahut.fr` is a production build: every other origin adds `noindex`, omits the sitemap and does not load the Umami statistics. Each former path keeps its slash-less URL. The `/terms` page points to the legal notice and is excluded from the sitemap. Preserve the Cloudflare mail records during the domain move.
 
 ## Open choices
 
