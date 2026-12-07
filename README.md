@@ -22,13 +22,11 @@ mise exec -- npm run build
 mise exec -- npm run preview
 ```
 
-On this machine, set `TMPDIR` and `npm_config_cache` to disk-backed directories under `$HOME/.cache/guenola-sahut-scratch/`.
-
 ## Artwork catalogue
 
 Set `ARTWORK_CATALOGUE` to the root of the catalogue repository. The default is `../oeuvres`, relative to the website root. Astro reads the entries in `catalogue/<series>/<slug>.yaml`. The slug must be unique across the catalogue because it identifies the work at `/oeuvres/<slug>`.
 
-A production build includes an entry only if `valide: true` and `images/<series>/<slug>.avif` or `images/<series>/<slug>.jpg` exists. The loader prefers AVIF. Astro makes responsive AVIF and WebP files from the selected source. Galleries can be empty until the artist validates artwork, at which point the build creates the artwork pages and the corresponding series pages.
+A production build includes entries with `valide: true`. Each validated entry requires `images/<series>/<slug>.avif` or `images/<series>/<slug>.jpg`. The loader prefers AVIF. It warns and skips malformed drafts. Astro makes responsive AVIF and WebP files from the selected source. The build shows gallery sections and links when validated artwork is available.
 
 To see unvalidated images locally, start the development server with:
 
@@ -40,21 +38,17 @@ The development server prefers a validated web source where available. It then c
 
 ## Deployment and indexing
 
-The workflow deploys on a push to `main`, manual dispatch or a `repository_dispatch` event of type `catalogue-updated`. It checks out the public artwork repository next to the website. In the GitHub Pages settings, use GitHub Actions as the source.
+The workflow deploys on a push to `main`, manual dispatch, or on the daily schedule at 04:23 UTC. The daily build hides ended workshop sessions using the Europe/Paris date and picks up artwork approved in the public catalogue. Edit `src/utilities/workshops.ts` to change the workshop dates. The workflow checks out the catalogue next to the website and caches the image derivatives in `node_modules/.astro/assets`. In the GitHub Pages settings, use GitHub Actions as the source.
 
-| Setting | Preview default | Custom domain |
-| --- | --- | --- |
-| `WEBSITE_ORIGIN` | `https://guenola-sahut.github.io` | `https://www.guenola-sahut.fr` |
-| `WEBSITE_BASE` | `/website` | `/` |
-
-Set these as Actions repository variables when the domain moves. Use the same values as shell environment variables to check the build locally. The hostname controls indexing. A `github.io` hostname adds `noindex` and generates a `robots.txt` that disallows all paths. Crawlers read `robots.txt` at the origin root, so the preview relies on the page metadata. The custom domain allows indexing and advertises the sitemap in `robots.txt`. Preserve the Cloudflare mail records during the domain move.
+Set the Actions repository variable `WEBSITE_ORIGIN` to `https://www.guenola-sahut.fr` when the domain moves. Use the same variable to check a local production build. The default origin is `https://guenola-sahut.github.io`. On that origin, the build uses `/website`, adds `noindex`, and omits the sitemap. Other origins use `/` and include the sitemap. Each former path keeps its slash-less URL. The `/terms` page points to the legal notice and is excluded from the sitemap. Preserve the Cloudflare mail records during the domain move.
 
 ## Open choices
 
-- Choose how visitors send workshop and artwork enquiries. The static site has no enquiry form.
+- Decide whether to add an enquiry form. Visitors currently contact the artist by email or telephone.
 - Choose the newsletter service and how visitors subscribe. The static site has no subscription form.
-- Confirm the terms of sale before the domain moves. The `/terms` page retains the legacy template, including its English clauses.
-- Apply the visual identity when it is ready. The shared variables in `src/styles/website.css` control colours, fonts and spacing.
+- Complete the legal notice with the publisher’s legal status, professional address, and SIREN or SIRET number.
+- Complete the legal notice with the workshop consumer mediator’s name, postal address, and website.
+- Choose a default sharing image when the visual identity is ready. Pages without artwork currently have no sharing image. The shared variables in `src/styles/website.css` control colours, fonts and spacing.
 
 ## About
 

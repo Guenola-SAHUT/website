@@ -4,8 +4,8 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
-  repository_dispatch:
-    types: [catalogue-updated]
+  schedule:
+    - cron: "23 4 * * *"
 
 concurrency:
   group: github-pages
@@ -17,9 +17,9 @@ permissions:
 jobs:
   build:
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     env:
       WEBSITE_ORIGIN: ${{ vars.WEBSITE_ORIGIN }}
-      WEBSITE_BASE: ${{ vars.WEBSITE_BASE }}
     defaults:
       run:
         working-directory: website
@@ -41,6 +41,13 @@ jobs:
           cache-dependency-path: website/package-lock.json
       - name: Install dependencies
         run: npm ci
+      - name: Cache artwork image derivatives
+        uses: actions/cache@v5
+        with:
+          path: website/node_modules/.astro/assets
+          key: artwork-images-${{ runner.os }}-${{ hashFiles('website/package-lock.json', 'website/src/components/ArtworkPicture.astro', 'website/src/pages/oeuvres/*.astro', 'oeuvres/images/**') }}
+          restore-keys: |
+            artwork-images-${{ runner.os }}-
       - name: Check the website
         run: npm run check
       - name: Build the website
@@ -53,6 +60,7 @@ jobs:
   deploy:
     needs: build
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     permissions:
       pages: write
       id-token: write
