@@ -6,6 +6,7 @@ Website of Guénola SAHUT (guenola-sahut.fr), a French painter: static Astro sit
 
 - Keep the URL paths of the former site (`/huile`, `/huile/galerie`, `/aquarelle/portraits-de-maison`, `/aquarelle/portraits-de-vie`, `/aquarelle/villes-et-paysages`, `/sanguine`, `/stages`, `/moi`, `/terms`). GitHub Pages cannot send 301 redirects.
 - Artwork images come from the [oeuvres](https://github.com/Guenola-SAHUT/oeuvres) repository (corrected web sources). Do not add artwork images by hand.
+- Keep the original logo and the brand colour `#88A2AA`. Do not redraw or recolour the logo. For small text, use the darker tones of the same hue in `src/styles/website.css`.
 - DNS is on Cloudflare. Mail uses Cloudflare Email Routing: never change the MX or the SPF record.
 
 ## Rules
@@ -24,6 +25,9 @@ Website of Guénola SAHUT (guenola-sahut.fr), a French painter: static Astro sit
 | `src/utilities/artwork-loader.ts` | Imports validated AVIF or JPEG sources and artwork details from the catalogue. |
 | `src/pages/` | Static routes for the pages, galleries, artwork and crawler instructions. |
 | `src/components/`, `src/layouts/` | Shared gallery components and page layout. |
-| `src/styles/website.css` | Site styles and variables for the visual identity. |
+| `src/styles/website.css` | Site styles, colour variables and their contrast ratios. |
+| `src/components/Prose.astro` | Groups the HTML of the Markdown pages into sections, blocks, testimonials and term lists for the layout. |
+| `public/brand/`, `public/favicon*`, `public/apple-touch-icon.png` | Original logo and icon (from `identite/originale`), favicon and default sharing image, made by `scripts/make-brand-images.sh`. |
+| `public/fonts/` | EB Garamond and Lato (SIL OFL 1.1), WOFF2, with their licence files. |
 | `.github/workflows/deploy-website.yml` | Build and deployment workflow for GitHub Pages. |
 | `mise.toml` | Node.js version for local work and deployment. |

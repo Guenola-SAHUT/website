@@ -7,8 +7,10 @@ const agenda = upcomingWorkshops.flatMap(({ identifier, sessions }) =>
 ).sort((first, second) => first.startDate.localeCompare(second.startDate));
 ---
 
+<div class="workshops">
 {upcomingWorkshops.map(({ identifier, name, description, materials, practicalInformation, sessions }) => (
   <section
+    class="workshop"
     aria-labelledby={identifier}
     data-session-end={materials ? undefined : sessions.map(({ endDate }) => endDate).sort().at(-1)}
   >
@@ -25,14 +27,15 @@ const agenda = upcomingWorkshops.flatMap(({ identifier, sessions }) =>
     <p>{practicalInformation}</p>
   </section>
 ))}
+</div>
 
-<section aria-labelledby="agenda-des-stages">
+<section class="agenda" aria-labelledby="agenda-des-stages">
   <h2 id="agenda-des-stages" class="uppercase-heading">Agenda des stages</h2>
   {agenda.length > 0 && (
     <div id="prochaines-sessions">
       <p>Vous souhaitez rejoindre une session&nbsp;?</p>
       <p>Découvrez les prochaines dates pour mes ateliers d’aquarelle et de peinture à l’huile. Trouvez le créneau qui vous inspire et réservez votre moment d’évasion.</p>
-      <ul>
+      <ul class="agenda-list" role="list">
         {agenda.map(({ identifier, label, endDate }) => (
           <li data-session-end={endDate}><a href={`#${identifier}`}>{label}</a></li>
         ))}
@@ -42,7 +45,7 @@ const agenda = upcomingWorkshops.flatMap(({ identifier, sessions }) =>
   <p id="aucune-session" hidden={agenda.length > 0}>Aucune session prévue pour le moment.</p>
 </section>
 
-<section aria-labelledby="avant-de-reserver">
+<section class="before-booking" aria-labelledby="avant-de-reserver">
   <h2 id="avant-de-reserver">Avant de réserver</h2>
   <p>Les stages d’aquarelle d’un jour et d’huile de trois jours ont lieu à des dates déterminées. Vous ne disposez pas d’un droit de rétractation pour ces stages (article L. 221-28, 12° du Code de la consommation).</p>
   <p>[à compléter&nbsp;: montant et modalités de versement de l’acompte et conditions d’annulation]</p>

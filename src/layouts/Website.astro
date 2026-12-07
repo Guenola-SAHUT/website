@@ -13,14 +13,25 @@ interface Props {
   refreshTo?: string;
   image?: { url: string; alt: string; width: number; height: number };
   structuredData?: Record<string, unknown>[];
+  // `text` limits the page to a reading width, `wide` to the page width.
+  // `full` leaves the width and the main heading to the page.
+  layout?: 'text' | 'wide' | 'full';
 }
 
-const { title, description, heading, noIndex = false, refreshTo, image, structuredData = [] } = Astro.props;
+const {
+  title, description, heading, noIndex = false, refreshTo, image, structuredData = [], layout = 'wide',
+} = Astro.props;
 const site = Astro.site!;
 const pathname = Astro.url.pathname.replace(/\/index\.html$/, '/').replace(/\.html$/, '');
 const canonical = new URL(pathname === sitePath('/') ? pathname : pathname.replace(/\/$/, ''), site);
 const name = 'Guénola SAHUT';
 const pageTitle = `${title} | ${name}`;
+const shareImage = image ?? {
+  url: new URL(sitePath('/brand/partage.png'), site).href,
+  alt: 'Logo de Guénola SAHUT, artiste peintre',
+  width: 1200,
+  height: 630,
+};
 const person = {
   '@type': 'Person',
   '@id': new URL(sitePath('/moi#guenola-sahut'), site).href,
@@ -36,7 +47,11 @@ const json = JSON.stringify({ '@context': 'https://schema.org', '@graph': [perso
 const navigation = (await getCollection('pages', ({ id }) =>
   ['huile/index', 'aquarelle/index', 'sanguine', 'stages', 'moi'].includes(id)))
   .sort((first, second) => first.data.order - second.data.order);
-
+const home = sitePath('/');
+// "Aquarelle - portraits de maison" shows the technique above the series name.
+const [headingContext, headingMain] = (heading ?? title).includes(' - ')
+  ? (heading ?? title).split(' - ', 2)
+  : [undefined, heading ?? title];
 ---
 
 <!doctype html>
@@ -46,6 +61,13 @@ const navigation = (await getCollection('pages', ({ id }) =>
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{pageTitle}</title>
     <meta name="description" content={description} />
+    <link rel="preload" href={sitePath('/fonts/lato/lato-latin-400-normal.woff2')} as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href={sitePath('/fonts/eb-garamond/eb-garamond-latin-500-normal.woff2')} as="font" type="font/woff2" crossorigin />
+    <link rel="icon" href={sitePath('/favicon.svg')} type="image/svg+xml" />
+    <link rel="icon" href={sitePath('/favicon-32.png')} type="image/png" sizes="32x32" />
+    <link rel="icon" href={sitePath('/favicon-16.png')} type="image/png" sizes="16x16" />
+    <link rel="apple-touch-icon" href={sitePath('/apple-touch-icon.png')} />
+    <meta name="theme-color" content="#88a2aa" />
     {!preview && <script defer src={umamiScriptUrl} data-website-id={umamiWebsiteId} data-domains={umamiDomain} />}
     <link rel="canonical" href={canonical} />
     {(preview || noIndex) && <meta name="robots" content={preview ? 'noindex, nofollow' : 'noindex'} />}
@@ -56,45 +78,55 @@ const navigation = (await getCollection('pages', ({ id }) =>
     <meta property="og:title" content={pageTitle} />
     <meta property="og:description" content={description} />
     <meta property="og:url" content={canonical} />
-    <meta name="twitter:card" content={image ? 'summary_large_image' : 'summary'} />
-    {image && (
-      <>
-        <meta property="og:image" content={image.url} />
-        <meta property="og:image:alt" content={image.alt} />
-        <meta property="og:image:width" content={String(image.width)} />
-        <meta property="og:image:height" content={String(image.height)} />
-      </>
-    )}
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta property="og:image" content={shareImage.url} />
+    <meta property="og:image:alt" content={shareImage.alt} />
+    <meta property="og:image:width" content={String(shareImage.width)} />
+    <meta property="og:image:height" content={String(shareImage.height)} />
     <script type="application/ld+json" set:html={json} />
   </head>
   <body>
     <a class="skip-link" href="#contenu">Aller au contenu</a>
     <header class="site-header">
-      <div class="container header-content">
-        <a class="site-name" href={sitePath('/')}>{name}</a>
-        <nav aria-label="Navigation principale">
-          <ul role="list">
-            {navigation.map(({ id, data }) => {
-              const href = sitePath(pagePath(id));
-              const current = pathname === href || pathname.startsWith(`${href}/`);
-              return <li><a href={href} aria-current={current ? 'page' : undefined}>{data.title}</a></li>;
-            })}
-          </ul>
-        </nav>
+      <div class="brand-band">
+        <a class="brand" href={home} aria-current={pathname === home ? 'page' : undefined}>
+          <img class="brand-icon" src={sitePath('/brand/icone.svg')} alt="" width="181" height="181" />
+          <img class="brand-name" src={sitePath('/brand/logo.svg')} alt="Guénola SAHUT, artiste peintre, accueil" width="354" height="47" />
+        </a>
       </div>
+      <nav class="site-navigation" aria-label="Navigation principale">
+        <ul role="list">
+          {navigation.map(({ id, data }) => {
+            const href = sitePath(pagePath(id));
+            const current = pathname === href || pathname.startsWith(`${href}/`);
+            return <li><a href={href} aria-current={current ? 'page' : undefined}>{data.title}</a></li>;
+          })}
+        </ul>
+      </nav>
     </header>
-    <main id="contenu" class="container" tabindex="-1">
-      <h1 class:list={{ 'uppercase-heading': heading }}>{heading ?? title}</h1>
-      <slot />
+    <main id="contenu" tabindex="-1" class:list={['page', `page-${layout}`]}>
+      {layout === 'full' ? <slot /> : (
+        <div class:list={['container', { 'container-text': layout === 'text' }]}>
+          <h1 class="page-title">
+            {headingContext && <span class="page-title-context">{headingContext}<span class="visually-hidden"> - </span></span>}
+            <span class="page-title-main">{headingMain}</span>
+          </h1>
+          <slot />
+        </div>
+      )}
     </main>
     <footer class="site-footer">
       <div class="container footer-content">
+        <a class="footer-brand" href={home}>
+          <img src={sitePath('/brand/logo.svg')} alt="Guénola SAHUT, artiste peintre, accueil" width="354" height="47" loading="lazy" />
+        </a>
         <address>
-          <a href={contactTelephoneLink}>{contactTelephone}</a>
           <a href={`mailto:${contactEmail}`}>{contactEmail}</a>
+          <a href={contactTelephoneLink}>{contactTelephone}</a>
         </address>
         <nav aria-label="Informations légales">
           <ul role="list">
+            <li><a href="https://www.instagram.com/guenolasahut/">Instagram</a></li>
             <li><a href={sitePath('/mentions-legales')}>Mentions légales</a></li>
             <li><a href={sitePath('/confidentialite')}>Confidentialité</a></li>
           </ul>

@@ -15,7 +15,7 @@ const series = [...new Set(works.map((work) => work.data.series))]
 ---
 
 {series.length > 0 && (
-  <ul>
+  <ul class="series-links" role="list">
     {series.map((name) => (
       <li><a href={sitePath(seriesPath(technique, name))}>{seriesName(name)}</a></li>
     ))}

@@ -1,0 +1,46 @@
+---
+import ArtworkPicture from './ArtworkPicture.astro';
+import type { Artwork } from '../utilities/artwork';
+import { sitePath } from '../utilities/deployment.mjs';
+
+export interface Card {
+  title: string;
+  href: string;
+  linkLabel?: string;
+  work?: Artwork;
+  links?: { label: string; href: string }[];
+}
+
+interface Props {
+  cards: Card[];
+  headingLevel?: 2 | 3;
+}
+
+const { cards, headingLevel = 3 } = Astro.props;
+// Without any artwork in the set (a production build before validation), the cards show text only.
+const withImages = cards.some(({ work }) => work);
+const sizes = '(max-width: 40rem) calc(100vw - 2rem), (max-width: 64rem) 46vw, 18rem';
+---
+
+<ul class:list={['cards', { 'cards-text': !withImages }]} role="list">
+  {cards.map(({ title, href, linkLabel, work, links }) => (
+    <li class="card">
+      <a class="card-link" href={href}>
+        {withImages && (
+          <span class:list={['card-image', { 'card-image-brand': !work }]}>
+            {work
+              ? <ArtworkPicture {work} {sizes} maxWidth={960} decorative />
+              : <img class="card-icon" src={sitePath('/brand/icone.svg')} alt="" width="181" height="181" loading="lazy" />}
+          </span>
+        )}
+        {headingLevel === 2 ? <h2 class="card-title">{title}</h2> : <h3 class="card-title">{title}</h3>}
+        {linkLabel && <span class="card-action">{linkLabel}</span>}
+      </a>
+      {links && (
+        <ul class="card-links" role="list">
+          {links.map((link) => <li><a href={link.href}>{link.label}</a></li>)}
+        </ul>
+      )}
+    </li>
+  ))}
+</ul>

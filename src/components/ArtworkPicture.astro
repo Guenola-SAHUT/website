@@ -4,23 +4,28 @@ import { artworkAlt, type Artwork } from '../utilities/artwork';
 
 interface Props {
   work: Artwork;
-  gallery?: boolean;
+  // Displayed width of the image for each viewport, as in the HTML `sizes` attribute.
+  sizes: string;
+  // Largest width of the generated files, in pixels.
+  maxWidth?: number;
+  // Load the image at once: only for the first image visible in the viewport.
+  eager?: boolean;
+  // An empty text alternative when a visible text next to the image names the work.
+  decorative?: boolean;
+  class?: string;
 }
 
-const { work, gallery = false } = Astro.props;
+const { work, sizes, maxWidth = 1600, eager = false, decorative = false, class: className } = Astro.props;
 const { image } = work.data;
-const width = Math.min(image.width, gallery ? 960 : 1600);
-const widths = [...[320, 640, 960, 1280].filter((candidate) => candidate < width), width];
-const sizes = gallery
-  ? '(max-width: 36rem) 92vw, (max-width: 62rem) 46vw, 21rem'
-  : '(max-width: 56rem) 92vw, 50rem';
+const width = Math.min(image.width, maxWidth);
+const widths = [...[320, 480, 640, 960, 1280].filter((candidate) => candidate < width), width];
 const [avif, webp] = await Promise.all([
   getImage({ src: image, width, widths, format: 'avif', quality: 75 }),
   getImage({ src: image, width, widths, format: 'webp', quality: 85 }),
 ]);
 ---
 
-<picture>
+<picture class={className}>
   <source type="image/avif" srcset={avif.srcSet.attribute} {sizes} />
   <img
     src={webp.src}
@@ -28,9 +33,9 @@ const [avif, webp] = await Promise.all([
     {sizes}
     width={webp.attributes.width}
     height={webp.attributes.height}
-    alt={gallery ? '' : artworkAlt(work)}
-    loading={gallery ? 'lazy' : 'eager'}
-    fetchpriority={gallery ? undefined : 'high'}
+    alt={decorative ? '' : artworkAlt(work)}
+    loading={eager ? 'eager' : 'lazy'}
+    fetchpriority={eager ? 'high' : undefined}
     decoding="async"
   />
 </picture>

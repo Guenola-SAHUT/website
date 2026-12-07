@@ -1,0 +1,85 @@
+---
+// Groups the HTML of a Markdown page so that the styles can lay it out:
+// - each second-level heading starts a <section data-section="identifier">;
+// - in a section, each third-level heading and the element after it form a block,
+//   and consecutive blocks go in one <div class="prose-blocks">;
+// - a quotation followed by its attribution ("Name, Technique - Year") becomes a figure,
+//   and consecutive figures go in one <div class="testimonials">;
+// - in the price and career lists, the text before " : " becomes a term.
+// The optional slot `after-introduction` goes between the introduction and the first section.
+import { DomUtils, ElementType, parseDocument } from 'htmlparser2';
+
+type Node = ReturnType<typeof parseDocument>['children'][number];
+type Element = Parameters<typeof DomUtils.getAttributeValue>[0];
+
+const termSections = new Set(['tarifs', 'parcours']);
+const attribution = /^[^«»]+ - \d{4}$/;
+
+function isElement(node: Node | undefined, name?: string): node is Element {
+  if (node?.type !== ElementType.Tag) return false;
+  return name === undefined || (node as Element).name === name;
+}
+
+function html(nodes: Node | Node[]) {
+  return DomUtils.getOuterHTML(nodes, { encodeEntities: 'utf8' });
+}
+
+function list(element: Element) {
+  const items = element.children.filter((node) => isElement(node, 'li')).map((item) => {
+    const content = DomUtils.getInnerHTML(item, { encodeEntities: 'utf8' })
+      .replace(/^(\s*(?:<p>)?\s*)([^<]+?)(?:\s|\u00a0|&nbsp;): /, '$1<span class="term">$2</span> ');
+    return `<li>${content}</li>`;
+  });
+  return `<${element.name} class="term-list">${items.join('')}</${element.name}>`;
+}
+
+function section(nodes: Node[], identifier: string | undefined) {
+  const elements = nodes.filter((node) => isElement(node) || DomUtils.textContent(node).trim() !== '');
+  const parts: { kind?: 'block' | 'testimonial'; html: string }[] = [];
+  for (let index = 0; index < elements.length; index += 1) {
+    const node = elements[index];
+    const next = elements[index + 1];
+    if (isElement(node, 'h3')) {
+      const body = next && !isElement(next, 'h3') && !isElement(next, 'h2') ? next : undefined;
+      parts.push({ kind: 'block', html: `<div class="prose-block">${html(node)}${body ? html(body) : ''}</div>` });
+      if (body) index += 1;
+    } else if (isElement(node, 'blockquote') && isElement(next, 'p') && attribution.test(DomUtils.textContent(next).trim())) {
+      parts.push({
+        kind: 'testimonial',
+        html: `<figure class="testimonial">${html(node)}<figcaption>${DomUtils.getInnerHTML(next, { encodeEntities: 'utf8' })}</figcaption></figure>`,
+      });
+      index += 1;
+    } else if (identifier && termSections.has(identifier) && (isElement(node, 'ul') || isElement(node, 'ol'))) {
+      parts.push({ html: list(node) });
+    } else {
+      parts.push({ html: html(node) });
+    }
+  }
+  const containers = { block: 'prose-blocks', testimonial: 'testimonials' };
+  let output = '';
+  parts.forEach(({ kind, html: part }, index) => {
+    if (kind && parts[index - 1]?.kind !== kind) output += `<div class="${containers[kind]}">`;
+    output += part;
+    if (kind && parts[index + 1]?.kind !== kind) output += '</div>';
+  });
+  return output;
+}
+
+const document = parseDocument(await Astro.slots.render('default'));
+const groups: { identifier?: string; nodes: Node[] }[] = [{ nodes: [] }];
+for (const node of document.children) {
+  if (isElement(node, 'h2')) groups.push({ identifier: node.attribs.id, nodes: [] });
+  groups.at(-1)!.nodes.push(node);
+}
+const [introduction, ...sections] = groups.map(({ identifier, nodes }, index) => {
+  if (!nodes.some((node) => isElement(node) || DomUtils.textContent(node).trim() !== '')) return '';
+  if (index === 0) return `<div class="prose-introduction">${section(nodes, undefined)}</div>`;
+  return `<section class="prose-section"${identifier ? ` data-section="${identifier}"` : ''}>${section(nodes, identifier)}</section>`;
+});
+---
+
+<div class="prose">
+  <Fragment set:html={introduction} />
+  <slot name="after-introduction" />
+  <Fragment set:html={sections.join('')} />
+</div>

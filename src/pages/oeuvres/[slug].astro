@@ -4,19 +4,30 @@ import type { GetStaticPaths } from 'astro';
 import ArtworkPicture from '../../components/ArtworkPicture.astro';
 import WorkingVersionNotice from '../../components/WorkingVersionNotice.astro';
 import Website from '../../layouts/Website.astro';
+import { contactEmail } from '../../utilities/contact';
 import { artworkAlt, getArtwork, seriesName, seriesPath, techniqueNames, type Artwork } from '../../utilities/artwork';
 import { sitePath } from '../../utilities/deployment.mjs';
 
-export const getStaticPaths = (async () => (await getArtwork()).map((work) => ({
-  params: { slug: work.id },
-  props: { work },
-}))) satisfies GetStaticPaths;
+export const getStaticPaths = (async () => {
+  const works = await getArtwork();
+  return works.map((work) => {
+    // Previous and next works of the same technique, in the order of the galleries.
+    const siblings = works.filter((other) => other.data.technique === work.data.technique);
+    const index = siblings.indexOf(work);
+    return {
+      params: { slug: work.id },
+      props: { work, previous: siblings[index - 1], next: siblings[index + 1] },
+    };
+  });
+}) satisfies GetStaticPaths;
 
 interface Props {
   work: Artwork;
+  previous?: Artwork;
+  next?: Artwork;
 }
 
-const { work } = Astro.props;
+const { work, previous, next } = Astro.props;
 const { title, technique, series, size_cm: dimensions, image } = work.data;
 const techniqueName = techniqueNames[technique];
 const description = `${title}, ${techniqueName.toLowerCase()} de Guénola Sahut, série « ${seriesName(series)} ».`;
@@ -28,6 +39,7 @@ const shareImage = {
   height: Number(preview.attributes.height),
 };
 const format = new Intl.NumberFormat('fr');
+const ratio = image.width / image.height;
 const artworkUrl = new URL(sitePath(`/oeuvres/${work.id}`), Astro.site).href;
 const structuredData = [{
   '@type': 'VisualArtwork',
@@ -46,15 +58,35 @@ const structuredData = [{
 }];
 ---
 
-<Website {title} {description} image={shareImage} {structuredData}>
-  {work.data.workingVersion && <WorkingVersionNotice />}
-  <dl>
-    <dt>Technique</dt>
-    <dd>{techniqueName}</dd>
-    <dt>Série</dt>
-    <dd><a href={sitePath(seriesPath(technique, series))}>{seriesName(series)}</a></dd>
-    <dt>Dimensions</dt>
-    <dd>{dimensions ? `${format.format(dimensions[0])} x ${format.format(dimensions[1])} cm` : 'Non renseignées'}</dd>
-  </dl>
-  <ArtworkPicture {work} />
+<Website {title} {description} image={shareImage} {structuredData} layout="full">
+  <div class="container work">
+    <nav class="breadcrumb" aria-label="Fil d’Ariane">
+      <ol role="list">
+        <li><a href={sitePath(technique === 'huile' ? '/huile/galerie' : `/${technique}`)}>{techniqueName}</a></li>
+        {series !== technique && <li><a href={sitePath(seriesPath(technique, series))}>{seriesName(series)}</a></li>}
+      </ol>
+    </nav>
+    <div class="work-layout">
+      <figure class="work-figure" style={`--ratio: ${ratio.toFixed(4)}`}>
+        <ArtworkPicture {work} sizes="(max-width: 60rem) calc(100vw - 2rem), (max-width: 90rem) 64vw, 58rem" eager />
+      </figure>
+      <div class="work-details">
+        <p class="eyebrow">{techniqueName}</p>
+        <h1 class="work-title">{title}</h1>
+        {work.data.workingVersion && <WorkingVersionNotice />}
+        <dl class="work-facts">
+          <div><dt>Technique</dt><dd>{techniqueName}</dd></div>
+          <div><dt>Série</dt><dd><a href={sitePath(seriesPath(technique, series))}>{seriesName(series)}</a></dd></div>
+          <div><dt>Dimensions</dt><dd>{dimensions ? `${format.format(dimensions[0])} x ${format.format(dimensions[1])} cm` : 'Non renseignées'}</dd></div>
+        </dl>
+        <p><a class="button" href={`mailto:${contactEmail}?subject=${encodeURIComponent(`Œuvre « ${title} »`)}`}>Me contacter au sujet de cette œuvre</a></p>
+        {(previous || next) && (
+          <nav class="work-pagination" aria-label="Autres œuvres">
+            {previous && <a rel="prev" href={sitePath(`/oeuvres/${previous.id}`)}><span>Œuvre précédente</span> {previous.data.title}</a>}
+            {next && <a rel="next" href={sitePath(`/oeuvres/${next.id}`)}><span>Œuvre suivante</span> {next.data.title}</a>}
+          </nav>
+        )}
+      </div>
+    </div>
+  </div>
 </Website>

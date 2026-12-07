@@ -1,0 +1,87 @@
+---
+import ArtworkPicture from './ArtworkPicture.astro';
+import Cards, { type Card } from './Cards.astro';
+import WorkingVersionNotice from './WorkingVersionNotice.astro';
+import { artworkAlt, getArtwork, pickWork } from '../utilities/artwork';
+import { sitePath } from '../utilities/deployment.mjs';
+
+interface Props {
+  heading: string;
+}
+
+const { heading } = Astro.props;
+const works = await getArtwork();
+const hero = pickWork(works, ['cabourg', 'place-du-marche', 'mer-agitee'], (work) => work.data.technique === 'huile');
+const others = works.filter((work) => work !== hero);
+const cards: Card[] = [
+  {
+    title: 'Huile',
+    href: sitePath('/huile'),
+    linkLabel: 'Voir les peintures à l’huile',
+    work: pickWork(others, ['mer-agitee', 'bateau-orange', 'place-du-marche'], (work) => work.data.technique === 'huile'),
+  },
+  {
+    title: 'Aquarelle',
+    href: sitePath('/aquarelle'),
+    work: pickWork(others, ['les-falaises-dyport', 'la-maison-familiale'], (work) => work.data.technique === 'aquarelle'),
+    links: [
+      { label: 'Villes & paysages', href: sitePath('/aquarelle/villes-et-paysages') },
+      { label: 'Portraits de vie', href: sitePath('/aquarelle/portraits-de-vie') },
+      { label: 'Portraits de maison', href: sitePath('/aquarelle/portraits-de-maison') },
+    ],
+  },
+  {
+    title: 'Sanguine',
+    href: sitePath('/sanguine'),
+    linkLabel: 'Voir les portraits à la sanguine',
+    work: pickWork(others, ['chloe', 'edouard'], (work) => work.data.technique === 'sanguine'),
+  },
+  {
+    title: 'Stage',
+    href: sitePath('/stages'),
+    linkLabel: 'Voir les stages',
+  },
+];
+const workingVersion = [hero, ...cards.map(({ work }) => work)].some((work) => work?.data.workingVersion);
+const heroRatio = hero ? hero.data.image.width / hero.data.image.height : 1;
+---
+
+<section class="hero" aria-labelledby="titre">
+  <div class="container hero-content" class:list={{ 'hero-with-image': hero }}>
+    <div class="hero-text">
+      <h1 id="titre" class="hero-title">{heading}</h1>
+      <p class="hero-actions">
+        <a class="button" href="#mes-creations">Tableaux</a>
+        <a class="button button-quiet" href={sitePath('/stages')}>Stages</a>
+      </p>
+    </div>
+    {hero && (
+      <figure class="hero-figure" style={`--ratio: ${heroRatio.toFixed(4)}`}>
+        <a href={sitePath(`/oeuvres/${hero.id}`)}>
+          <ArtworkPicture work={hero} sizes="(max-width: 56rem) calc(100vw - 2rem), 62vw" eager decorative />
+        </a>
+        <figcaption>{artworkAlt(hero)}</figcaption>
+      </figure>
+    )}
+  </div>
+  {workingVersion && <div class="container"><WorkingVersionNotice /></div>}
+</section>
+
+<div class="container home-introduction">
+  <slot />
+</div>
+
+<section class="band" aria-labelledby="mes-creations">
+  <div class="container">
+    <h2 id="mes-creations" class="section-title">Mes créations</h2>
+    <Cards {cards} />
+  </div>
+</section>
+
+<section class="container follow" aria-labelledby="suivez-moi">
+  <h2 id="suivez-moi" class="section-title">Suivez-moi</h2>
+  <p class="follow-links">
+    <a href="https://www.instagram.com/guenolasahut/">Instagram</a>
+    <a href="https://www.pinterest.fr/guenolasahut/">Pinterest</a>
+  </p>
+</section>

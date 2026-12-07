@@ -1,7 +1,10 @@
 ---
 import { getCollection, render, type CollectionEntry } from 'astro:content';
 import type { GetStaticPaths } from 'astro';
+import Cards, { type Card } from '../components/Cards.astro';
 import Contact from '../components/Contact.astro';
+import Home from '../components/Home.astro';
+import Prose from '../components/Prose.astro';
 import Workshops from '../components/Workshops.astro';
 import Gallery from '../components/Gallery.astro';
 import SeriesLinks from '../components/SeriesLinks.astro';
@@ -82,63 +85,106 @@ const commissionPage = entry?.id === 'sanguine'
 const emptyGallery = entry?.id === 'huile/galerie' && works.length === 0;
 const commissionGallery = commissionPage && works.length > 0;
 const showsArtwork = series || commissionGallery || (!oilOverview && galleryGroups);
-const showsWorkingVersion = showsArtwork && works.some((work) => work.data.workingVersion);
+const oilCards: Card[] = !oilOverview ? [] : [
+  ...populatedGroups.map((group) => ({
+    title: group.title,
+    href: sitePath(`/huile/galerie#${group.identifier}`),
+    linkLabel: `Voir la série « ${group.title} »`,
+    work: group.works[0],
+  })),
+  ...(otherOilWorks.length > 0 ? [{
+    title: 'Autres séries',
+    href: sitePath('/huile/galerie#autres-series'),
+    linkLabel: 'Voir les autres séries',
+    work: otherOilWorks[0],
+  }] : []),
+];
+const watercolourCards: Card[] = entry?.id === 'aquarelle/index'
+  ? [
+    ...watercolourPages.map((name) => ({
+      title: seriesName(name),
+      href: sitePath(`/aquarelle/${name}`),
+      work: works.find((work) => work.data.series === name),
+    })),
+    ...[...new Set(works.map((work) => work.data.series))]
+      .filter((name) => name !== 'aquarelle' && !watercolourPages.includes(name))
+      .sort((first, second) => seriesName(first).localeCompare(seriesName(second), 'fr'))
+      .map((name) => ({
+        title: seriesName(name),
+        href: sitePath(seriesPath('aquarelle', name)),
+        work: works.find((work) => work.data.series === name),
+      })),
+  ]
+  : [];
+const showsWorkingVersion = (showsArtwork && works.some((work) => work.data.workingVersion))
+  || [...oilCards, ...watercolourCards].some(({ work }) => work?.data.workingVersion);
+const home = entry?.id === 'accueil';
 ---
 
-<Website {title} {heading} {description} {structuredData} noIndex={emptyGallery}>
-  {commissionGallery && <p><a href="#galerie">Voir la galerie</a></p>}
-  {Content && <article><Content /></article>}
-  {emptyGallery && <p>Les œuvres arrivent bientôt.</p>}
+{home ? (
+  <Website {title} {description} layout="full">
+    <Home heading={heading ?? title}>
+      {Content && <Prose><Content /></Prose>}
+    </Home>
+  </Website>
+) : (
+  <Website {title} {heading} {description} {structuredData} noIndex={emptyGallery}>
+    {emptyGallery && <p class="lead">Les œuvres arrivent bientôt.</p>}
+    {showsWorkingVersion && !commissionPage && <WorkingVersionNotice />}
 
-  {showsWorkingVersion && <WorkingVersionNotice />}
+    {series && <Gallery {works} />}
 
-  {series && <Gallery {works} />}
+    {Content && (
+      <Prose>
+        <Content />
+        <Fragment slot="after-introduction">
+          {commissionGallery && (
+            <section class="prose-gallery" aria-labelledby="galerie">
+              <h2 id="galerie" class="visually-hidden">Galerie</h2>
+              {showsWorkingVersion && <WorkingVersionNotice />}
+              <Gallery {works} />
+              {entry?.id === 'sanguine' && <SeriesLinks technique="sanguine" {works} />}
+            </section>
+          )}
+          {oilOverview && oilCards.length > 0 && (
+            <section class="prose-gallery" aria-labelledby="galerie">
+              <h2 id="galerie">Galerie</h2>
+              <Cards cards={oilCards} />
+            </section>
+          )}
+        </Fragment>
+      </Prose>
+    )}
 
-  {commissionGallery && (
-    <section aria-labelledby="galerie">
-      <h2 id="galerie">Galerie</h2>
-      <Gallery {works} />
-      {entry?.id === 'sanguine' && <SeriesLinks technique="sanguine" {works} />}
-    </section>
-  )}
+    {watercolourCards.length > 0 && <Cards cards={watercolourCards} headingLevel={2} />}
 
-  {entry?.id === 'aquarelle/index' && <SeriesLinks technique="aquarelle" {works} exclude={watercolourPages} />}
-
-  {oilOverview && works.length > 0 && (
-    <section aria-labelledby="galerie">
-      <h2 id="galerie">Galerie</h2>
-      <ul>
+    {!oilOverview && populatedGroups.length > 0 && (
+      <>
+        <nav class="chips" aria-label="Séries">
+          <ul role="list">
+            {populatedGroups.map((group) => <li><a href={`#${group.identifier}`}>{group.title}</a></li>)}
+            {otherOilWorks.length > 0 && <li><a href="#autres-series">Autres séries</a></li>}
+          </ul>
+        </nav>
         {populatedGroups.map((group) => (
-          <li><a href={sitePath(`/huile/galerie#${group.identifier}`)}>Voir la série « {group.title} »</a></li>
+          <section class="gallery-group" aria-labelledby={group.identifier}>
+            <h2 id={group.identifier}>{group.title}</h2>
+            <SeriesLinks technique="huile" works={group.works} />
+            <Gallery works={group.works} />
+          </section>
         ))}
-        {otherOilWorks.length > 0 && <li><a href={sitePath('/huile/galerie#autres-series')}>Voir les autres séries</a></li>}
-      </ul>
-    </section>
-  )}
+      </>
+    )}
 
-  {!oilOverview && populatedGroups.length > 0 && (
-    <>
-      <ul>
-        {populatedGroups.map((group) => <li><a href={`#${group.identifier}`}>{group.title}</a></li>)}
-      </ul>
-      {populatedGroups.map((group) => (
-        <section aria-labelledby={group.identifier}>
-          <h2 id={group.identifier} class="uppercase-heading">{group.title}</h2>
-          <SeriesLinks technique="huile" works={group.works} />
-          <Gallery works={group.works} />
-        </section>
-      ))}
-    </>
-  )}
+    {!oilOverview && otherOilWorks.length > 0 && (
+      <section class="gallery-group" aria-labelledby="autres-series">
+        <h2 id="autres-series">Autres séries</h2>
+        <SeriesLinks technique="huile" works={otherOilWorks} />
+        <Gallery works={otherOilWorks} />
+      </section>
+    )}
 
-  {!oilOverview && otherOilWorks.length > 0 && (
-    <section aria-labelledby="autres-series">
-      <h2 id="autres-series">Autres séries</h2>
-      <SeriesLinks technique="huile" works={otherOilWorks} />
-      <Gallery works={otherOilWorks} />
-    </section>
-  )}
-
-  {isWorkshopPage && <Workshops />}
-  {contactSubject && <Contact subject={contactSubject} workshop={isWorkshopPage} />}
-</Website>
+    {isWorkshopPage && <Workshops />}
+    {contactSubject && <Contact subject={contactSubject} workshop={isWorkshopPage} />}
+  </Website>
+)}

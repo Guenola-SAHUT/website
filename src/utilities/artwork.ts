@@ -38,3 +38,9 @@ export async function getArtwork() {
 export function artworkAlt(work: Artwork) {
   return `${work.data.title}, ${techniqueNames[work.data.technique].toLowerCase()}`;
 }
+
+// Returns the first available work of the preferred list, else the first work that matches.
+export function pickWork(works: Artwork[], preferred: string[], matches: (work: Artwork) => boolean = () => true) {
+  return preferred.map((id) => works.find((work) => work.id === id)).find((work) => work !== undefined)
+    ?? works.find(matches);
+}

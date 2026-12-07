@@ -5,6 +5,6 @@ import { sitePath } from '../utilities/deployment.mjs';
 const legalNotice = sitePath('/mentions-legales');
 ---
 
-<Website title="Mentions légales" description="Accéder aux mentions légales du site." noIndex refreshTo={legalNotice}>
+<Website title="Mentions légales" description="Accéder aux mentions légales du site." noIndex refreshTo={legalNotice} layout="text">
   <p><a href={legalNotice}>Consulter les mentions légales</a></p>
 </Website>

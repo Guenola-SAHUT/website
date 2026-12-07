@@ -42,13 +42,20 @@ The workflow deploys on a push to `main`, manual dispatch, or on the daily sched
 
 Set the Actions repository variable `WEBSITE_ORIGIN` to `https://www.guenola-sahut.fr` when the domain moves. Use the same variable to check a local production build. The test site uses `https://test.guenola-sahut.fr`. The default origin is `https://guenola-sahut.github.io`, where the build uses `/website`. Other origins use `/`. Only `https://www.guenola-sahut.fr` is a production build: every other origin adds `noindex`, omits the sitemap and does not load the Umami statistics. Each former path keeps its slash-less URL. The `/terms` page points to the legal notice and is excluded from the sitemap. Preserve the Cloudflare mail records during the domain move.
 
+## Visual identity
+
+The site uses the original logo and icon of 2019 from the [identite](https://github.com/Guenola-SAHUT/identite) repository (`originale/`), and the brand colour `#88A2AA`. The header band shows the white logo on the brand colour, as it was designed. `src/styles/website.css` holds the colour, font and spacing variables, and the contrast ratio of every text and background pair.
+
+- Fonts: EB Garamond (headings and quotations) and Lato (text, and the typeface of the logo). Both are under the SIL Open Font License 1.1. `public/fonts/` holds only the weights in use, in WOFF2, with the licence files.
+- Favicon and default sharing image: `sh scripts/make-brand-images.sh` makes `public/favicon.svg`, the PNG icons at 16, 32 and 180 pixels and `public/brand/partage.png` (1200 x 630 pixels) from the SVG masters of `../identite/originale`. Pages without artwork use this sharing image.
+- `src/components/Prose.astro` groups the HTML of the Markdown pages: one section for each second-level heading, blocks for the third-level headings, figures for the testimonials and terms for the price and career lists. Keep the Markdown structure (`##`, `###`, a quotation followed by "Name, Technique - Year") so that the layout stays correct.
+
 ## Open choices
 
 - Decide whether to add an enquiry form. Visitors currently contact the artist by email or telephone.
 - Choose the newsletter service and how visitors subscribe. The static site has no subscription form.
 - Complete the legal notice with the publisher’s legal status, professional address, and SIREN or SIRET number.
 - Complete the legal notice with the workshop consumer mediator’s name, postal address, and website.
-- Choose a default sharing image when the visual identity is ready. Pages without artwork currently have no sharing image. The shared variables in `src/styles/website.css` control colours, fonts and spacing.
 
 ## About
 

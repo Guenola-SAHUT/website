@@ -8,15 +8,21 @@ interface Props {
 }
 
 const { works } = Astro.props;
+// The gallery shows rows of equal height (about 17 rem, 272 px, on large screens).
+// An image grows by about half its base width at most to fill its row.
+function sizes(work: Artwork) {
+  const ratio = work.data.image.width / work.data.image.height;
+  return `(max-width: 40rem) calc(100vw - 2rem), ${Math.round(ratio * 272 * 1.5)}px`;
+}
 ---
 
 {works.length > 0 && (
   <ul class="gallery" role="list">
     {works.map((work) => (
-      <li>
+      <li style={`--ratio: ${(work.data.image.width / work.data.image.height).toFixed(4)}`}>
         <a href={sitePath(`/oeuvres/${work.id}`)}>
-          <ArtworkPicture work={work} gallery />
-          <span>{work.data.title}</span>
+          <ArtworkPicture work={work} sizes={sizes(work)} maxWidth={1280} decorative />
+          <span class="gallery-title">{work.data.title}</span>
         </a>
       </li>
     ))}
