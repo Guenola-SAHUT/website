@@ -59,15 +59,23 @@ Set the Actions repository variable `WEBSITE_ORIGIN` to `https://www.guenola-sah
 
 The site uses the original logo and icon of 2019 from the [identite](https://github.com/Guenola-SAHUT/identite) repository (`originale/`), and the brand colour `#88A2AA`.
 
-The art direction is "the hanging": the site is an exhibition. The brand colour is the wall. The header, the opening of each page and the surface behind a work use it, with the white logo as it was designed. The reading content is on a warm paper colour. A work is always shown whole, with a label (title, technique and dimensions) like a museum label. `src/styles/website.css` holds the colour, font and spacing variables, and the contrast ratio of every text and background pair.
+The art direction is "the studio of an architect-painter". The pages are on white watercolour paper. The brand colour is a wall of the studio: the header, the surface behind an oil painting and the contact band use it, with the white logo as it was designed. One accent, the red of the sanguine drawings, marks the numbers and the current item. A work is always shown whole, with a label (title, technique and dimensions). [DESIGN.md](DESIGN.md) describes the design rules. [PRODUCT.md](PRODUCT.md) holds the product facts.
 
-- Fonts: Cormorant Garamond (headings, titles of works, quotations and numbers; variable font) and Lato (text and labels, and the typeface of the logo). Both are under the SIL Open Font License 1.1. `public/fonts/` holds only the files in use, in WOFF2, with the licence files.
+- Styles: `src/styles/website.css` holds the colour, font and spacing variables, the contrast ratio of every text and background pair, and the parts that every page uses. `home.css`, `gallery.css`, `artwork.css` and `pages.css` hold the styles of the pages.
+- Fonts: Newsreader (titles and titles of works; variable font with optical sizes) and Lato (text and labels, and the typeface of the logo). Both are under the SIL Open Font License 1.1. `public/fonts/` holds only the files in use, in WOFF2, with the licence files.
 - Text on the wall uses the ink colour. White on the brand colour has a contrast ratio of 2.69:1, so only the logo uses it.
-- `src/assets/atelier/` holds the watercolour drawing of the studio and three photographs of the artist. They are illustrations of the site, not works of the catalogue.
-- Motion: the works of the home page change with a slow fade, the blocks appear on scroll, and the pages use a view transition. All motion stops when the visitor asks for reduced motion. The home page has previous, next and pause buttons.
-- Galleries: `/huile/galerie` groups the works in chapters, one for each `galleryGroups` entry, with a series navigation that stays in view. The rows have an equal height and no image is cropped.
+- Home page: the watercolour board of the studio is the map of the site. `src/components/Home.astro` holds the list of places. Each place has a position in fractions of the drawing (`x`, `y`), a link and a preview. Each place is one link: the row of the key, the numbered ring on the drawing and the preview card. The links work without JavaScript. The preview cards appear on hover and on keyboard focus, on wide screens only.
+- `src/assets/atelier/` holds the illustrations of the site. They are not works of the catalogue.
+  - `plan-atelier.jpg` is the watercolour board of the studio (3200 pixels, from an 8226 pixel scan that stays out of the repository). `plan/` holds the crops of the board for the key of the plan.
+  - `atelier.jpg` is the watercolour perspective of the studio.
+  - `stages/` holds the workshop photographs of the former site (2400 pixels at most, without metadata). Confirm the consent of the participants before you publish a photograph in which a person can be recognised.
+  - The three photographs of the artist are for the page "À propos".
+- Motion: the rings of the plan appear one after the other, the pages use a view transition, and links and images react to the pointer. All motion stops when the visitor asks for reduced motion.
+- Galleries: `/huile/galerie` groups the works in chapters, one for each `galleryGroups` entry, with a chapter navigation that stays in view. The rows have an equal height and no image is cropped. A work with a known width of 110 cm or more takes a full row on the wall. The "Accrochage" and "Index" buttons change the size of the images.
+- Artwork page: the work, its label and its actions fit in one viewport. "Agrandir" opens the image in a `dialog`. "Voir le détail" shows it at full size. The left and right arrow keys open the previous and the next work.
+- Preview builds show a "Version de travail" strip above the header.
 - Favicon and default sharing image: `sh scripts/make-brand-images.sh` makes `public/favicon.svg`, the PNG icons at 16, 32 and 180 pixels and `public/brand/partage.png` (1200 x 630 pixels) from the SVG masters of `../identite/originale`. Pages without artwork use this sharing image.
-- `src/components/Prose.astro` groups the HTML of the Markdown pages: one section for each second-level heading, blocks for the third-level headings, figures for the testimonials and terms for the price and career lists. Keep the Markdown structure (`##`, `###`, a quotation followed by "Name, Technique - Year") so that the layout stays correct.
+- `src/components/Prose.astro` groups the HTML of the Markdown pages: one section for each second-level heading, blocks for the third-level headings, figures for the testimonials and terms for the price and career lists. Keep the Markdown structure (`##`, `###`, a quotation followed by "Name, Technique - Year") so that the layout stays correct. The text before the first second-level heading is the introduction: the page layout shows it beside the title.
 
 ## Open choices
 

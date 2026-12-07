@@ -33,10 +33,13 @@ Website of Guénola SAHUT (guenola-sahut.fr), a French painter: static Astro sit
 | `src/utilities/artwork-loader.ts` | Imports validated AVIF or JPEG sources and artwork details from the catalogue. |
 | `src/pages/` | Static routes for the pages, galleries, artwork and crawler instructions. |
 | `src/components/`, `src/layouts/` | Shared gallery components and page layout. |
-| `src/styles/website.css` | Site styles, colour variables and their contrast ratios. |
+| `src/styles/website.css` | Colour, font and spacing variables, their contrast ratios, and the styles that every page uses. |
+| `src/styles/home.css`, `gallery.css`, `artwork.css`, `pages.css` | Styles of the home page, the galleries, the artwork page and the text pages. |
 | `src/components/Prose.astro` | Groups the HTML of the Markdown pages into sections, blocks, testimonials and term lists for the layout. |
+| `src/components/Home.astro` | Home page: the studio plan with its numbered places, then the selection of works. |
 | `public/brand/`, `public/favicon*`, `public/apple-touch-icon.png` | Original logo and icon (from `identite/originale`), favicon and default sharing image, made by `scripts/make-brand-images.sh`. |
-| `public/fonts/` | Cormorant Garamond and Lato (SIL OFL 1.1), WOFF2, with their licence files. |
-| `src/assets/atelier/` | Studio drawing and photographs of the artist: illustrations of the site, not works of the catalogue. |
+| `public/fonts/` | Newsreader and Lato (SIL OFL 1.1), WOFF2, with their licence files. |
+| `src/assets/atelier/` | Studio plan and its crops (`plan-atelier.jpg`, `plan/`), studio perspective, photographs of the artist and workshop photographs (`stages/`): illustrations of the site, not works of the catalogue. |
+| `PRODUCT.md`, `DESIGN.md` | Product facts and design rules that the design work must keep. |
 | `.github/workflows/deploy-website.yml` | Build and deployment workflow for GitHub Pages. |
 | `mise.toml` | Node.js version for local work and deployment. |
