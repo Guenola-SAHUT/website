@@ -171,11 +171,17 @@
 }
 
 .work-viewer-frame[data-detail] {
+  display: block;
   cursor: zoom-out;
 }
 
-.work-viewer-frame[data-detail] img {
+.work-viewer-frame[data-detail] picture {
   width: max-content;
+  margin-inline: auto;
+}
+
+.work-viewer-frame[data-detail] img {
+  width: var(--detail-width);
   max-width: none;
   max-height: none;
 }

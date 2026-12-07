@@ -8,6 +8,8 @@ interface Props {
   sizes: string;
   // Largest width of the generated files, in pixels.
   maxWidth?: number;
+  // Expose the largest file for the artwork viewer.
+  fullSize?: boolean;
   // Load the image at once: only for the images visible in the first viewport.
   eager?: boolean;
   // Fetch the image before the others: only for the main image of the page.
@@ -18,7 +20,7 @@ interface Props {
 }
 
 const {
-  work, sizes, maxWidth = 1600, eager = false, priority = false, decorative = false, class: className,
+  work, sizes, maxWidth = 1600, fullSize = false, eager = false, priority = false, decorative = false, class: className,
 } = Astro.props;
 const { image } = work.data;
 const width = Math.min(image.width, maxWidth);
@@ -30,10 +32,11 @@ const [avif, webp] = await Promise.all([
 ---
 
 <picture class={className}>
-  <source type="image/avif" srcset={avif.srcSet.attribute} {sizes} />
+  <source type="image/avif" srcset={avif.srcSet.attribute} {sizes} data-full-size={fullSize ? avif.src : undefined} />
   <img
     src={webp.src}
     srcset={webp.srcSet.attribute}
+    data-full-size={fullSize ? webp.src : undefined}
     {sizes}
     width={webp.attributes.width}
     height={webp.attributes.height}

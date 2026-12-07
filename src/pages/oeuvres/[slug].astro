@@ -120,8 +120,8 @@ const structuredData = [{
     </nav>
   )}
   <dialog class="work-viewer" aria-label={`${title}, vue agrandie`} data-zoom-dialog>
-    <div class="work-viewer-frame" data-zoom-frame>
-      <ArtworkPicture {work} sizes="100vw" maxWidth={1920} />
+    <div class="work-viewer-frame" data-zoom-frame style={`--detail-width: ${image.width}px`}>
+      <ArtworkPicture {work} sizes="100vw" maxWidth={image.width} fullSize />
     </div>
     <p class="work-viewer-controls">
       <button type="button" data-zoom-toggle aria-pressed="false">Voir le détail</button>
@@ -146,7 +146,15 @@ const structuredData = [{
       if (!dialog.showModal) return;
       const frame = dialog.querySelector('[data-zoom-frame]');
       const toggle = dialog.querySelector('[data-zoom-toggle]');
+      const pictureSources = Array.from(frame.querySelectorAll('[data-full-size]'), (element) => ({
+        element,
+        responsive: element.getAttribute('srcset'),
+        largest: element.dataset.fullSize,
+      }));
       function detail(state) {
+        for (const { element, responsive, largest } of pictureSources) {
+          element.setAttribute('srcset', state ? largest : responsive);
+        }
         frame.toggleAttribute('data-detail', state);
         toggle.setAttribute('aria-pressed', String(state));
         if (state) {
