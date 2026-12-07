@@ -3,10 +3,16 @@ import { basename, dirname, join, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import type { Loader } from 'astro/loaders';
 import { z } from 'astro/zod';
-import { parse } from 'yaml';
+import { parseDocument } from 'yaml';
 
-export const techniques = ['huile', 'aquarelle', 'sanguine'] as const;
+const techniques = ['huile', 'aquarelle', 'sanguine'] as const;
 export const catalogueIdentifier = z.string().regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/);
+export const artworkMetadata = z.object({
+  title: z.string().min(1),
+  technique: z.enum(techniques),
+  series: catalogueIdentifier,
+  size_cm: z.tuple([z.number().positive(), z.number().positive()]).nullable(),
+});
 
 async function isFile(path: string) {
   try {
@@ -27,13 +33,19 @@ async function findImage(directory: string, series: string, id: string) {
 export function artworkLoader(): Loader {
   return {
     name: 'artwork-catalogue',
-    async load({ config, logger, parseData, store, watcher }) {
+    async load({ config, logger, parseData, store }) {
       const root = fileURLToPath(config.root);
       const repository = resolve(root, process.env.ARTWORK_CATALOGUE || '../oeuvres');
       const catalogue = join(repository, 'catalogue');
-      const reviewImages = watcher && process.env.ARTWORK_REVIEW_IMAGES
+      const reviewImages = import.meta.env.ARTWORK_REVIEW_ENABLED && process.env.ARTWORK_REVIEW_IMAGES
         ? resolve(root, process.env.ARTWORK_REVIEW_IMAGES)
         : undefined;
+      const directory = await stat(catalogue).catch((error: NodeJS.ErrnoException) => {
+        if (error.code !== 'ENOENT' && error.code !== 'ENOTDIR') throw error;
+      });
+      if (!directory?.isDirectory()) {
+        throw new Error(`Catalogue directory not found: ${catalogue}. Set ARTWORK_CATALOGUE to the catalogue repository root.`);
+      }
       const files = await readdir(catalogue, { recursive: true, withFileTypes: true });
       const works = new Map<string, { data: Record<string, unknown>; filePath: string }>();
 
@@ -41,26 +53,50 @@ export function artworkLoader(): Loader {
         if (!file.isFile() || !file.name.endsWith('.yaml') || file.parentPath === catalogue) continue;
 
         const path = join(file.parentPath, file.name);
-        const entry = parse(await readFile(path, 'utf8'));
-        if (entry.valide !== true && !reviewImages) continue;
+        try {
+          const document = parseDocument(await readFile(path, 'utf8'));
+          let documentData: unknown;
+          try {
+            if (document.errors.length > 0) throw document.errors[0];
+            documentData = document.toJS();
+          } catch (error) {
+            if (document.get('valide') === true) throw error;
+            logger.warn(`Skipping malformed draft ${path}: ${String(error)}`);
+            continue;
+          }
 
-        const id = catalogueIdentifier.parse(basename(file.name, '.yaml'));
-        const series = catalogueIdentifier.parse(entry.series);
-        const publishedImage = entry.valide === true
-          ? await findImage(join(repository, 'images'), series, id)
-          : undefined;
-        const source = publishedImage ?? (reviewImages && await findImage(reviewImages, series, id));
+          const published = typeof documentData === 'object'
+            && documentData !== null
+            && 'valide' in documentData
+            && documentData.valide === true;
+          const entry = artworkMetadata.safeParse(documentData);
+          const identifier = catalogueIdentifier.safeParse(basename(file.name, '.yaml'));
+          if (!entry.success || !identifier.success) {
+            const error = entry.error ?? identifier.error;
+            if (published) throw error;
+            logger.warn(`Skipping malformed or empty draft ${path}: ${error?.message}`);
+            continue;
+          }
 
-        if (!source) {
-          if (entry.valide === true) logger.warn(`Missing web source for ${series}/${id}`);
-          continue;
+          const id = identifier.data;
+          const { series } = entry.data;
+          const source = published
+            ? await findImage(join(repository, 'images'), series, id)
+            : reviewImages && await findImage(reviewImages, series, id);
+          if (!source) {
+            if (published) throw new Error(`Missing web source: expected images/${series}/${id}.avif or .jpg.`);
+            continue;
+          }
+
+          if (works.has(id)) throw new Error(`Duplicate artwork slug: ${id}`);
+          const filePath = relative(root, path);
+          const image = relative(dirname(path), source);
+          const data = await parseData({ id, filePath, data: { ...entry.data, image } });
+          works.set(id, { filePath, data });
+        } catch (error) {
+          const message = error instanceof Error ? error.message : String(error);
+          throw new Error(`Cannot load artwork file ${path}: ${message}`, { cause: error });
         }
-
-        if (works.has(id)) throw new Error(`Duplicate artwork slug: ${id} (${path})`);
-        const filePath = relative(root, path);
-        const image = relative(dirname(path), source);
-        const data = await parseData({ id, filePath, data: { ...entry, image } });
-        works.set(id, { filePath, data });
       }
 
       // Each load replaces the collection, including after a review session.

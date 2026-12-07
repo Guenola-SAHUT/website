@@ -19,7 +19,7 @@ const { work } = Astro.props;
 const { title, technique, series, size_cm: dimensions, image } = work.data;
 const techniqueName = techniqueNames[technique];
 const description = `${title}, ${techniqueName.toLowerCase()} de Guénola Sahut, série « ${seriesName(series)} ».`;
-const preview = await getImage({ src: image, width: Math.min(1200, image.width), format: 'webp' });
+const preview = await getImage({ src: image, width: Math.min(1200, image.width), format: 'jpeg', quality: 85 });
 const shareImage = {
   url: new URL(preview.src, Astro.site).href,
   alt: artworkAlt(work),
@@ -27,8 +27,11 @@ const shareImage = {
   height: Number(preview.attributes.height),
 };
 const format = new Intl.NumberFormat('fr');
+const artworkUrl = new URL(sitePath(`/oeuvres/${work.id}`), Astro.site).href;
 const structuredData = [{
   '@type': 'VisualArtwork',
+  '@id': artworkUrl,
+  url: artworkUrl,
   name: title,
   description,
   artMedium: techniqueName,
@@ -49,7 +52,7 @@ const structuredData = [{
     <dt>Série</dt>
     <dd><a href={sitePath(seriesPath(technique, series))}>{seriesName(series)}</a></dd>
     <dt>Dimensions</dt>
-    <dd>{dimensions ? `${format.format(dimensions[0])} × ${format.format(dimensions[1])} cm` : 'Non renseignées'}</dd>
+    <dd>{dimensions ? `${format.format(dimensions[0])} x ${format.format(dimensions[1])} cm` : 'Non renseignées'}</dd>
   </dl>
   <ArtworkPicture {work} />
 </Website>

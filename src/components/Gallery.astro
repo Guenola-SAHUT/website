@@ -10,8 +10,8 @@ interface Props {
 const { works } = Astro.props;
 ---
 
-{works.length > 0 ? (
-  <ul class="gallery">
+{works.length > 0 && (
+  <ul class="gallery" role="list">
     {works.map((work) => (
       <li>
         <a href={sitePath(`/oeuvres/${work.id}`)}>
@@ -21,6 +21,4 @@ const { works } = Astro.props;
       </li>
     ))}
   </ul>
-) : (
-  <p>Aucune œuvre publiée pour le moment.</p>
 )}

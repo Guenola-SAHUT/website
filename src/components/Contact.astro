@@ -1,0 +1,24 @@
+---
+import { contactEmail, contactTelephone, contactTelephoneLink } from '../utilities/contact';
+
+interface Props {
+  subject: string;
+  workshop?: boolean;
+}
+
+const { subject, workshop = false } = Astro.props;
+const emailLink = `mailto:${contactEmail}?subject=${encodeURIComponent(subject)}`;
+---
+
+<section aria-labelledby="contact">
+  <h2 id="contact" class="uppercase-heading">Rentrons en contact</h2>
+  {workshop ? (
+    <p>Chaque envie créative est unique. Pour m'aider à comprendre votre univers et préparer au mieux votre venue en stage, je vous invite à me contacter. N'hésitez pas à préciser vos idées ou vos attentes&nbsp;: ces détails me permettent d'imaginer, avec vous, votre future expérience artistique.</p>
+  ) : (
+    <p>Chaque projet est unique. Pour me permettre de comprendre votre univers et de vous offrir un service à la hauteur de vos attentes, je vous invite à me contacter. N'hésitez pas à préciser vos idées, le format souhaité ou l'ambiance recherchée&nbsp;: ces détails me sont précieux pour commencer à imaginer votre future œuvre à vos côtés.</p>
+  )}
+  <address>
+    <a href={emailLink}>{contactEmail}</a>
+    <a href={contactTelephoneLink}>{contactTelephone}</a>
+  </address>
+</section>

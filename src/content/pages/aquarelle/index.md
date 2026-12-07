@@ -2,7 +2,7 @@
 title: "Aquarelle"
 description: "Les séries d’aquarelles de Guénola Sahut."
 order: 2
-heading: "AQUARELLE"
+heading: "Aquarelle"
 ---
 
 - [Portraits de maison](/aquarelle/portraits-de-maison)

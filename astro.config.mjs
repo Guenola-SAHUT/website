@@ -3,7 +3,7 @@ import { satteri } from '@astrojs/markdown-satteri';
 import sitemap from '@astrojs/sitemap';
 import { defineConfig } from 'astro/config';
 import { searchForWorkspaceRoot } from 'vite';
-import { base, site, sitePath } from './src/utilities/deployment.mjs';
+import { base, preview, site, sitePath } from './src/utilities/deployment.mjs';
 
 const prefixMarkdownLinks = {
   name: 'prefix-website-links',
@@ -12,22 +12,22 @@ const prefixMarkdownLinks = {
   },
 };
 
-const homepage = new URL(sitePath('/'), site).href;
-
 export default defineConfig({
   site,
   base,
-  integrations: [sitemap({
-    serialize: (entry) => entry.url === homepage.slice(0, -1) ? { ...entry, url: homepage } : entry,
-  }), {
+  trailingSlash: 'never',
+  build: { format: 'file' },
+  integrations: [...(preview ? [] : [sitemap({
+    filter: (url) => new URL(url).pathname.replace(/\/$/, '') !== '/terms',
+    serialize: (entry) => ({ ...entry, url: new URL(entry.url).pathname === '/' ? entry.url : entry.url.replace(/\/$/, '') }),
+  })]), {
     name: 'allow-local-artwork',
     hooks: {
       'astro:config:setup': ({ command, updateConfig }) => {
-        if (command !== 'dev') return;
-
         updateConfig({
           vite: {
-            server: {
+            define: { 'import.meta.env.ARTWORK_REVIEW_ENABLED': JSON.stringify(command === 'dev') },
+            server: command === 'dev' ? {
               fs: {
                 allow: [
                   searchForWorkspaceRoot(process.cwd()),
@@ -35,7 +35,7 @@ export default defineConfig({
                   ...(process.env.ARTWORK_REVIEW_IMAGES ? [resolve(process.env.ARTWORK_REVIEW_IMAGES)] : []),
                 ],
               },
-            },
+            } : undefined,
           },
         });
       },

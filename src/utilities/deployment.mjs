@@ -1,6 +1,7 @@
-export const site = process.env.WEBSITE_ORIGIN || 'https://guenola-sahut.github.io';
-export const base = process.env.WEBSITE_BASE || '/website';
-export const preview = new URL(site).hostname.endsWith('.github.io');
+const previewOrigin = 'https://guenola-sahut.github.io';
+export const site = new URL(process.env.WEBSITE_ORIGIN || previewOrigin).origin;
+export const preview = site === previewOrigin;
+export const base = preview ? '/website' : '/';
 
 export function sitePath(path) {
   return `${base.replace(/\/$/, '')}${path}`;

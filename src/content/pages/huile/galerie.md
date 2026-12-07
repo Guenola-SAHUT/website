@@ -2,14 +2,14 @@
 title: Huile - Galerie
 description: La galerie des peintures à l’huile de Guénola Sahut.
 order: 0
-heading: HUILE
+heading: Huile
 galleryGroups:
-  - { identifier: interieurs, title: INTÉRIEURS, series: [interieurs] }
-  - { identifier: enfance, title: ENFANCE, series: [enfance] }
-  - { identifier: paris, title: PARIS, series: [paris] }
-  - { identifier: campagne, title: CAMPAGNE, series: [campagne, jardins] }
-  - { identifier: mer, title: MER, series: [mer, bateaux, cabourg, plages, voiliers] }
-  - { identifier: sud, title: SUD, series: [sud] }
-  - { identifier: orientalisme, title: ORIENTALISME, series: [orientalisme, maroc] }
-  - { identifier: atelier, title: ATELIER, series: [atelier] }
+  - { identifier: interieurs, title: Intérieurs, series: [interieurs] }
+  - { identifier: enfance, title: Enfance, series: [enfance] }
+  - { identifier: paris, title: Paris, series: [paris] }
+  - { identifier: campagne, title: Campagne, series: [campagne, jardins] }
+  - { identifier: mer, title: Mer, series: [mer, bateaux, cabourg, plages, voiliers] }
+  - { identifier: sud, title: Sud, series: [sud] }
+  - { identifier: orientalisme, title: Orientalisme, series: [orientalisme, maroc] }
+  - { identifier: atelier, title: Atelier, series: [atelier] }
 ---

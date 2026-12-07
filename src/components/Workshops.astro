@@ -1,0 +1,38 @@
+---
+import { upcomingWorkshops } from '../utilities/workshops';
+
+const agenda = upcomingWorkshops.flatMap(({ identifier, sessions }) =>
+  sessions.map((session) => ({ ...session, identifier })),
+).sort((first, second) => first.startDate.localeCompare(second.startDate));
+---
+
+{upcomingWorkshops.map(({ identifier, name, description, materials, practicalInformation }) => (
+  <section aria-labelledby={identifier}>
+    <h2 id={identifier}>{name}</h2>
+    <h3>Au programme</h3>
+    <p>{description}</p>
+    {materials && (
+      <>
+        <h3>Matériel</h3>
+        <ul>{materials.map((material) => <li>{material}</li>)}</ul>
+      </>
+    )}
+    <h3>{materials ? 'Horaires & tarifs' : 'Séjour et tarif'}</h3>
+    <p>{practicalInformation}</p>
+  </section>
+))}
+
+<section aria-labelledby="agenda-des-stages">
+  <h2 id="agenda-des-stages" class="uppercase-heading">Agenda des stages</h2>
+  {agenda.length > 0 ? (
+    <>
+      <p>Vous souhaitez rejoindre une session&nbsp;?</p>
+      <p>Découvrez les prochaines dates pour mes ateliers d’aquarelle et de peinture à l’huile. Trouvez le créneau qui vous inspire et réservez votre moment d'évasion.</p>
+      <ul>
+        {agenda.map(({ identifier, label }) => <li><a href={`#${identifier}`}>{label}</a></li>)}
+      </ul>
+    </>
+  ) : (
+    <p>Aucune session prévue pour le moment.</p>
+  )}
+</section>

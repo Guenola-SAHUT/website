@@ -1,0 +1,9 @@
+---
+import Website from '../layouts/Website.astro';
+import { sitePath } from '../utilities/deployment.mjs';
+---
+
+<Website title="Page introuvable" description="Cette page est introuvable." noIndex>
+  <p>Cette page est introuvable.</p>
+  <p><a href={sitePath('/')}>Retour à l’accueil</a></p>
+</Website>

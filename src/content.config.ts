@@ -1,7 +1,7 @@
 import { defineCollection } from 'astro:content';
 import { glob } from 'astro/loaders';
 import { z } from 'astro/zod';
-import { artworkLoader, catalogueIdentifier, techniques } from './utilities/artwork-loader';
+import { artworkLoader, artworkMetadata, catalogueIdentifier } from './utilities/artwork-loader';
 
 const pages = defineCollection({
   loader: glob({
@@ -19,22 +19,13 @@ const pages = defineCollection({
       title: z.string(),
       series: z.array(catalogueIdentifier),
     })).optional(),
-    courses: z.array(z.object({
-      name: z.string(),
-      description: z.string(),
-    })).optional(),
+    contactSubject: z.string().optional(),
   }),
 });
 
 const artwork = defineCollection({
   loader: artworkLoader(),
-  schema: ({ image }) => z.object({
-    title: z.string().min(1),
-    technique: z.enum(techniques),
-    series: catalogueIdentifier,
-    size_cm: z.tuple([z.number().positive(), z.number().positive()]).nullable(),
-    image: image(),
-  }),
+  schema: ({ image }) => artworkMetadata.extend({ image: image() }),
 });
 
 export const collections = { pages, artwork };

@@ -2,52 +2,15 @@
 title: "Huile"
 description: "Les séries de peintures à l’huile de Guénola Sahut."
 order: 1
-heading: "HUILE"
+heading: "Huile"
+contactSubject: "Demande sur une peinture à l’huile"
 ---
 
 > « Ombre, couleur et lumière donnent du souffle à mon inspiration »
 
-## Galerie
+<h2 id="temoignages" class="uppercase-heading">Témoignages</h2>
 
-### Intérieurs
-
-[Voir plus →](/huile/galerie#interieurs)
-
-### Paris
-
-[Voir plus →](/huile/galerie#paris)
-
-### Campagne
-
-[Voir plus →](/huile/galerie#campagne)
-
-### Enfance
-
-[Voir plus →](/huile/galerie#enfance)
-
-### Mer
-
-[Voir plus →](/huile/galerie#mer)
-
-### Sud
-
-[Voir plus →](/huile/galerie#sud)
-
-### Atelier
-
-[Voir plus →](/huile/galerie#atelier)
-
-### Orientalisme
-
-[Voir plus →](/huile/galerie#orientalisme)
-
-## RENTRONS EN CONTACT
-
-[06 79 64 48 80](tel:+33679644880)
-
-## TÉMOIGNAGES
-
-> « Guénola fait presque partie de notre famille : elle est partout sur nos murs ! Nous la connaissons depuis plus de quinze ans et avons la chance de vivre entourés de ses œuvres. Ses toiles, pleines de couleurs, de lumière et de chaleur, apportent une vraie âme à notre maison. »
+> « Guénola fait presque partie de notre famille : elle est partout sur nos murs ! Nous la connaissons depuis plus de quinze ans et avons la chance de vivre entourés de ses œuvres. Ses toiles, pleines de couleurs, de lumière et de chaleur, apportent une vraie âme à notre maison. »
 
 Florence G., Huile - 2025
 

@@ -1,0 +1,10 @@
+---
+import Website from '../layouts/Website.astro';
+import { sitePath } from '../utilities/deployment.mjs';
+
+const legalNotice = sitePath('/mentions-legales');
+---
+
+<Website title="Mentions légales" description="Accéder aux mentions légales du site." noIndex refreshTo={legalNotice}>
+  <p><a href={legalNotice}>Consulter les mentions légales</a></p>
+</Website>

@@ -1,5 +1,6 @@
 ---
 import { getCollection } from 'astro:content';
+import { contactEmail, contactTelephone, contactTelephoneLink } from '../utilities/contact';
 import { pagePath } from '../utilities/pages';
 import { preview, sitePath } from '../utilities/deployment.mjs';
 import '../styles/website.css';
@@ -8,15 +9,17 @@ interface Props {
   title: string;
   description: string;
   heading?: string;
+  noIndex?: boolean;
+  refreshTo?: string;
   image?: { url: string; alt: string; width: number; height: number };
   structuredData?: Record<string, unknown>[];
 }
 
-const { title, description, heading = title, image, structuredData = [] } = Astro.props;
+const { title, description, heading, noIndex = false, refreshTo, image, structuredData = [] } = Astro.props;
 const site = Astro.site!;
-const canonical = new URL(Astro.url.pathname, site);
+const pathname = Astro.url.pathname.replace(/\/index\.html$/, '/').replace(/\.html$/, '');
+const canonical = new URL(pathname === sitePath('/') ? pathname : pathname.replace(/\/$/, ''), site);
 const name = 'Guénola SAHUT';
-const contactEmail = 'guenola@guenola-sahut.fr';
 const pageTitle = `${title} | ${name}`;
 const person = {
   '@type': 'Person',
@@ -24,6 +27,7 @@ const person = {
   name,
   jobTitle: 'Peintre',
   email: contactEmail,
+  sameAs: ['https://www.instagram.com/guenolasahut/'],
   url: new URL(sitePath('/moi'), site).href,
 };
 const json = JSON.stringify({ '@context': 'https://schema.org', '@graph': [person, ...structuredData] })
@@ -43,13 +47,15 @@ const navigation = (await getCollection('pages', ({ id }) =>
     <title>{pageTitle}</title>
     <meta name="description" content={description} />
     <link rel="canonical" href={canonical} />
-    {preview && <meta name="robots" content="noindex, nofollow" />}
+    {(preview || noIndex) && <meta name="robots" content={preview ? 'noindex, nofollow' : 'noindex'} />}
+    {refreshTo && <meta http-equiv="refresh" content={`0;url=${refreshTo}`} />}
     <meta property="og:type" content="website" />
     <meta property="og:locale" content="fr_FR" />
     <meta property="og:site_name" content={name} />
     <meta property="og:title" content={pageTitle} />
     <meta property="og:description" content={description} />
     <meta property="og:url" content={canonical} />
+    <meta name="twitter:card" content={image ? 'summary_large_image' : 'summary'} />
     {image && (
       <>
         <meta property="og:image" content={image.url} />
@@ -66,26 +72,32 @@ const navigation = (await getCollection('pages', ({ id }) =>
       <div class="container header-content">
         <a class="site-name" href={sitePath('/')}>{name}</a>
         <nav aria-label="Navigation principale">
-          <ul>
+          <ul role="list">
             {navigation.map(({ id, data }) => {
               const href = sitePath(pagePath(id));
-              return <li><a href={href} aria-current={Astro.url.pathname.replace(/\/$/, '') === href ? 'page' : undefined}>{data.title}</a></li>;
+              const current = pathname === href || pathname.startsWith(`${href}/`);
+              return <li><a href={href} aria-current={current ? 'page' : undefined}>{data.title}</a></li>;
             })}
           </ul>
         </nav>
       </div>
     </header>
     <main id="contenu" class="container" tabindex="-1">
-      <h1>{heading}</h1>
+      <h1 class:list={{ 'uppercase-heading': heading }}>{heading ?? title}</h1>
       <slot />
     </main>
     <footer class="site-footer">
       <div class="container footer-content">
         <address>
-          <a href="tel:+33679644880">06 79 64 48 80</a>
+          <a href={contactTelephoneLink}>{contactTelephone}</a>
           <a href={`mailto:${contactEmail}`}>{contactEmail}</a>
         </address>
-        <a href={sitePath('/terms')}>Conditions générales de vente</a>
+        <nav aria-label="Informations légales">
+          <ul role="list">
+            <li><a href={sitePath('/mentions-legales')}>Mentions légales</a></li>
+            <li><a href={sitePath('/confidentialite')}>Confidentialité</a></li>
+          </ul>
+        </nav>
       </div>
     </footer>
   </body>
