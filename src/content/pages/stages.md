@@ -6,9 +6,9 @@ heading: "Stages"
 contactSubject: "Demande de stage"
 ---
 
-<h2 id="stimuler-votre-creativite">« Venez stimuler votre créativité »</h2>
-
 Un stage est une parenthèse enchantée où le regard et la main s’unissent pour capturer les couleurs.
+
+<h2 id="stimuler-votre-creativite">« Venez stimuler votre créativité »</h2>
 
 ### Regard bienveillant
 

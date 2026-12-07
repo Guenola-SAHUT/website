@@ -1,40 +1,41 @@
 ---
+import { Picture } from 'astro:assets';
+import watercolourTable from '../assets/atelier/stages/table-aquarelle.jpg';
+import stillLife from '../assets/atelier/stages/nature-morte.jpg';
+import poster from '../assets/atelier/stages/maroc-mars-2027.jpg';
 import { sitePath } from '../utilities/deployment.mjs';
 import { upcomingWorkshops } from '../utilities/workshops';
 
 const agenda = upcomingWorkshops.flatMap(({ identifier, sessions }) =>
   sessions.map((session) => ({ ...session, identifier })),
 ).sort((first, second) => first.startDate.localeCompare(second.startDate));
+// One photograph of the former site for each workshop.
+const photographs: Record<string, { src: ImageMetadata; alt: string }> = {
+  'stage-daquarelle-1-jour': {
+    src: watercolourTable,
+    alt: 'Des stagiaires peignent à l’aquarelle autour de la grande table de l’atelier, devant les verrières ouvertes sur le jardin.',
+  },
+  'stage-dhuile-3-jours': {
+    src: stillLife,
+    alt: 'Dans l’atelier, un stagiaire en tablier peint une nature morte à l’huile sur un chevalet, sa palette posée devant lui.',
+  },
+  'stage-ouarzazate': {
+    src: poster,
+    alt: 'Affiche « Maroc Mars 2027, stage croquis aquarelle et gouache, du 29 mars au 5 avril dans la Vallée des roses » : des aquarelles de kasbahs, de ruelles, d’un marché aux épices et d’une porte de ville sur un fond rouge. Programme : randos, croquis sur le vif, cuisine traditionnelle, ambiance inspirante. Tarif : 800 euros. Réservez vite, places limitées.',
+  },
+};
+// A photograph takes five twelfths of the page from 56 rem, the page width below.
+const sizes = '(min-width: 56rem) min(38vw, 34rem), calc(100vw - 2 * clamp(1rem, 4vw, 3.25rem))';
 ---
-
-<div class="workshops">
-{upcomingWorkshops.map(({ identifier, name, description, materials, practicalInformation, sessions }) => (
-  <section
-    class="workshop"
-    aria-labelledby={identifier}
-    data-session-end={materials ? undefined : sessions.map(({ endDate }) => endDate).sort().at(-1)}
-  >
-    <h2 id={identifier}>{name}</h2>
-    <h3>Au programme</h3>
-    <p>{description}</p>
-    {materials && (
-      <>
-        <h3>Matériel</h3>
-        <ul>{materials.map((material) => <li>{material}</li>)}</ul>
-      </>
-    )}
-    <h3>{materials ? 'Horaires & tarifs' : 'Séjour et tarif'}</h3>
-    <p>{practicalInformation}</p>
-  </section>
-))}
-</div>
 
 <section class="agenda" aria-labelledby="agenda-des-stages">
   <h2 id="agenda-des-stages">Agenda des stages</h2>
   {agenda.length > 0 && (
-    <div id="prochaines-sessions">
-      <p>Vous souhaitez rejoindre une session&nbsp;?</p>
-      <p>Découvrez les prochaines dates pour mes ateliers d’aquarelle et de peinture à l’huile. Trouvez le créneau qui vous inspire et réservez votre moment d’évasion.</p>
+    <div id="prochaines-sessions" class="agenda-content">
+      <div class="agenda-text">
+        <p>Vous souhaitez rejoindre une session&nbsp;?</p>
+        <p>Découvrez les prochaines dates pour mes ateliers d’aquarelle et de peinture à l’huile. Trouvez le créneau qui vous inspire et réservez votre moment d’évasion.</p>
+      </div>
       <ul class="agenda-list" role="list">
         {agenda.map(({ identifier, label, endDate }) => (
           <li data-session-end={endDate}><a href={`#${identifier}`}>{label}</a></li>
@@ -44,6 +45,51 @@ const agenda = upcomingWorkshops.flatMap(({ identifier, sessions }) =>
   )}
   <p id="aucune-session" hidden={agenda.length > 0}>Aucune session prévue pour le moment.</p>
 </section>
+
+<div class="workshops">
+{upcomingWorkshops.map(({ identifier, name, description, materials, practicalInformation, sessions }) => (
+  <section
+    class="workshop"
+    aria-labelledby={identifier}
+    data-session-end={materials ? undefined : sessions.map(({ endDate }) => endDate).sort().at(-1)}
+  >
+    <div class="workshop-text">
+      <h2 id={identifier}>{name}</h2>
+      <dl class="workshop-facts">
+        <div>
+          <dt>Au programme</dt>
+          <dd>{description}</dd>
+        </div>
+        {materials && (
+          <div>
+            <dt>Matériel</dt>
+            <dd><ul>{materials.map((material) => <li>{material}</li>)}</ul></dd>
+          </div>
+        )}
+        <div>
+          <dt>{materials ? 'Horaires & tarifs' : 'Séjour et tarif'}</dt>
+          <dd>{practicalInformation}</dd>
+        </div>
+        {sessions.length > 0 && (
+          <div>
+            <dt>Prochaines dates</dt>
+            <dd>
+              <ul class="workshop-dates" role="list">
+                {sessions.map(({ label, endDate }) => <li data-session-end={endDate}>{label.split(' - ')[0]}</li>)}
+              </ul>
+            </dd>
+          </div>
+        )}
+      </dl>
+    </div>
+    {photographs[identifier] && (
+      <figure class="workshop-photograph">
+        <Picture {...photographs[identifier]} formats={['avif', 'webp']} widths={[480, 800, 1200, 1920]} {sizes} loading="lazy" />
+      </figure>
+    )}
+  </section>
+))}
+</div>
 
 <section class="before-booking" aria-labelledby="avant-de-reserver">
   <h2 id="avant-de-reserver">Avant de réserver</h2>
@@ -68,6 +114,11 @@ const agenda = upcomingWorkshops.flatMap(({ identifier, sessions }) =>
 
       for (const element of document.querySelectorAll('[data-session-end]')) {
         element.hidden = element.dataset.sessionEnd < today;
+      }
+
+      // A workshop without any remaining date does not show the heading of the dates.
+      for (const dates of document.querySelectorAll('.workshop-dates')) {
+        dates.closest('div').hidden = !dates.querySelector('li:not([hidden])');
       }
 
       const agenda = document.getElementById('prochaines-sessions');
