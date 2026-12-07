@@ -1,0 +1,23 @@
+---
+// Photographs of the artist at work, beside the text of the page "À propos".
+import { Picture } from 'astro:assets';
+import garden from '../assets/atelier/guenola-au-jardin.jpg';
+import brittany from '../assets/atelier/guenola-en-bretagne.jpg';
+import outdoors from '../assets/atelier/guenola-sur-le-motif.jpg';
+
+const photographs = [
+  { src: garden, alt: 'Guénola Sahut devant son chevalet, palette à la main, dans un jardin.' },
+  { src: brittany, alt: 'Guénola Sahut de profil, peignant un paysage sur un chevalet de campagne.' },
+  { src: outdoors, alt: 'Guénola Sahut assise dans le coffre ouvert de sa voiture, son chevalet posé devant elle dans un champ.' },
+];
+// Widths from website.css: the page width below 64 rem, then a column of 26 rem at most.
+const sizes = '(max-width: 40rem) calc(100vw - 2rem), (max-width: 64rem) 46vw, 26rem';
+---
+
+<div class="about-photos">
+  {photographs.map(({ src, alt }, index) => (
+    <figure>
+      <Picture {src} {alt} formats={['avif', 'webp']} widths={[480, 800, 1200]} {sizes} loading={index === 0 ? 'eager' : 'lazy'} />
+    </figure>
+  ))}
+</div>

@@ -22,7 +22,7 @@ const {
 } = Astro.props;
 const { image } = work.data;
 const width = Math.min(image.width, maxWidth);
-const widths = [...[320, 480, 640, 960, 1280].filter((candidate) => candidate < width), width];
+const widths = [...[320, 480, 640, 960, 1280, 1920].filter((candidate) => candidate < width), width];
 const [avif, webp] = await Promise.all([
   getImage({ src: image, width, widths, format: 'avif', quality: 75 }),
   getImage({ src: image, width, widths, format: 'webp', quality: 85 }),

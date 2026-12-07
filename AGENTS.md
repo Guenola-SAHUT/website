@@ -6,7 +6,8 @@ Website of Guénola SAHUT (guenola-sahut.fr), a French painter: static Astro sit
 
 - Keep the URL paths of the former site (`/huile`, `/huile/galerie`, `/aquarelle/portraits-de-maison`, `/aquarelle/portraits-de-vie`, `/aquarelle/villes-et-paysages`, `/sanguine`, `/stages`, `/moi`, `/terms`). GitHub Pages cannot send 301 redirects.
 - Artwork images come from the [oeuvres](https://github.com/Guenola-SAHUT/oeuvres) repository (corrected web sources). Do not add artwork images by hand.
-- Keep the original logo and the brand colour `#88A2AA`. Do not redraw or recolour the logo. For small text, use the darker tones of the same hue in `src/styles/website.css`.
+- Keep the original logo and the brand colour `#88A2AA`. Do not redraw or recolour the logo. The brand colour is a background (the wall of the exhibition): text on it uses the ink colour of `src/styles/website.css`, never white.
+- Show each work whole. Do not crop a work with `object-fit: cover` or a fixed frame.
 - DNS is on Cloudflare. Mail uses Cloudflare Email Routing: never change the MX or the SPF record.
 
 ## Rules
@@ -28,6 +29,7 @@ Website of Guénola SAHUT (guenola-sahut.fr), a French painter: static Astro sit
 | `src/styles/website.css` | Site styles, colour variables and their contrast ratios. |
 | `src/components/Prose.astro` | Groups the HTML of the Markdown pages into sections, blocks, testimonials and term lists for the layout. |
 | `public/brand/`, `public/favicon*`, `public/apple-touch-icon.png` | Original logo and icon (from `identite/originale`), favicon and default sharing image, made by `scripts/make-brand-images.sh`. |
-| `public/fonts/` | EB Garamond and Lato (SIL OFL 1.1), WOFF2, with their licence files. |
+| `public/fonts/` | Cormorant Garamond and Lato (SIL OFL 1.1), WOFF2, with their licence files. |
+| `src/assets/atelier/` | Studio drawing and photographs of the artist: illustrations of the site, not works of the catalogue. |
 | `.github/workflows/deploy-website.yml` | Build and deployment workflow for GitHub Pages. |
 | `mise.toml` | Node.js version for local work and deployment. |

@@ -44,9 +44,15 @@ Set the Actions repository variable `WEBSITE_ORIGIN` to `https://www.guenola-sah
 
 ## Visual identity
 
-The site uses the original logo and icon of 2019 from the [identite](https://github.com/Guenola-SAHUT/identite) repository (`originale/`), and the brand colour `#88A2AA`. The header band shows the white logo on the brand colour, as it was designed. `src/styles/website.css` holds the colour, font and spacing variables, and the contrast ratio of every text and background pair.
+The site uses the original logo and icon of 2019 from the [identite](https://github.com/Guenola-SAHUT/identite) repository (`originale/`), and the brand colour `#88A2AA`.
 
-- Fonts: EB Garamond (headings and quotations) and Lato (text, and the typeface of the logo). Both are under the SIL Open Font License 1.1. `public/fonts/` holds only the weights in use, in WOFF2, with the licence files.
+The art direction is "the hanging": the site is an exhibition. The brand colour is the wall. The header, the opening of each page and the surface behind a work use it, with the white logo as it was designed. The reading content is on a warm paper colour. A work is always shown whole, with a label (title, technique and dimensions) like a museum label. `src/styles/website.css` holds the colour, font and spacing variables, and the contrast ratio of every text and background pair.
+
+- Fonts: Cormorant Garamond (headings, titles of works, quotations and numbers; variable font) and Lato (text and labels, and the typeface of the logo). Both are under the SIL Open Font License 1.1. `public/fonts/` holds only the files in use, in WOFF2, with the licence files.
+- Text on the wall uses the ink colour. White on the brand colour has a contrast ratio of 2.69:1, so only the logo uses it.
+- `src/assets/atelier/` holds the watercolour drawing of the studio and three photographs of the artist. They are illustrations of the site, not works of the catalogue.
+- Motion: the works of the home page change with a slow fade, the blocks appear on scroll, and the pages use a view transition. All motion stops when the visitor asks for reduced motion. The home page has previous, next and pause buttons.
+- Galleries: `/huile/galerie` groups the works in chapters, one for each `galleryGroups` entry, with a series navigation that stays in view. The rows have an equal height and no image is cropped.
 - Favicon and default sharing image: `sh scripts/make-brand-images.sh` makes `public/favicon.svg`, the PNG icons at 16, 32 and 180 pixels and `public/brand/partage.png` (1200 x 630 pixels) from the SVG masters of `../identite/originale`. Pages without artwork use this sharing image.
 - `src/components/Prose.astro` groups the HTML of the Markdown pages: one section for each second-level heading, blocks for the third-level headings, figures for the testimonials and terms for the price and career lists. Keep the Markdown structure (`##`, `###`, a quotation followed by "Name, Technique - Year") so that the layout stays correct.
 

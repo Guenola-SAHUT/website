@@ -16,10 +16,12 @@ interface Props {
   // `text` limits the page to a reading width, `wide` to the page width.
   // `full` leaves the width and the main heading to the page.
   layout?: 'text' | 'wide' | 'full';
+  // Short line under the main heading, for example the number of works.
+  note?: string;
 }
 
 const {
-  title, description, heading, noIndex = false, refreshTo, image, structuredData = [], layout = 'wide',
+  title, description, heading, noIndex = false, refreshTo, image, structuredData = [], layout = 'wide', note,
 } = Astro.props;
 const site = Astro.site!;
 const pathname = Astro.url.pathname.replace(/\/index\.html$/, '/').replace(/\.html$/, '');
@@ -62,7 +64,7 @@ const [headingContext, headingMain] = (heading ?? title).includes(' - ')
     <title>{pageTitle}</title>
     <meta name="description" content={description} />
     <link rel="preload" href={sitePath('/fonts/lato/lato-latin-400-normal.woff2')} as="font" type="font/woff2" crossorigin />
-    <link rel="preload" href={sitePath('/fonts/eb-garamond/eb-garamond-latin-500-normal.woff2')} as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href={sitePath('/fonts/cormorant-garamond/cormorant-garamond-latin-wght-italic.woff2')} as="font" type="font/woff2" crossorigin />
     <link rel="icon" href={sitePath('/favicon.svg')} type="image/svg+xml" />
     <link rel="icon" href={sitePath('/favicon-32.png')} type="image/png" sizes="32x32" />
     <link rel="icon" href={sitePath('/favicon-16.png')} type="image/png" sizes="16x16" />
@@ -84,35 +86,44 @@ const [headingContext, headingMain] = (heading ?? title).includes(' - ')
     <meta property="og:image:width" content={String(shareImage.width)} />
     <meta property="og:image:height" content={String(shareImage.height)} />
     <script type="application/ld+json" set:html={json} />
+    <script is:inline>document.documentElement.classList.add('js');</script>
   </head>
   <body>
     <a class="skip-link" href="#contenu">Aller au contenu</a>
-    <header class="site-header">
-      <div class="brand-band">
+    <header class="site-header wall">
+      <div class="container site-header-content">
         <a class="brand" href={home} aria-current={pathname === home ? 'page' : undefined}>
           <img class="brand-icon" src={sitePath('/brand/icone.svg')} alt="" width="181" height="181" />
           <img class="brand-name" src={sitePath('/brand/logo.svg')} alt="Guénola SAHUT, artiste peintre, accueil" width="354" height="47" />
         </a>
+        <nav class="site-navigation" aria-label="Navigation principale">
+          <ul role="list">
+            {navigation.map(({ id, data }) => {
+              const href = sitePath(pagePath(id));
+              const current = pathname === href || pathname.startsWith(`${href}/`);
+              return <li><a href={href} aria-current={current ? 'page' : undefined}>{id === 'moi' ? 'À propos' : data.title}</a></li>;
+            })}
+          </ul>
+        </nav>
       </div>
-      <nav class="site-navigation" aria-label="Navigation principale">
-        <ul role="list">
-          {navigation.map(({ id, data }) => {
-            const href = sitePath(pagePath(id));
-            const current = pathname === href || pathname.startsWith(`${href}/`);
-            return <li><a href={href} aria-current={current ? 'page' : undefined}>{data.title}</a></li>;
-          })}
-        </ul>
-      </nav>
     </header>
     <main id="contenu" tabindex="-1" class:list={['page', `page-${layout}`]}>
       {layout === 'full' ? <slot /> : (
-        <div class:list={['container', { 'container-text': layout === 'text' }]}>
-          <h1 class="page-title">
-            {headingContext && <span class="page-title-context">{headingContext}<span class="visually-hidden"> - </span></span>}
-            <span class="page-title-main">{headingMain}</span>
-          </h1>
-          <slot />
-        </div>
+        <>
+          <div class="opener wall">
+            <div class="container opener-content">
+              <h1 class="page-title">
+                {headingContext && <span class="page-title-context">{headingContext}<span class="visually-hidden"> - </span></span>}
+                <span class="page-title-main">{headingMain}</span>
+              </h1>
+              {note && <p class="opener-note">{note}</p>}
+              <slot name="opener" />
+            </div>
+          </div>
+          <div class:list={['container', 'page-body', { 'container-text': layout === 'text' }]}>
+            <slot />
+          </div>
+        </>
       )}
     </main>
     <footer class="site-footer">
@@ -121,17 +132,45 @@ const [headingContext, headingMain] = (heading ?? title).includes(' - ')
           <img src={sitePath('/brand/logo.svg')} alt="Guénola SAHUT, artiste peintre, accueil" width="354" height="47" loading="lazy" />
         </a>
         <address>
+          <span class="footer-label">Atelier</span>
           <a href={`mailto:${contactEmail}`}>{contactEmail}</a>
           <a href={contactTelephoneLink}>{contactTelephone}</a>
         </address>
-        <nav aria-label="Informations légales">
+        <nav aria-label="Œuvres et stages">
+          <span class="footer-label" aria-hidden="true">Œuvres</span>
+          <ul role="list">
+            {navigation.map(({ id, data }) => <li><a href={sitePath(pagePath(id))}>{id === 'moi' ? 'À propos' : data.title}</a></li>)}
+          </ul>
+        </nav>
+        <nav aria-label="Réseaux et informations légales">
+          <span class="footer-label" aria-hidden="true">Suivre</span>
           <ul role="list">
             <li><a href="https://www.instagram.com/guenolasahut/">Instagram</a></li>
+            <li><a href="https://www.pinterest.fr/guenolasahut/">Pinterest</a></li>
             <li><a href={sitePath('/mentions-legales')}>Mentions légales</a></li>
             <li><a href={sitePath('/confidentialite')}>Confidentialité</a></li>
           </ul>
         </nav>
       </div>
     </footer>
+    <script is:inline>
+      // Reveals the marked blocks when they enter the viewport. Without this script,
+      // or when the visitor asks for reduced motion, the blocks are always visible.
+      (() => {
+        const blocks = document.querySelectorAll('[data-reveal]');
+        if (!('IntersectionObserver' in window) || matchMedia('(prefers-reduced-motion: reduce)').matches) {
+          for (const block of blocks) block.classList.add('is-visible');
+          return;
+        }
+        const observer = new IntersectionObserver((entries) => {
+          for (const entry of entries) {
+            if (!entry.isIntersecting) continue;
+            entry.target.classList.add('is-visible');
+            observer.unobserve(entry.target);
+          }
+        }, { rootMargin: '0px 0px -8% 0px' });
+        for (const block of blocks) observer.observe(block);
+      })();
+    </script>
   </body>
 </html>

@@ -1,7 +1,9 @@
 ---
 import { getCollection, render, type CollectionEntry } from 'astro:content';
 import type { GetStaticPaths } from 'astro';
+import ArtworkPicture from '../components/ArtworkPicture.astro';
 import Cards, { type Card } from '../components/Cards.astro';
+import Cartel from '../components/Cartel.astro';
 import Contact from '../components/Contact.astro';
 import Home from '../components/Home.astro';
 import Prose from '../components/Prose.astro';
@@ -9,8 +11,9 @@ import Workshops from '../components/Workshops.astro';
 import Gallery from '../components/Gallery.astro';
 import SeriesLinks from '../components/SeriesLinks.astro';
 import WorkingVersionNotice from '../components/WorkingVersionNotice.astro';
+import AboutPhotos from '../components/AboutPhotos.astro';
 import Website from '../layouts/Website.astro';
-import { getArtwork, seriesName, seriesPath, techniqueNames, type Artwork, type Technique } from '../utilities/artwork';
+import { getArtwork, pickWork, seriesName, seriesPath, techniqueNames, type Artwork, type Technique } from '../utilities/artwork';
 import { sitePath } from '../utilities/deployment.mjs';
 import { pagePath } from '../utilities/pages';
 import { upcomingWorkshops } from '../utilities/workshops';
@@ -91,12 +94,14 @@ const oilCards: Card[] = !oilOverview ? [] : [
     href: sitePath(`/huile/galerie#${group.identifier}`),
     linkLabel: `Voir la série « ${group.title} »`,
     work: group.works[0],
+    count: group.works.length,
   })),
   ...(otherOilWorks.length > 0 ? [{
     title: 'Autres séries',
     href: sitePath('/huile/galerie#autres-series'),
     linkLabel: 'Voir les autres séries',
     work: otherOilWorks[0],
+    count: otherOilWorks.length,
   }] : []),
 ];
 // The first paragraph or quotation of a Markdown page, as plain text.
@@ -114,6 +119,7 @@ const watercolourCards: Card[] = entry?.id === 'aquarelle/index'
       linkLabel: 'Voir la série',
       excerpt: excerpt(pages.find(({ id }) => id === `aquarelle/${name}`)?.body),
       work: works.find((work) => work.data.series === name),
+      count: works.filter((work) => work.data.series === name).length || undefined,
     })),
     ...[...new Set(works.map((work) => work.data.series))]
       .filter((name) => name !== 'aquarelle' && !watercolourPages.includes(name))
@@ -123,12 +129,24 @@ const watercolourCards: Card[] = entry?.id === 'aquarelle/index'
         href: sitePath(seriesPath('aquarelle', name)),
         linkLabel: 'Voir la série',
         work: works.find((work) => work.data.series === name),
+        count: works.filter((work) => work.data.series === name).length,
       })),
   ]
   : [];
 const showsWorkingVersion = (showsArtwork && works.some((work) => work.data.workingVersion))
+  || (oilOverview && works.some((work) => work.data.workingVersion))
   || [...oilCards, ...watercolourCards].some(({ work }) => work?.data.workingVersion);
 const home = entry?.id === 'accueil';
+const chapters = oilOverview ? [] : [
+  ...populatedGroups.map(({ identifier, title, works }) => ({ identifier, title, works, exclude: [identifier] })),
+  ...(otherOilWorks.length > 0 && galleryGroups
+    ? [{ identifier: 'autres-series', title: 'Autres séries', works: otherOilWorks, exclude: [] as string[] }]
+    : []),
+];
+const count = (works: Artwork[]) => `${works.length} ${works.length > 1 ? 'œuvres' : 'œuvre'}`;
+// The page "Huile" opens with one work on the wall, beside its title.
+const openerWork = oilOverview ? pickWork(works, ['le-bureau-des-annees-40', 'mer-agitee']) : undefined;
+const note = (series || chapters.length > 0) && works.length > 0 ? count(works) : undefined;
 ---
 
 {home ? (
@@ -138,7 +156,18 @@ const home = entry?.id === 'accueil';
     </Home>
   </Website>
 ) : (
-  <Website {title} {heading} {description} {structuredData} noIndex={emptyGallery}>
+  <Website {title} {heading} {description} {structuredData} {note} noIndex={emptyGallery}>
+    {openerWork && (
+      <a
+        slot="opener"
+        class="opener-work"
+        href={sitePath(`/oeuvres/${openerWork.id}`)}
+        style={`--ratio: ${(openerWork.data.image.width / openerWork.data.image.height).toFixed(4)}`}
+      >
+        <ArtworkPicture work={openerWork} sizes="(max-width: 60rem) calc(100vw - 2rem), 40rem" priority decorative />
+        <Cartel work={openerWork} />
+      </a>
+    )}
     {emptyGallery && <p class="lead">Les œuvres arrivent bientôt.</p>}
     {showsWorkingVersion && !commissionPage && <WorkingVersionNotice />}
 
@@ -156,9 +185,13 @@ const home = entry?.id === 'accueil';
               {entry?.id === 'sanguine' && <SeriesLinks technique="sanguine" {works} />}
             </section>
           )}
+          {entry?.id === 'moi' && <AboutPhotos />}
           {oilOverview && oilCards.length > 0 && (
             <section class="prose-gallery" aria-labelledby="galerie">
-              <h2 id="galerie">Galerie</h2>
+              <div class="section-head">
+                <h2 id="galerie">Galerie</h2>
+                <a class="arrow-link" href={sitePath('/huile/galerie')}>Toutes les peintures à l’huile</a>
+              </div>
               <Cards cards={oilCards} eager={4} />
             </section>
           )}
@@ -166,33 +199,66 @@ const home = entry?.id === 'accueil';
       </Prose>
     )}
 
-    {watercolourCards.length > 0 && <Cards cards={watercolourCards} headingLevel={2} eager={4} large />}
+    {watercolourCards.length > 0 && <Cards cards={watercolourCards} headingLevel={2} eager={3} large />}
 
-    {!oilOverview && populatedGroups.length > 0 && (
+    {chapters.length > 0 && (
       <>
-        <nav class="jump-links" aria-label="Aller à une série de la galerie">
-          <span class="jump-links-label" aria-hidden="true">Aller à</span>
-          <ul role="list">
-            {populatedGroups.map((group) => <li><a href={`#${group.identifier}`}>{group.title}</a></li>)}
-            {otherOilWorks.length > 0 && <li><a href="#autres-series">Autres séries</a></li>}
-          </ul>
+        <nav class="chapter-navigation" aria-label="Séries de la galerie" data-chapter-navigation>
+          <ol role="list">
+            {chapters.map((chapter, index) => (
+              <li>
+                <a href={`#${chapter.identifier}`}>
+                  <span class="chapter-navigation-number" aria-hidden="true">{String(index + 1).padStart(2, '0')}</span>
+                  {chapter.title}
+                  <span class="chapter-navigation-count" aria-hidden="true">{chapter.works.length}</span>
+                </a>
+              </li>
+            ))}
+          </ol>
         </nav>
-        {populatedGroups.map((group, groupIndex) => (
-          <section class="gallery-group" aria-labelledby={group.identifier}>
-            <h2 id={group.identifier}>{group.title}</h2>
-            <SeriesLinks technique="huile" works={group.works} exclude={[group.identifier]} />
-            <Gallery works={group.works} eager={groupIndex === 0 ? 3 : 0} />
+        {chapters.map((chapter, index) => (
+          <section class="chapter" aria-labelledby={chapter.identifier}>
+            <div class="chapter-head">
+              <span class="chapter-number" aria-hidden="true">{String(index + 1).padStart(2, '0')}</span>
+              <h2 id={chapter.identifier}>{chapter.title}</h2>
+              <p class="chapter-count">{count(chapter.works)}</p>
+              <SeriesLinks technique="huile" works={chapter.works} exclude={chapter.exclude} />
+            </div>
+            <Gallery works={chapter.works} eager={index === 0 ? 3 : 0} />
           </section>
         ))}
+        <script is:inline>
+          // Marks the series in view in the series navigation.
+          (() => {
+            const navigation = document.querySelector('[data-chapter-navigation]');
+            if (!navigation || !('IntersectionObserver' in window)) return;
+            const links = new Map([...navigation.querySelectorAll('a')].map((link) => [link.hash.slice(1), link]));
+            const list = navigation.querySelector('ol');
+            const chapters = [...document.querySelectorAll('.chapter')];
+            const inView = new Set();
+            function mark() {
+              const chapter = chapters.find((candidate) => inView.has(candidate));
+              // Between two chapters, the last series stays marked. Above the first chapter, no series is marked.
+              if (!chapter && chapters[0].getBoundingClientRect().top < innerHeight / 2) return;
+              const link = chapter && links.get(chapter.getAttribute('aria-labelledby'));
+              if (link?.hasAttribute('aria-current') || (!link && !navigation.querySelector('[aria-current]'))) return;
+              for (const other of links.values()) other.removeAttribute('aria-current');
+              if (link) link.setAttribute('aria-current', 'true');
+              list.scrollTo({ left: link ? link.offsetLeft - list.offsetLeft - 16 : 0 });
+            }
+            const observer = new IntersectionObserver((entries) => {
+              for (const entry of entries) {
+                if (entry.isIntersecting) inView.add(entry.target);
+                else inView.delete(entry.target);
+              }
+              mark();
+            }, { rootMargin: '-30% 0px -60% 0px' });
+            // A jump to the top of the page does not cross a chapter: the observer stays silent.
+            addEventListener('scroll', () => { if (scrollY < 200) mark(); }, { passive: true });
+            for (const chapter of chapters) observer.observe(chapter);
+          })();
+        </script>
       </>
-    )}
-
-    {!oilOverview && otherOilWorks.length > 0 && (
-      <section class="gallery-group" aria-labelledby="autres-series">
-        <h2 id="autres-series">Autres séries</h2>
-        <SeriesLinks technique="huile" works={otherOilWorks} />
-        <Gallery works={otherOilWorks} />
-      </section>
     )}
 
     {isWorkshopPage && <Workshops />}

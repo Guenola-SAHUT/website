@@ -3,6 +3,7 @@ import { getImage } from 'astro:assets';
 import { getCollection } from 'astro:content';
 import type { GetStaticPaths } from 'astro';
 import ArtworkPicture from '../../components/ArtworkPicture.astro';
+import Cartel from '../../components/Cartel.astro';
 import WorkingVersionNotice from '../../components/WorkingVersionNotice.astro';
 import Website from '../../layouts/Website.astro';
 import { contactEmail } from '../../utilities/contact';
@@ -50,9 +51,10 @@ const shareImage = {
 };
 const format = new Intl.NumberFormat('fr');
 const ratio = image.width / image.height;
-// Widths from website.css: the page width minus the frame padding below 60 rem, then the
-// column beside the 19 rem details, 46 rem at most. A tall work is narrower (height limit).
-const sizes = '(max-width: 60rem) 84vw, (max-width: 78rem) calc(100vw - 32rem), 46rem';
+// Widths from website.css: the work takes the page width minus the gutters, 72 rem at most.
+// Its height stays below the viewport height, so a tall work is narrower.
+const sizes = `(max-width: 76rem) calc(100vw - 2rem), ${Math.round(Math.min(72, 50 * ratio))}rem`;
+const siblingSizes = '(max-width: 40rem) 4.5rem, 7rem';
 const artworkUrl = new URL(sitePath(`/oeuvres/${work.id}`), Astro.site).href;
 const structuredData = [{
   '@type': 'VisualArtwork',
@@ -72,34 +74,59 @@ const structuredData = [{
 ---
 
 <Website {title} {description} image={shareImage} {structuredData} layout="full">
-  <div class="container work">
-    <nav class="breadcrumb" aria-label="Fil d’Ariane">
-      <ol role="list">
-        <li><a href={sitePath(technique === 'huile' ? '/huile/galerie' : `/${technique}`)}>{techniqueName}</a></li>
-        {series !== technique && <li><a href={sitePath(seriesPath(technique, series))}>{seriesName(series)}</a></li>}
-      </ol>
-    </nav>
-    <div class="work-layout">
+  <div class="work-stage wall">
+    <div class="container">
+      <nav class="breadcrumb" aria-label="Fil d’Ariane">
+        <ol role="list">
+          <li><a href={sitePath(technique === 'huile' ? '/huile/galerie' : `/${technique}`)}>{techniqueName}</a></li>
+          {series !== technique && <li><a href={sitePath(seriesPath(technique, series))}>{seriesName(series)}</a></li>}
+        </ol>
+      </nav>
       <figure class="work-figure" style={`--ratio: ${ratio.toFixed(4)}`}>
-        <ArtworkPicture {work} {sizes} priority />
+        <ArtworkPicture {work} {sizes} maxWidth={1920} priority />
       </figure>
-      <div class="work-details">
-        <p class="eyebrow">{techniqueName}</p>
-        <h1 class="work-title">{title}</h1>
-        {work.data.workingVersion && <WorkingVersionNotice />}
-        <dl class="work-facts">
-          <div><dt>Technique</dt><dd>{techniqueName}</dd></div>
-          <div><dt>Série</dt><dd><a href={sitePath(seriesPath(technique, series))}>{seriesName(series)}</a></dd></div>
-          <div><dt>Dimensions</dt><dd>{dimensions ? `${format.format(dimensions[0])} x ${format.format(dimensions[1])} cm` : 'Non renseignées'}</dd></div>
-        </dl>
-        <p><a class="button" href={`mailto:${contactEmail}?subject=${encodeURIComponent(`Œuvre « ${title} »`)}`}>Me contacter au sujet de cette œuvre</a></p>
-        {(previous || next) && (
-          <nav class="work-pagination" aria-label="Autres œuvres">
-            {previous && <a rel="prev" href={sitePath(`/oeuvres/${previous.id}`)}><span>Œuvre précédente</span> {previous.data.title}</a>}
-            {next && <a rel="next" href={sitePath(`/oeuvres/${next.id}`)}><span>Œuvre suivante</span> {next.data.title}</a>}
-          </nav>
-        )}
-      </div>
     </div>
   </div>
+  <div class="container work-details">
+    <div class="work-cartel">
+      <Cartel {work} titleElement="h1" />
+      {work.data.workingVersion && <WorkingVersionNotice />}
+    </div>
+    <div class="work-information">
+      <dl class="work-facts">
+        <div><dt>Technique</dt><dd>{techniqueName}</dd></div>
+        <div><dt>Série</dt><dd><a href={sitePath(seriesPath(technique, series))}>{seriesName(series)}</a></dd></div>
+        <div><dt>Dimensions</dt><dd>{dimensions ? `${format.format(dimensions[0])} x ${format.format(dimensions[1])} cm` : 'Non renseignées'}</dd></div>
+      </dl>
+      <p><a class="button" href={`mailto:${contactEmail}?subject=${encodeURIComponent(`Œuvre « ${title} »`)}`}>Me contacter au sujet de cette œuvre</a></p>
+    </div>
+  </div>
+  {(previous || next) && (
+    <nav class="work-pagination" aria-label="Autres œuvres">
+      <div class="container work-pagination-content">
+        {previous ? (
+          <a rel="prev" href={sitePath(`/oeuvres/${previous.id}`)}>
+            <ArtworkPicture work={previous} sizes={siblingSizes} maxWidth={320} decorative />
+            <span><span class="work-pagination-label">Œuvre précédente</span> <span class="work-pagination-title">{previous.data.title}</span></span>
+          </a>
+        ) : <span />}
+        {next ? (
+          <a rel="next" href={sitePath(`/oeuvres/${next.id}`)}>
+            <span><span class="work-pagination-label">Œuvre suivante</span> <span class="work-pagination-title">{next.data.title}</span></span>
+            <ArtworkPicture work={next} sizes={siblingSizes} maxWidth={320} decorative />
+          </a>
+        ) : <span />}
+      </div>
+    </nav>
+  )}
+  <script is:inline>
+    // The left and right arrow keys open the previous and next work.
+    document.addEventListener('keydown', (event) => {
+      if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+      if (event.target instanceof Element && event.target.closest('input, textarea, select, [contenteditable]')) return;
+      const relation = { ArrowLeft: 'prev', ArrowRight: 'next' }[event.key];
+      const link = relation && document.querySelector(`.work-pagination a[rel="${relation}"]`);
+      if (link) location.assign(link.href);
+    });
+  </script>
 </Website>

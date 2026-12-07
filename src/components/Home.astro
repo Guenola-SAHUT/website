@@ -1,8 +1,10 @@
 ---
+import { Picture } from 'astro:assets';
 import ArtworkPicture from './ArtworkPicture.astro';
-import Cards, { type Card } from './Cards.astro';
+import Cartel from './Cartel.astro';
 import WorkingVersionNotice from './WorkingVersionNotice.astro';
-import { artworkAlt, getArtwork, pickWork } from '../utilities/artwork';
+import studio from '../assets/atelier/atelier.jpg';
+import { getArtwork, pickWork, type Artwork } from '../utilities/artwork';
 import { sitePath } from '../utilities/deployment.mjs';
 
 interface Props {
@@ -11,14 +13,26 @@ interface Props {
 
 const { heading } = Astro.props;
 const works = await getArtwork();
-const hero = pickWork(works, ['cabourg', 'place-du-marche', 'mer-agitee'], (work) => work.data.technique === 'huile');
-const others = works.filter((work) => work !== hero);
-const cards: Card[] = [
+const oils = works.filter((work) => work.data.technique === 'huile');
+// The works on the first wall: the preferred works that exist, then the first oil paintings.
+const preferred = ['cabourg', 'mer-agitee', 'place-du-marche'];
+// Works of a similar landscape format: the wall keeps about the same height for each work.
+const landscape = (work: Artwork) => {
+  const format = work.data.image.width / work.data.image.height;
+  return format >= 1.2 && format <= 2.1;
+};
+const hung = [...new Set([
+  ...preferred.map((id) => oils.find((work) => work.id === id)).filter((work): work is Artwork => work !== undefined),
+  ...oils.filter(landscape),
+  ...oils,
+])].slice(0, 4);
+const others = works.filter((work) => !hung.includes(work));
+const rooms = [
   {
     title: 'Huile',
     href: sitePath('/huile'),
     linkLabel: 'Voir les peintures à l’huile',
-    work: pickWork(others, ['mer-agitee', 'bateau-orange', 'place-du-marche'], (work) => work.data.technique === 'huile'),
+    work: pickWork(others, ['bateau-orange', 'chalutier-au-port', 'le-bureau-des-annees-40'], (work) => work.data.technique === 'huile') ?? hung[1],
   },
   {
     title: 'Aquarelle',
@@ -41,17 +55,19 @@ const cards: Card[] = [
     title: 'Stage',
     href: sitePath('/stages'),
     linkLabel: 'Voir les stages',
+    studio: true,
   },
 ];
-const workingVersion = [hero, ...cards.map(({ work }) => work)].some((work) => work?.data.workingVersion);
-const heroRatio = hero ? hero.data.image.width / hero.data.image.height : 1;
-// Widths from website.css: the full page width below 56 rem, then about 60 % of the
-// viewport next to the heading, 48 rem at most in a 75 rem page.
-const sizes = '(max-width: 40rem) calc(100vw - 2rem), (max-width: 56rem) 92vw, (max-width: 80rem) 60vw, 48rem';
+const workingVersion = [...hung, ...rooms.map(({ work }) => work)].some((work) => work?.data.workingVersion);
+const ratio = (work: Artwork) => (work.data.image.width / work.data.image.height).toFixed(4);
+// Widths from website.css: the hung work takes the page width below 60 rem, then about
+// 58 % of the viewport, 52 rem at most. A room image takes half of the page at most.
+const hungSizes = '(max-width: 60rem) calc(100vw - 2rem), (max-width: 90rem) 58vw, 52rem';
+const roomSizes = '(max-width: 48rem) calc(100vw - 4rem), (max-width: 80rem) 40vw, 32rem';
 ---
 
-<section class="hero" aria-labelledby="titre">
-  <div class="container hero-content" class:list={{ 'hero-with-image': hero }}>
+<section class="hero wall" aria-labelledby="titre">
+  <div class="container hero-content" class:list={{ 'hero-with-image': hung.length > 0 }}>
     <div class="hero-text">
       <h1 id="titre" class="hero-title">{heading}</h1>
       <p class="hero-actions">
@@ -59,33 +75,145 @@ const sizes = '(max-width: 40rem) calc(100vw - 2rem), (max-width: 56rem) 92vw, (
         <a class="button button-quiet" href={sitePath('/stages')}>Stages</a>
       </p>
     </div>
-    {hero && (
-      <div class="hero-artwork" style={`--ratio: ${heroRatio.toFixed(4)}`}>
-        <a href={sitePath(`/oeuvres/${hero.id}`)}>
-          <ArtworkPicture work={hero} {sizes} priority decorative />
-          <span class="hero-caption">{artworkAlt(hero)}</span>
-        </a>
+    {hung.length > 0 && (
+      <div class="hanging" data-hanging>
+        <ol class="hanging-works" role="list">
+          {hung.map((work, index) => (
+            <li class="hanging-work" data-current={index === 0 ? '' : undefined} style={`--ratio: ${ratio(work)}`}>
+              <a href={sitePath(`/oeuvres/${work.id}`)}>
+                <ArtworkPicture {work} sizes={hungSizes} priority={index === 0} decorative />
+                <Cartel {work} />
+              </a>
+            </li>
+          ))}
+        </ol>
+        {hung.length > 1 && (
+          <p class="hanging-controls" hidden>
+            <button type="button" data-hanging-previous aria-label="Œuvre précédente">
+              <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="1.5" /></svg>
+            </button>
+            <span data-hanging-position aria-live="polite">1 / {hung.length}</span>
+            <button type="button" data-hanging-next aria-label="Œuvre suivante">
+              <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="1.5" /></svg>
+            </button>
+            <button type="button" data-hanging-pause aria-pressed="false">Pause</button>
+          </p>
+        )}
       </div>
     )}
   </div>
   {workingVersion && <div class="container"><WorkingVersionNotice /></div>}
 </section>
 
-<div class="container home-introduction">
-  <slot />
-</div>
+<section class="studio">
+  <div class="container studio-text" data-reveal>
+    <slot />
+  </div>
+  <figure class="studio-figure" data-reveal>
+    <Picture
+      src={studio}
+      formats={['avif', 'webp']}
+      widths={[640, 960, 1280, 1600, 2400]}
+      sizes="(max-width: 100rem) 100vw, 100rem"
+      alt="L’atelier de Guénola Sahut, dessiné à l’aquarelle : la bibliothèque, les chevalets, la table de travail et les verrières ouvertes sur le jardin."
+      loading="lazy"
+    />
+  </figure>
+</section>
 
-<section class="band" aria-labelledby="mes-creations">
+<section class="rooms" aria-labelledby="mes-creations">
   <div class="container">
-    <h2 id="mes-creations" class="section-title">Mes créations</h2>
-    <Cards {cards} />
+    <h2 id="mes-creations" class="display-title" data-reveal>Mes créations</h2>
+    <ol class="room-list" role="list">
+      {rooms.map(({ title, href, linkLabel, work, links, studio: showsStudio }, index) => (
+        <li class="room" data-reveal>
+          {work ? (
+            <span class="room-image wall" style={`--ratio: ${ratio(work)}`}>
+              <ArtworkPicture {work} sizes={roomSizes} maxWidth={1280} decorative />
+            </span>
+          ) : !showsStudio ? (
+            // No work of this technique is published yet: the wall shows the icon.
+            <span class="room-image wall">
+              <img class="room-icon" src={sitePath('/brand/icone.svg')} alt="" width="181" height="181" loading="lazy" />
+            </span>
+          ) : (
+            // A detail of the studio drawing: the whole drawing is above, on the same page.
+            <span class="room-image room-image-detail">
+              <Picture src={studio} formats={['avif', 'webp']} widths={[640, 960, 1280, 1920]} sizes={roomSizes} alt="" loading="lazy" />
+            </span>
+          )}
+          <div class="room-text">
+            <span class="room-number" aria-hidden="true">{String(index + 1).padStart(2, '0')}</span>
+            <h3 class="room-title"><a class="room-link" href={href}>{title}</a></h3>
+            <p class="room-action" aria-hidden="true">{linkLabel}</p>
+            {links && (
+              <ul class="room-links" role="list">
+                {links.map((link) => <li><a href={link.href}>{link.label}</a></li>)}
+              </ul>
+            )}
+          </div>
+        </li>
+      ))}
+    </ol>
   </div>
 </section>
 
-<section class="container follow" aria-labelledby="suivez-moi">
-  <h2 id="suivez-moi" class="section-title">Suivez-moi</h2>
-  <p class="follow-links">
-    <a href="https://www.instagram.com/guenolasahut/">Instagram</a>
-    <a href="https://www.pinterest.fr/guenolasahut/">Pinterest</a>
-  </p>
+<section class="follow wall" aria-labelledby="suivez-moi">
+  <div class="container" data-reveal>
+    <h2 id="suivez-moi" class="eyebrow">Suivez-moi</h2>
+    <p class="follow-links">
+      <a href="https://www.instagram.com/guenolasahut/">Instagram</a>
+      <a href="https://www.pinterest.fr/guenolasahut/">Pinterest</a>
+    </p>
+  </div>
 </section>
+
+{hung.length > 1 && (
+  <script is:inline>
+    // Shows the works of the first wall one after the other. The visitor can go to the
+    // previous or next work and stop the rotation. Reduced motion: no automatic rotation.
+    (() => {
+      const hanging = document.querySelector('[data-hanging]');
+      const works = [...hanging.querySelectorAll('.hanging-work')];
+      const position = hanging.querySelector('[data-hanging-position]');
+      const pause = hanging.querySelector('[data-hanging-pause]');
+      const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+      let current = 0;
+      let timer;
+      function show(index) {
+        current = (index + works.length) % works.length;
+        works.forEach((work, workIndex) => {
+          work.toggleAttribute('data-current', workIndex === current);
+          work.inert = workIndex !== current;
+        });
+        // The hidden works load only when their turn comes.
+        const image = works[current].querySelector('img');
+        image.loading = 'eager';
+        position.textContent = `${current + 1} / ${works.length}`;
+      }
+      function start() {
+        stop();
+        if (pause.getAttribute('aria-pressed') === 'false') timer = setInterval(() => show(current + 1), 7000);
+      }
+      function stop() {
+        clearInterval(timer);
+      }
+      hanging.querySelector('[data-hanging-previous]').addEventListener('click', () => { show(current - 1); start(); });
+      hanging.querySelector('[data-hanging-next]').addEventListener('click', () => { show(current + 1); start(); });
+      pause.addEventListener('click', () => {
+        const paused = pause.getAttribute('aria-pressed') === 'false';
+        pause.setAttribute('aria-pressed', String(paused));
+        start();
+      });
+      hanging.addEventListener('mouseenter', stop);
+      hanging.addEventListener('mouseleave', start);
+      hanging.addEventListener('focusin', stop);
+      hanging.addEventListener('focusout', start);
+      document.addEventListener('visibilitychange', () => (document.hidden ? stop() : start()));
+      hanging.querySelector('.hanging-controls').hidden = false;
+      if (still) pause.setAttribute('aria-pressed', 'true');
+      show(0);
+      start();
+    })();
+  </script>
+)}
