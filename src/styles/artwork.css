@@ -1,0 +1,284 @@
+/*
+ * Page of a work: the whole work, its label, the enlarged view, the other works.
+ * An oil painting hangs on the wall colour. A work on paper lies on the page.
+ */
+
+.work-stage {
+  /* The work and its label fit in the viewport: 44 rem high at most (see `sizes` in the page). */
+  --work-width: min(100%, max(16rem, min(100svh - 17rem, 44rem) * var(--ratio)), 76rem);
+  padding-block: 0.25rem clamp(1.5rem, 3vw, 2.25rem);
+}
+
+.breadcrumb ol {
+  display: flex;
+  flex-wrap: wrap;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 0.9375rem;
+}
+
+.breadcrumb li + li::before {
+  content: '/';
+  margin-inline: 0.6rem;
+  color: var(--colour-muted);
+}
+
+.wall .breadcrumb li + li::before {
+  color: var(--colour-ink);
+}
+
+.breadcrumb a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+  text-decoration-color: transparent;
+}
+
+.breadcrumb a:hover {
+  text-decoration-color: currentColor;
+}
+
+.wall .breadcrumb a:hover {
+  color: var(--colour-ink);
+}
+
+.work-figure {
+  width: var(--work-width);
+  margin: 0.25rem auto 0;
+}
+
+.work-figure img {
+  width: 100%;
+  box-shadow: var(--shadow-canvas);
+}
+
+.js .work-figure img {
+  cursor: zoom-in;
+}
+
+.work-stage-paper .work-figure img {
+  box-shadow: 0 0 0 1px var(--colour-rule);
+}
+
+/* The label has the width of the work: the title starts at its left edge. */
+.work-caption {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 0.75rem 2rem;
+  width: max(var(--work-width), min(100%, 34rem));
+  margin: 1.1rem auto 0;
+}
+
+.work-title {
+  margin: 0;
+  font-size: clamp(1.7rem, 1.4rem + 1.2vw, 2.25rem);
+  font-style: italic;
+  font-weight: 400;
+  letter-spacing: -0.005em;
+  line-height: 1.15;
+}
+
+.work-facts {
+  display: flex;
+  flex-wrap: wrap;
+  margin: 0.3rem 0 0;
+  font-size: 0.9375rem;
+}
+
+.work-facts span + span::before {
+  content: '·';
+  margin-inline: 0.6rem;
+}
+
+.work-facts a {
+  color: inherit;
+}
+
+.wall .work-facts a:hover {
+  text-decoration-thickness: 2px;
+}
+
+.work-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem 1.5rem;
+}
+
+.work-zoom,
+.work-viewer button {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 2.75rem;
+  padding: 0 1rem;
+  border: 1px solid var(--colour-ink);
+  border-radius: 0;
+  background: none;
+  color: var(--colour-ink);
+  font: inherit;
+  font-size: 0.9375rem;
+  cursor: pointer;
+  transition: background-color 0.2s var(--ease-out), color 0.2s var(--ease-out);
+}
+
+.work-zoom:hover {
+  background: var(--colour-ink);
+  color: var(--colour-white);
+}
+
+/* The enlarged view: the whole work on a dark ground. "Voir le détail" shows the image
+   at its full size in a frame that scrolls. */
+.work-viewer {
+  width: 100vw;
+  max-width: none;
+  height: 100dvh;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: var(--colour-night);
+}
+
+.work-viewer::backdrop {
+  background: var(--colour-night);
+}
+
+.work-viewer-frame {
+  display: grid;
+  width: 100%;
+  height: 100%;
+  padding: 1rem 1rem 4.75rem;
+  overflow: auto;
+  cursor: zoom-in;
+}
+
+.work-viewer-frame picture {
+  display: grid;
+  place-items: center;
+  min-width: 0;
+  min-height: 0;
+}
+
+.work-viewer-frame img {
+  width: auto;
+  max-width: 100%;
+  height: auto;
+  max-height: calc(100dvh - 5.75rem);
+}
+
+.work-viewer-frame[data-detail] {
+  cursor: zoom-out;
+}
+
+.work-viewer-frame[data-detail] img {
+  width: max-content;
+  max-width: none;
+  max-height: none;
+}
+
+.work-viewer-controls {
+  position: fixed;
+  inset: auto 0 1rem;
+  display: flex;
+  justify-content: center;
+  gap: 0.75rem;
+  margin: 0;
+}
+
+.work-viewer button {
+  border-color: var(--colour-footer);
+  background: var(--colour-night);
+  color: var(--colour-footer);
+}
+
+.work-viewer button:hover,
+.work-viewer button[aria-pressed="true"] {
+  background: var(--colour-footer);
+  color: var(--colour-ink);
+}
+
+.work-viewer :focus-visible {
+  outline-color: var(--colour-footer);
+}
+
+/* The previous and next works */
+
+.work-pagination {
+  padding-block: clamp(1.5rem, 4vw, 2.75rem) clamp(2.5rem, 6vw, 4.5rem);
+}
+
+.work-pagination-content {
+  display: grid;
+  gap: 0.75rem 1.5rem;
+  padding-block-start: 1.5rem;
+  border-block-start: 1px solid var(--colour-rule);
+}
+
+.work-stage-paper + .work-pagination {
+  padding-block-start: 0;
+}
+
+.work-pagination a {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  min-height: 2.75rem;
+  color: var(--colour-ink);
+  text-decoration: none;
+}
+
+.work-pagination a[rel="next"] {
+  justify-content: flex-end;
+  text-align: end;
+}
+
+.work-pagination picture {
+  flex: none;
+  width: 4.5rem;
+}
+
+.work-pagination-label {
+  display: block;
+  color: var(--colour-muted);
+  font-size: 0.875rem;
+}
+
+.work-pagination-title {
+  display: block;
+  font-family: var(--font-display);
+  font-size: 1.15rem;
+  font-style: italic;
+  line-height: 1.25;
+}
+
+.work-pagination a:hover .work-pagination-title {
+  text-decoration: underline;
+  text-decoration-color: var(--colour-sanguine);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.2em;
+}
+
+/* In one column, the placeholder of a missing neighbour takes no row. */
+.work-pagination-content > span:empty {
+  display: none;
+}
+
+@media (min-width: 30rem) {
+  .work-pagination-content {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .work-pagination-content > span:empty {
+    display: block;
+  }
+}
+
+@media (min-width: 40rem) {
+  .work-pagination picture {
+    width: 7rem;
+  }
+}

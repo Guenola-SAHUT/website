@@ -1,0 +1,466 @@
+/*
+ * Text pages: the Markdown pages grouped by the Prose component, the commission pages,
+ * the workshops and the page "À propos".
+ */
+
+.prose-introduction {
+  max-width: var(--text-width);
+}
+
+.prose-section > p,
+.prose-section > ul,
+.prose-section > ol {
+  max-width: var(--text-width);
+}
+
+.prose-blocks {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
+  gap: 2rem clamp(1.5rem, 3vw, 3rem);
+  margin-block: 2rem;
+}
+
+.prose-block {
+  padding-block-start: 1.25rem;
+  border-block-start: 1px solid var(--colour-rule);
+}
+
+.prose-block h3 {
+  margin-block: 0 0.75rem;
+}
+
+.prose-block ul {
+  padding-inline-start: 1.1rem;
+}
+
+.prose-block li + li {
+  margin-block-start: 0.35rem;
+}
+
+.prose-block li::marker {
+  color: var(--colour-sanguine);
+}
+
+/* The steps of an order: the number of each step in a callout ring. */
+[data-section="etapes-de-creation"] {
+  counter-reset: step;
+}
+
+[data-section="etapes-de-creation"] .prose-block h3::before {
+  content: counter(step);
+  counter-increment: step;
+  display: grid;
+  place-items: center;
+  width: 1.75rem;
+  height: 1.75rem;
+  margin-block-end: 0.9rem;
+  border: 1px solid var(--colour-sanguine);
+  border-radius: 50%;
+  background: var(--colour-white);
+  color: var(--colour-sanguine);
+  font-family: var(--font-text);
+  font-size: 0.8125rem;
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+  line-height: 1;
+}
+
+/* Testimonials: upright text, two columns of even height. */
+.testimonials {
+  margin-block-start: 2rem;
+}
+
+.testimonial {
+  margin: 0 0 2.25rem;
+  padding-block-start: 1.25rem;
+  border-block-start: 1px solid var(--colour-rule);
+  break-inside: avoid;
+}
+
+.testimonial blockquote {
+  max-width: 36rem;
+  margin: 0 0 0.75rem;
+  font-family: var(--font-display);
+  font-size: 1.1875rem;
+  line-height: 1.5;
+}
+
+.testimonial blockquote p {
+  margin: 0;
+}
+
+.testimonial figcaption {
+  color: var(--colour-muted);
+  font-size: 0.875rem;
+}
+
+@media (min-width: 52rem) {
+  .testimonials:has(.testimonial + .testimonial) {
+    columns: 2;
+    column-gap: clamp(2.5rem, 5vw, 5rem);
+  }
+}
+
+/* Lists of terms: prices and career */
+
+.term-list {
+  padding: 0;
+  list-style: none;
+}
+
+[data-section="tarifs"] .term-list {
+  margin: 1.5rem 0 0;
+}
+
+[data-section="tarifs"] .term-list li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0 1rem;
+  padding-block: 0.7rem;
+  border-block-start: 1px solid var(--colour-rule);
+  font-variant-numeric: tabular-nums;
+}
+
+[data-section="tarifs"] .term-list li:last-child {
+  border-block-end: 1px solid var(--colour-rule);
+}
+
+[data-section="tarifs"] .term {
+  font-family: var(--font-display);
+  font-size: 1.3rem;
+}
+
+/* The prices: the text on the left, the list on the right. */
+@media (min-width: 56rem) {
+  [data-section="tarifs"] {
+    display: grid;
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    gap: 0 clamp(2.5rem, 5vw, 5rem);
+  }
+
+  [data-section="tarifs"] > * {
+    grid-column: 1;
+  }
+
+  [data-section="tarifs"] > .term-list {
+    grid-column: 2;
+    grid-row: 1 / span 4;
+    align-self: start;
+    max-width: 34rem;
+    margin-block-start: var(--space-section);
+  }
+}
+
+[data-section="parcours"] .term-list {
+  max-width: none;
+  margin-block-start: 1.5rem;
+}
+
+[data-section="parcours"] .term-list > li {
+  display: grid;
+  grid-template-columns: 8.5rem 1fr;
+  gap: 0 1rem;
+  padding-block: 0.8rem;
+  border-block-start: 1px solid var(--colour-rule);
+}
+
+[data-section="parcours"] .term-list > li > :not(.term):not(p:first-child) {
+  grid-column: 2;
+}
+
+[data-section="parcours"] .term-list p {
+  margin-block: 0 0.35rem;
+}
+
+/* An item with several paragraphs: the first one holds the term. */
+[data-section="parcours"] .term-list > li > p:first-child {
+  display: contents;
+}
+
+[data-section="parcours"] .term {
+  color: var(--colour-sanguine);
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+}
+
+[data-section="parcours"] .term-list ul {
+  margin: 0;
+  padding-inline-start: 1.1rem;
+}
+
+@media (min-width: 56rem) {
+  [data-section="parcours"] .term-list {
+    columns: 2;
+    column-gap: clamp(3rem, 6vw, 6rem);
+  }
+
+  [data-section="parcours"] .term-list > li {
+    break-inside: avoid;
+  }
+}
+
+/* Commission pages */
+
+.commission-gallery h2 {
+  margin-block: clamp(1.5rem, 4vw, 3rem) 1.75rem;
+}
+
+/* Workshops: the agenda, then one sheet for each workshop */
+
+.agenda h2,
+.page-workshops .page-body > :first-child {
+  margin-block-start: clamp(1rem, 3vw, 2rem);
+}
+
+.agenda-content {
+  display: grid;
+  gap: 1.5rem clamp(2.5rem, 5vw, 5rem);
+}
+
+.agenda-text p {
+  max-width: 30rem;
+}
+
+.agenda-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.agenda-list li {
+  border-block-start: 1px solid var(--colour-rule);
+}
+
+.agenda-list li:last-child {
+  border-block-end: 1px solid var(--colour-rule);
+}
+
+.agenda-list a {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  min-height: 3.25rem;
+  padding-block: 0.5rem;
+  color: var(--colour-ink);
+  font-family: var(--font-display);
+  font-size: 1.25rem;
+  font-variant-numeric: lining-nums;
+  line-height: 1.25;
+  text-decoration: none;
+}
+
+.agenda-list a::after {
+  content: '';
+  flex: none;
+  width: 1.1rem;
+  height: 0.7rem;
+  background: var(--colour-sanguine);
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 22 14'%3E%3Cpath d='M0 7h20M14.5 1.5 20 7l-5.500 5.500' fill='none' stroke='%23000' stroke-width='1.4'/%3E%3C/svg%3E") center / contain no-repeat;
+  transition: translate 0.2s var(--ease-out);
+}
+
+.agenda-list a:hover {
+  color: var(--colour-sanguine);
+}
+
+.agenda-list a:hover::after {
+  translate: 0.25em 0;
+}
+
+.workshops {
+  margin-block-start: clamp(2.5rem, 6vw, 4.5rem);
+}
+
+.workshop {
+  display: grid;
+  gap: 1.75rem clamp(2.5rem, 5vw, 5rem);
+  padding-block: clamp(2rem, 4vw, 3rem);
+  border-block-start: 1px solid var(--colour-ink);
+  scroll-margin-block-start: 1rem;
+}
+
+.workshop h2 {
+  margin-block: 0 1.25rem;
+  font-size: clamp(1.75rem, 1.4rem + 1.4vw, 2.4rem);
+}
+
+.workshop-facts {
+  margin: 0;
+}
+
+.workshop-facts > div {
+  display: grid;
+  gap: 0.15rem 1.5rem;
+  padding-block: 0.8rem;
+  border-block-start: 1px solid var(--colour-rule);
+}
+
+.workshop-facts dt {
+  color: var(--colour-muted);
+  font-size: 0.875rem;
+  font-weight: 700;
+}
+
+.workshop-facts dd {
+  margin: 0;
+}
+
+.workshop-facts ul {
+  margin: 0;
+  padding-inline-start: 1.1rem;
+}
+
+.workshop-facts .workshop-dates {
+  padding: 0;
+  list-style: none;
+  font-variant-numeric: tabular-nums;
+}
+
+.workshop-photograph {
+  margin: 0;
+}
+
+/* The whole photograph: 34 rem high at most. */
+.workshop-photograph img {
+  width: auto;
+  max-height: 34rem;
+}
+
+.before-booking h2 {
+  margin-block-start: clamp(2.5rem, 6vw, 4rem);
+  font-size: clamp(1.5rem, 1.3rem + 0.8vw, 1.9rem);
+}
+
+.before-booking p {
+  max-width: var(--text-width);
+}
+
+@media (min-width: 36rem) {
+  .workshop-facts > div {
+    grid-template-columns: 9.5rem minmax(0, 1fr);
+  }
+}
+
+@media (min-width: 56rem) {
+  .agenda-content,
+  .workshop {
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+    align-items: start;
+  }
+
+  .agenda-content {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  }
+
+  .workshop-photograph {
+    justify-self: end;
+  }
+}
+
+/* The promises of a workshop, each with a photograph of the studio. */
+.page-workshops [data-section="stimuler-votre-creativite"] h2 {
+  font-style: italic;
+}
+
+.prose-figure {
+  margin: 0 0 1.1rem;
+}
+
+/* The whole photograph: 17 rem high at most. */
+.prose-figure img {
+  width: auto;
+  max-height: 17rem;
+}
+
+/* In four columns the photographs stand on one line, so that the four titles align. */
+@media (min-width: 56rem) {
+  .page-workshops [data-section="stimuler-votre-creativite"] .prose-blocks {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    align-items: start;
+  }
+
+  .prose-figure {
+    display: flex;
+    align-items: flex-end;
+    height: 13.5rem;
+  }
+
+  .prose-figure picture {
+    display: contents;
+  }
+
+  .prose-figure img {
+    max-width: 100%;
+    max-height: 100%;
+    height: auto;
+  }
+}
+
+/* "À propos": the first photograph beside the title, the two others beside the text,
+   then the career. Below 62 rem: title, first photograph, text, the two others. */
+
+.about-photograph {
+  margin: 0;
+}
+
+.about-photograph img {
+  width: 100%;
+}
+
+.about-others {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: end;
+  gap: 1rem;
+  margin-block-start: 1.5rem;
+}
+
+.page-about .opener .prose-introduction {
+  max-width: var(--text-width);
+}
+
+@media (min-width: 62rem) {
+  .page-about .opener-with-figure {
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+    grid-template-rows: auto auto 1fr;
+    align-items: start;
+  }
+
+  .page-about .opener-with-figure .opener-text {
+    display: contents;
+  }
+
+  .page-about .page-title {
+    grid-area: 1 / 1;
+    padding-block: clamp(1rem, 4vw, 3.5rem) 0.5rem;
+  }
+
+  .page-about .prose-introduction {
+    grid-area: 2 / 1 / 4 / 2;
+    margin-block-start: 1rem;
+  }
+
+  .page-about .opener-with-figure > .about-photograph {
+    grid-area: 1 / 2 / 3 / 3;
+    width: min(100%, 24rem);
+    justify-self: end;
+  }
+
+  .page-about .about-others {
+    grid-area: 3 / 2;
+    grid-template-columns: 1fr;
+    gap: clamp(1.5rem, 3vw, 2.5rem);
+    margin-block-start: clamp(1.5rem, 3vw, 2.5rem);
+  }
+
+  .page-about .about-others .about-photograph {
+    width: min(70%, 16rem);
+  }
+
+  .page-about .about-others .about-photograph:last-child {
+    justify-self: end;
+  }
+}

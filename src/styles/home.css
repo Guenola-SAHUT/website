@@ -1,0 +1,554 @@
+/*
+ * Home page: the studio plan, the studio text, the selection of works.
+ */
+
+/* The studio plan.
+ *
+ * The drawing is square and always whole. Each place of the key is one link. The link holds
+ * the row of the key, the callout on the drawing (.plan-pin) and the preview card
+ * (.plan-card). The callout and the card are positioned from --x and --y, the position of
+ * the place on the drawing from 0 to 1, and from --plate, the side of the drawing.
+ * .plan-frame is a size container, so that --plate can use the width of the frame (cqw).
+ */
+
+.plan {
+  padding-block: clamp(1.25rem, 2.5vw, 1.75rem) clamp(2.5rem, 5vw, 4rem);
+}
+
+.plan-frame {
+  container-type: inline-size;
+}
+
+.plan-stage {
+  --plate: 100cqw;
+  --plan-gap: 1.25rem;
+  display: grid;
+  gap: var(--plan-gap);
+}
+
+.plan-title {
+  margin: 0;
+  font-size: clamp(2.4rem, 1.7rem + 2.6vw, 3.6rem);
+  letter-spacing: -0.022em;
+  line-height: 1.04;
+}
+
+.plan-introduction {
+  max-width: 24rem;
+  margin: 0.9rem 0 0;
+}
+
+.plan-plate {
+  width: var(--plate);
+  margin: 0;
+}
+
+/* The paper of the drawing takes the colour of the page. */
+.plan-plate img,
+.plan-vignette img {
+  width: 100%;
+  mix-blend-mode: multiply;
+}
+
+/* The blank margin of the sheet fades into the page: the scan shows the edge of the paper.
+   The drawing starts at 5 % of each side, so the fade does not touch it. */
+.plan-plate img {
+  mask-image:
+    linear-gradient(to right, transparent, #000 3%, #000 97%, transparent),
+    linear-gradient(to bottom, transparent, #000 3%, #000 97%, transparent);
+  mask-composite: intersect;
+}
+
+.plan-key ol {
+  /* Below 62 rem the list is just below the drawing: it is the reference of the callouts. */
+  position: relative;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.plan-key li {
+  border-block-start: 1px solid var(--colour-rule);
+}
+
+.plan-key li:last-child {
+  border-block-end: 1px solid var(--colour-rule);
+}
+
+.plan-key a {
+  display: grid;
+  grid-template-columns: 6.5rem auto minmax(0, 1fr);
+  align-items: center;
+  gap: 0 0.9rem;
+  min-height: 3.5rem;
+  padding-block: 0.6rem;
+  color: var(--colour-ink);
+  text-decoration: none;
+}
+
+.plan-number,
+.plan-pin::before {
+  transition: background-color 0.2s var(--ease-out), color 0.2s var(--ease-out), scale 0.2s var(--ease-out);
+}
+
+.plan-number {
+  display: inline-grid;
+  place-items: center;
+  width: 1.75rem;
+  height: 1.75rem;
+  border: 1px solid var(--colour-sanguine);
+  border-radius: 50%;
+  background: var(--colour-white);
+  color: var(--colour-sanguine);
+  font-size: 0.8125rem;
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.plan-entry {
+  display: grid;
+  gap: 0.1rem;
+}
+
+/* The handwritten label of the drawing. */
+.plan-place {
+  font-family: var(--font-display);
+  font-size: 1.3rem;
+  font-style: italic;
+  line-height: 1.2;
+}
+
+.plan-detail {
+  color: var(--colour-muted);
+  font-size: 0.875rem;
+  line-height: 1.4;
+}
+
+/* The callout on the drawing: a touch target of 44 px around a ring of 26 px. */
+.plan-pin {
+  position: absolute;
+  z-index: 1;
+  inset-block-start: calc((var(--y) - 1) * var(--plate) - var(--plan-gap));
+  inset-inline-start: calc(var(--x) * var(--plate));
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  translate: -50% -50%;
+  color: var(--colour-sanguine);
+  font-size: 0.8125rem;
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+  line-height: 1;
+  isolation: isolate;
+}
+
+.plan-pin::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: 0.5625rem;
+  border: 1px solid var(--colour-sanguine);
+  border-radius: 50%;
+  background: var(--colour-white);
+  box-shadow: 0 1px 3px rgb(21 32 36 / 0.25);
+}
+
+.plan-key a:hover :is(.plan-number, .plan-pin),
+.plan-key a:focus-visible :is(.plan-number, .plan-pin) {
+  color: var(--colour-white);
+}
+
+.plan-key a:hover .plan-number,
+.plan-key a:focus-visible .plan-number,
+.plan-key a:hover .plan-pin::before,
+.plan-key a:focus-visible .plan-pin::before {
+  background: var(--colour-sanguine);
+}
+
+.plan-key a:hover .plan-pin::before,
+.plan-key a:focus-visible .plan-pin::before {
+  scale: 1.2;
+}
+
+.plan-key a:hover .plan-place {
+  text-decoration: underline;
+  text-decoration-color: var(--colour-sanguine);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.2em;
+}
+
+.plan-key a:focus-visible {
+  outline-offset: 0;
+}
+
+.plan-key a:focus-visible .plan-pin::before {
+  outline: 2px solid var(--colour-ink);
+  outline-offset: 2px;
+}
+
+.plan-card {
+  display: none;
+}
+
+@media (min-width: 62rem) {
+  .plan-stage {
+    /* The drawing takes the height of the viewport below the header and the working version
+       notice, and leaves 26 rem for the key at least. */
+    --plate: min(100svh - 10rem, 100cqw - 26rem, 58rem);
+    --plan-gap: clamp(2rem, 4cqw, 4.5rem);
+    position: relative;
+    grid-template-columns: minmax(0, 1fr) var(--plate);
+    grid-template-rows: auto 1fr;
+    gap: 2rem var(--plan-gap);
+    min-height: var(--plate);
+  }
+
+  .plan-head {
+    grid-area: 1 / 1;
+    padding-block-start: clamp(0.5rem, 3svh, 2.5rem);
+  }
+
+  .plan-plate {
+    grid-area: 1 / 2 / 3 / 3;
+  }
+
+  .plan-key {
+    grid-area: 2 / 1;
+    align-self: end;
+  }
+
+  /* The stage is the reference of the callouts: the drawing is at its right edge. */
+  .plan-key ol {
+    position: static;
+  }
+
+  .plan-key a {
+    grid-template-columns: auto minmax(0, 1fr);
+    min-height: 3.25rem;
+    padding-block: 0.45rem;
+  }
+
+  .plan-vignette {
+    display: none;
+  }
+
+  .plan-place {
+    font-size: 1.2rem;
+  }
+
+  .plan-pin,
+  .plan-card {
+    inset-block-start: calc(var(--y) * var(--plate));
+    inset-inline-start: calc(100% - var(--plate) + var(--x) * var(--plate));
+  }
+}
+
+/* The preview card of a callout, for a pointer or the keyboard on a wide screen. */
+@media (min-width: 62rem) and (hover: hover) {
+  .plan-card {
+    position: absolute;
+    z-index: 2;
+    display: grid;
+    gap: 0.15rem;
+    width: 13rem;
+    padding: 0.6rem 0.6rem 0.7rem;
+    background: var(--colour-white);
+    box-shadow: 0 0 0 1px var(--colour-rule), 0 14px 28px -12px rgb(21 32 36 / 0.35);
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    transition: opacity 0.2s var(--ease-out), visibility 0.2s, translate 0.25s var(--ease-out);
+  }
+
+  .plan-card[data-side="right"] {
+    translate: 1.1rem -50%;
+  }
+
+  .plan-card[data-side="left"] {
+    translate: calc(-100% - 1.1rem) -50%;
+  }
+
+  .plan-card[data-side="below"] {
+    translate: -50% 1.1rem;
+  }
+
+  .plan-card[data-side="above"] {
+    translate: -50% calc(-100% - 1.1rem);
+  }
+
+  .plan-key a:hover .plan-card,
+  .plan-key a:focus-visible .plan-card {
+    opacity: 1;
+    visibility: visible;
+  }
+
+  .plan-key a:hover .plan-card[data-side="right"],
+  .plan-key a:focus-visible .plan-card[data-side="right"] {
+    translate: 1.6rem -50%;
+  }
+
+  .plan-key a:hover .plan-card[data-side="left"],
+  .plan-key a:focus-visible .plan-card[data-side="left"] {
+    translate: calc(-100% - 1.6rem) -50%;
+  }
+
+  .plan-key a:hover .plan-card[data-side="below"],
+  .plan-key a:focus-visible .plan-card[data-side="below"] {
+    translate: -50% 1.6rem;
+  }
+
+  .plan-key a:hover .plan-card[data-side="above"],
+  .plan-key a:focus-visible .plan-card[data-side="above"] {
+    translate: -50% calc(-100% - 1.6rem);
+  }
+
+  /* The whole work or photograph, 9 rem high at most. */
+  .plan-card-image {
+    display: block;
+    width: min(100%, calc(9rem * var(--ratio)));
+    margin: 0 auto 0.4rem;
+  }
+
+  .plan-card-image img {
+    width: 100%;
+  }
+
+  .plan-card-title {
+    font-family: var(--font-display);
+    font-size: 1.05rem;
+    line-height: 1.25;
+  }
+
+  .plan-card-detail {
+    color: var(--colour-muted);
+    font-size: 0.8125rem;
+    line-height: 1.4;
+  }
+}
+
+/* On load the callouts are set on the drawing one after the other. */
+@media (prefers-reduced-motion: no-preference) {
+  .plan-pin {
+    animation: plan-pin-set 0.55s var(--ease-out) backwards;
+    animation-delay: calc(0.45s + var(--order) * 0.09s);
+  }
+
+  @keyframes plan-pin-set {
+    from {
+      opacity: 0;
+      scale: 0.4;
+    }
+  }
+}
+
+/* The studio: the words of the artist, then her perspective drawing, whole. */
+
+.studio {
+  padding-block: clamp(2rem, 5vw, 4rem) 0;
+  background: var(--colour-white);
+}
+
+.studio-text h2 {
+  margin-block: 0 1.25rem;
+  font-style: italic;
+}
+
+.studio-text p {
+  max-width: 34rem;
+}
+
+.studio-figure {
+  max-width: 100rem;
+  margin: clamp(1.5rem, 4vw, 3rem) auto 0;
+}
+
+.studio-figure img {
+  width: 100%;
+}
+
+.studio-figure figcaption {
+  padding-block: 0.75rem clamp(2rem, 5vw, 4rem);
+  color: var(--colour-muted);
+  font-family: var(--font-display);
+  font-size: 1.05rem;
+  font-style: italic;
+}
+
+@media (min-width: 56rem) {
+  .studio-text .prose-section {
+    display: grid;
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    gap: 0 clamp(2.5rem, 5vw, 5rem);
+  }
+
+  .studio-text h2 {
+    grid-row: 1 / span 4;
+    max-width: 12ch;
+  }
+
+  .studio-text p {
+    grid-column: 2;
+  }
+}
+
+/* The selection of works: an oil painting on the wall, a watercolour and a sanguine
+   drawing on paper, then the workshops. */
+
+.creations-head h2 {
+  margin-block: var(--space-section) clamp(1.5rem, 3vw, 2.5rem);
+}
+
+.creation-text h3 {
+  margin: 0;
+  font-size: clamp(1.9rem, 1.5rem + 1.4vw, 2.5rem);
+  font-weight: 300;
+  letter-spacing: -0.018em;
+}
+
+.creation-text h3 a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+  color: var(--colour-ink);
+  text-decoration: none;
+}
+
+.creation-text h3 a:hover {
+  text-decoration: underline;
+  text-decoration-color: var(--colour-sanguine);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.18em;
+}
+
+.wall .creation-text h3 a:hover {
+  text-decoration-color: currentColor;
+}
+
+.creation-text p {
+  margin: 0;
+}
+
+.creation-count {
+  margin-block-start: 0;
+}
+
+.creation-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 1.25rem;
+  margin: 0.5rem 0 0;
+  padding: 0;
+  list-style: none;
+  font-family: var(--font-display);
+  font-size: 1.15rem;
+  font-style: italic;
+}
+
+.creation-links a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+  color: var(--colour-ink);
+  text-decoration-color: var(--colour-rule);
+  text-underline-offset: 0.3em;
+}
+
+.creation-links a:hover {
+  text-decoration-color: var(--colour-sanguine);
+}
+
+.creation-oil {
+  padding-block: clamp(2.5rem, 6vw, 5rem);
+}
+
+.creation-oil-content {
+  display: grid;
+  gap: 2rem;
+}
+
+.creation-oil-work,
+.creation-mat {
+  display: grid;
+  gap: 0.85rem;
+  text-decoration: none;
+}
+
+.creation-oil-work {
+  width: min(100%, calc(min(64svh, 38rem) * var(--ratio)));
+}
+
+.creation-oil-work img {
+  width: 100%;
+  box-shadow: var(--shadow-canvas);
+}
+
+.creation-pair {
+  display: grid;
+  gap: 3rem;
+  padding-block: clamp(3rem, 7vw, 6rem);
+}
+
+.creation {
+  display: grid;
+  align-content: start;
+  gap: 1.5rem;
+}
+
+/* A work on paper: a white sheet with a thin line, no shadow. */
+.creation-mat picture {
+  padding: clamp(0.75rem, 2vw, 1.5rem);
+  border: 1px solid var(--colour-rule);
+  background: var(--colour-white);
+}
+
+.creation-mat img {
+  width: min(100%, calc(min(60svh, 34rem) * var(--ratio)));
+  margin-inline: auto;
+}
+
+:is(.creation-oil-work, .creation-mat):hover .cartel-title {
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.2em;
+}
+
+.creation-workshop {
+  display: grid;
+  gap: 1.5rem;
+  padding-block-end: var(--space-section);
+}
+
+.creation-photograph {
+  margin: 0;
+}
+
+.creation-photograph img {
+  width: 100%;
+}
+
+@media (min-width: 56rem) {
+  .creation-oil-content {
+    grid-template-columns: minmax(0, 1fr) minmax(12rem, 18rem);
+    align-items: end;
+    gap: clamp(2.5rem, 5vw, 5rem);
+  }
+
+  .creation-pair {
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+    align-items: start;
+    gap: clamp(2.5rem, 6vw, 6rem);
+  }
+
+  /* The second work hangs lower than the first one. */
+  .creation-sanguine {
+    margin-block-start: clamp(3rem, 8vw, 7rem);
+  }
+
+  .creation-workshop {
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+    align-items: end;
+    gap: clamp(2.5rem, 5vw, 5rem);
+  }
+}
