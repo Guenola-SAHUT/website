@@ -33,6 +33,20 @@ jobs:
         with:
           repository: Guenola-SAHUT/oeuvres
           path: oeuvres
+      - name: Check out working artwork images
+        if: env.WEBSITE_ORIGIN != 'https://www.guenola-sahut.fr'
+        id: artwork-previews
+        uses: actions/checkout@v7.0.1
+        with:
+          repository: Guenola-SAHUT/oeuvres
+          ref: apercus
+          path: oeuvres-apercus
+      - name: Install working artwork images
+        if: steps.artwork-previews.outcome == 'success'
+        run: |
+          if [ -d ../oeuvres-apercus/apercus ]; then
+            mv ../oeuvres-apercus/apercus ../oeuvres/apercus
+          fi
       - name: Install Node.js
         uses: actions/setup-node@v7.2.0
         with:
@@ -45,7 +59,7 @@ jobs:
         uses: actions/cache@v6.1.0
         with:
           path: website/node_modules/.astro/assets
-          key: artwork-images-${{ runner.os }}-${{ hashFiles('website/package-lock.json', 'website/src/components/ArtworkPicture.astro', 'website/src/pages/oeuvres/*.astro', 'oeuvres/images/**', 'oeuvres/apercus/**') }}
+          key: artwork-images-${{ runner.os }}-${{ hashFiles('website/package-lock.json', 'website/src/components/ArtworkPicture.astro', 'website/src/pages/oeuvres/*.astro', 'oeuvres/images/**') }}-${{ steps.artwork-previews.outputs.commit }}
           restore-keys: |
             artwork-images-${{ runner.os }}-
       - name: Check the website
