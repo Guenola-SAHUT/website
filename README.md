@@ -28,6 +28,19 @@ Set `ARTWORK_CATALOGUE` to the root of the catalogue repository. The default is 
 
 A production build includes entries with `valide: true`. Each validated entry requires `images/<series>/<slug>.avif` or `images/<series>/<slug>.jpg`. The loader prefers AVIF. A preview build also reads `apercus/<series>/<slug>.avif` for unvalidated entries. Pages that show these working versions display a notice. The loader warns and skips malformed drafts. Astro makes responsive AVIF and WebP files from the selected source. The build shows gallery sections and links when artwork is available.
 
+The preview deployment reads the working versions from the `apercus` branch of `oeuvres`. To build the preview locally, extract the published catalogue and working versions into a new directory. A new directory excludes files removed from the current branch.
+
+```sh
+mkdir -p "$HOME/.cache/guenola-sahut-scratch"
+artwork_catalogue=$(mktemp -d "$HOME/.cache/guenola-sahut-scratch/catalogue-site-XXXXXXXX")
+git -C ../oeuvres fetch origin main apercus
+git -C ../oeuvres archive origin/main | tar -xf - -C "$artwork_catalogue"
+git -C ../oeuvres archive origin/apercus | tar -xf - -C "$artwork_catalogue"
+ARTWORK_CATALOGUE="$artwork_catalogue" WEBSITE_ORIGIN=https://test.guenola-sahut.fr mise exec -- npm run build
+```
+
+Remove the temporary catalogue directory after the build.
+
 To see unvalidated images locally, start the development server with:
 
 ```sh
