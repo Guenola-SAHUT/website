@@ -16,7 +16,7 @@ const series = [...new Set(works.map((work) => work.data.series))]
 
 {series.length > 0 && (
   <p class="series-links">
-    <span class="series-links-label">Voir une série&nbsp;:</span>
+    <span class="series-links-label">Séries&nbsp;:</span>
     {series.map((name, index) => (
       <>
         <a href={sitePath(seriesPath(technique, name))}>{seriesName(name)}</a>{index < series.length - 1 && ', '}

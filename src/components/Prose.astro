@@ -7,11 +7,22 @@
 //   and consecutive figures go in one <div class="testimonials">;
 // - in the lists of the sections `tarifs` and `parcours`, the text before " : " becomes a term.
 // Content that does not follow these patterns keeps its plain rendering: nothing is removed.
+//
+// `part` selects what the component renders: the introduction (the content before the first
+// second-level heading), the sections, or both. A page uses two instances to put the
+// introduction in its opening and the sections in its body.
+// A slot named `figure-<identifier>` goes at the start of the block whose third-level
+// heading has this identifier.
 // The optional slot `after-introduction` goes between the introduction and the first section.
 import render from 'dom-serializer';
 import { Element, Text, isTag, isText, type ChildNode } from 'domhandler';
 import { DomUtils, parseDocument } from 'htmlparser2';
 
+interface Props {
+  part?: 'introduction' | 'sections';
+}
+
+const { part } = Astro.props;
 const termSections = new Set(['tarifs', 'parcours']);
 const attribution = /^[^«»]+ - \d{4}$/;
 const term = /^(\s*)(\S.*?)[\s ]: ([\s\S]*)$/;
@@ -85,7 +96,10 @@ function section(nodes: ChildNode[], identifier: string | undefined) {
   const containers = { block: 'prose-blocks', testimonial: 'testimonials' };
   const output: ChildNode[] = [];
   parts.forEach(({ kind, node, body }, index) => {
-    const item = kind === 'block' ? wrap('div', { class: 'prose-block' }, [node, ...body!]) : node;
+    const figure = kind === 'block' ? figures.get((node as Element).attribs.id) : undefined;
+    const item = kind === 'block'
+      ? wrap('div', { class: figure ? 'prose-block prose-block-with-figure' : 'prose-block' }, [...(figure ?? []), node, ...body!])
+      : node;
     if (!kind) {
       output.push(item);
     } else if (parts[index - 1]?.kind === kind) {
@@ -98,6 +112,11 @@ function section(nodes: ChildNode[], identifier: string | undefined) {
 }
 
 const document = parseDocument(await Astro.slots.render('default'));
+const figures = new Map<string, ChildNode[]>();
+for (const heading of DomUtils.getElementsByTagName('h3', document)) {
+  const name = `figure-${heading.attribs.id}`;
+  if (heading.attribs.id && Astro.slots.has(name)) figures.set(heading.attribs.id, parseDocument(await Astro.slots.render(name)).children);
+}
 const groups: { identifier?: string; nodes: ChildNode[] }[] = [{ nodes: [] }];
 for (const node of document.children) {
   if (isElement(node, 'h2')) groups.push({ identifier: node.attribs.id, nodes: [] });
@@ -111,8 +130,12 @@ const [introduction, ...sections] = groups.map(({ identifier, nodes }, index) =>
 });
 ---
 
-<div class="prose">
+{part === 'introduction' ? (
   <Fragment set:html={introduction} />
-  <slot name="after-introduction" />
-  <Fragment set:html={sections.join('')} />
-</div>
+) : (
+  <div class="prose">
+    {part !== 'sections' && <Fragment set:html={introduction} />}
+    <slot name="after-introduction" />
+    <Fragment set:html={sections.join('')} />
+  </div>
+)}

@@ -1,6 +1,7 @@
 ---
 import { getCollection, render, type CollectionEntry } from 'astro:content';
 import type { GetStaticPaths } from 'astro';
+import { Picture } from 'astro:assets';
 import ArtworkPicture from '../components/ArtworkPicture.astro';
 import Cards, { type Card } from '../components/Cards.astro';
 import Cartel from '../components/Cartel.astro';
@@ -10,12 +11,17 @@ import Prose from '../components/Prose.astro';
 import Workshops from '../components/Workshops.astro';
 import Gallery from '../components/Gallery.astro';
 import SeriesLinks from '../components/SeriesLinks.astro';
-import WorkingVersionNotice from '../components/WorkingVersionNotice.astro';
 import AboutPhotos from '../components/AboutPhotos.astro';
 import Website from '../layouts/Website.astro';
 import { getArtwork, pickWork, seriesName, seriesPath, techniqueNames, type Artwork, type Technique } from '../utilities/artwork';
 import { sitePath } from '../utilities/deployment.mjs';
+import { homeWorks } from '../utilities/home';
 import { pagePath } from '../utilities/pages';
+import palette from '../assets/atelier/stages/palette.jpg';
+import guidance from '../assets/atelier/stages/accompagnement.jpg';
+import pride from '../assets/atelier/stages/fierte.jpg';
+import explanations from '../assets/atelier/stages/explications.jpg';
+import lunch from '../assets/atelier/stages/dejeuner.jpg';
 import { upcomingWorkshops } from '../utilities/workshops';
 
 type Series = { technique: Technique; name: string };
@@ -92,14 +98,12 @@ const oilCards: Card[] = !oilOverview ? [] : [
   ...populatedGroups.map((group) => ({
     title: group.title,
     href: sitePath(`/huile/galerie#${group.identifier}`),
-    linkLabel: `Voir la série « ${group.title} »`,
     work: group.works.find(({ id }) => id === group.cover) ?? group.works[0],
     count: group.works.length,
   })),
   ...(otherOilWorks.length > 0 ? [{
     title: 'Autres séries',
     href: sitePath('/huile/galerie#autres-series'),
-    linkLabel: 'Voir les autres séries',
     work: otherOilWorks[0],
     count: otherOilWorks.length,
   }] : []),
@@ -116,7 +120,6 @@ const watercolourCards: Card[] = entry?.id === 'aquarelle/index'
     ...watercolourPages.map((name) => ({
       title: seriesName(name),
       href: sitePath(`/aquarelle/${name}`),
-      linkLabel: 'Voir la série',
       excerpt: excerpt(pages.find(({ id }) => id === `aquarelle/${name}`)?.body),
       work: works.find((work) => work.data.series === name),
       count: works.filter((work) => work.data.series === name).length || undefined,
@@ -127,7 +130,6 @@ const watercolourCards: Card[] = entry?.id === 'aquarelle/index'
       .map((name) => ({
         title: seriesName(name),
         href: sitePath(seriesPath('aquarelle', name)),
-        linkLabel: 'Voir la série',
         work: works.find((work) => work.data.series === name),
         count: works.filter((work) => work.data.series === name).length,
       })),
@@ -137,6 +139,7 @@ const showsWorkingVersion = (showsArtwork && works.some((work) => work.data.work
   || (oilOverview && works.some((work) => work.data.workingVersion))
   || [...oilCards, ...watercolourCards].some(({ work }) => work?.data.workingVersion);
 const home = entry?.id === 'accueil';
+const homeWorkingVersion = home && Object.values(await homeWorks()).flat().some((work) => work?.data.workingVersion);
 const chapters = oilOverview ? [] : [
   ...populatedGroups.map(({ identifier, title, works }) => ({ identifier, title, works, exclude: [identifier] })),
   ...(otherOilWorks.length > 0 && galleryGroups
@@ -144,71 +147,142 @@ const chapters = oilOverview ? [] : [
     : []),
 ];
 const count = (works: Artwork[]) => `${works.length} ${works.length > 1 ? 'œuvres' : 'œuvre'}`;
-// The page "Huile" opens with one work on the wall, beside its title.
-const openerWork = oilOverview ? pickWork(works, ['le-bureau-des-annees-40', 'mer-agitee']) : undefined;
-const note = (series || chapters.length > 0) && works.length > 0 ? count(works) : undefined;
+const ratio = (work: Artwork) => (work.data.image.width / work.data.image.height).toFixed(4);
+// The work beside the title: one oil painting on the page "Huile", the first work of
+// the series on a commission page. The gallery of a commission page shows the other works.
+const openerWork = oilOverview
+  ? pickWork(works, ['le-bureau-des-annees-40', 'mer-agitee'])
+  : commissionGallery ? works[0] : undefined;
+const galleryWorks = commissionGallery ? works.slice(1) : works;
+const about = entry?.id === 'moi';
+const note = (series || chapters.length > 0 || watercolourCards.length > 0) && works.length > 0 ? count(works) : undefined;
+// The technique above the title of a series or of a watercolour commission page.
+const parent = series
+  ? { label: techniqueNames[series.technique], href: sitePath(series.technique === 'huile' ? '/huile/galerie' : `/${series.technique}`) }
+  : entry?.id.startsWith('aquarelle/') && entry.id !== 'aquarelle/index'
+    ? { label: 'Aquarelle', href: sitePath('/aquarelle') }
+    : undefined;
+// One photograph of the former site for each promise of the page "Stages". The key is the
+// identifier of the third-level heading in stages.md.
+const workshopFigures = [
+  { identifier: 'regard-bienveillant', src: guidance, alt: 'Penchée vers une stagiaire assise devant sa palette, la peintre lui montre un geste, un chiffon à la main.' },
+  { identifier: 'la-joie-de-creer', src: pride, alt: 'Un stagiaire souriant montre l’aquarelle de fleur qu’il vient de peindre et lève le pouce, devant une table couverte de palettes.' },
+  { identifier: 'lart-a-portee-de-main', src: explanations, alt: 'La peintre, en chemise rayée rouge et blanche, pose une touche sur la nature morte d’une stagiaire vue de dos.' },
+  { identifier: 'le-gout-du-partage', src: lunch, alt: 'Des stagiaires déjeunent ensemble autour d’une longue table à la nappe rose, devant des assiettes de soupe.' },
+];
+const openerSizes = '(max-width: 62rem) calc(100vw - 2rem), 46vw';
 ---
 
 {home ? (
-  <Website {title} {description} layout="full">
+  <Website {title} {description} layout="full" workingVersion={homeWorkingVersion}>
     <Home heading={heading ?? title}>
       {Content && <Prose><Content /></Prose>}
     </Home>
   </Website>
 ) : (
-  <Website {title} {heading} {description} {structuredData} {note} noIndex={emptyGallery}>
+  <Website
+    {title} {heading} {description} {structuredData} {note} {parent}
+    noIndex={emptyGallery}
+    workingVersion={showsWorkingVersion}
+    figure={openerWork !== undefined || isWorkshopPage || about}
+    pageClass={[commissionPage && 'page-commission', about && 'page-about', isWorkshopPage && 'page-workshops', chapters.length > 0 && 'page-gallery'].filter(Boolean).join(' ') || undefined}
+  >
+    <Fragment slot="lead">
+      {Content && (commissionPage || oilOverview || about || isWorkshopPage) && <Prose part="introduction"><Content /></Prose>}
+      {about && <div class="about-others"><AboutPhotos part="others" /></div>}
+      {oilOverview && works.length > 0 && (
+        <p class="opener-action"><a class="arrow-link" href={sitePath('/huile/galerie')}>Toutes les peintures à l’huile</a> <span class="opener-count">{count(works)}</span></p>
+      )}
+      {commissionPage && (
+        <ul class="jump-links" role="list">
+          {commissionGallery && <li><a href="#galerie">Œuvres</a></li>}
+          <li><a href="#etapes-de-creation">Étapes</a></li>
+          <li><a href="#temoignages">Témoignages</a></li>
+          <li><a href="#tarifs">Tarifs</a></li>
+          <li><a href="#contact">Contact</a></li>
+        </ul>
+      )}
+      {isWorkshopPage && (
+        <ul class="jump-links" role="list">
+          <li><a href="#agenda-des-stages">Agenda</a></li>
+          {upcomingWorkshops.map(({ identifier, agendaName, name }) => <li><a href={`#${identifier}`}>{agendaName ?? name.split(' à ').at(-1)!.replace(/ \(.*\)$/, '')}</a></li>)}
+          <li><a href="#contact">Contact</a></li>
+        </ul>
+      )}
+      {chapters.length > 0 && (
+        <div class="view-toggle" role="group" aria-label="Affichage de la galerie" data-view-toggle hidden>
+          <button type="button" aria-pressed="true" data-view="accrochage">Accrochage</button>
+          <button type="button" aria-pressed="false" data-view="index">Index</button>
+        </div>
+      )}
+    </Fragment>
     {openerWork && (
       <a
-        slot="opener"
-        class="opener-work"
+        slot="figure"
+        class:list={['opener-work', openerWork.data.technique === 'huile' ? 'opener-work-wall wall' : 'opener-work-paper']}
         href={sitePath(`/oeuvres/${openerWork.id}`)}
-        style={`--ratio: ${(openerWork.data.image.width / openerWork.data.image.height).toFixed(4)}`}
+        style={`--ratio: ${ratio(openerWork)}`}
       >
-        <ArtworkPicture work={openerWork} sizes="(max-width: 60rem) calc(100vw - 2rem), 40rem" priority decorative />
-        <Cartel work={openerWork} />
+        <ArtworkPicture work={openerWork} sizes={openerSizes} priority decorative />
+        <Cartel work={openerWork} withoutTechnique={!oilOverview} />
       </a>
     )}
+    {isWorkshopPage && (
+      <figure slot="figure" class="opener-photograph">
+        <Picture
+          src={palette}
+          formats={['avif', 'webp']}
+          widths={[480, 800, 1200, 1920]}
+          sizes={openerSizes}
+          alt="Une palette couverte de couleurs à l’huile, des brosses plates et des tubes de peinture."
+          loading="eager"
+          fetchpriority="high"
+        />
+      </figure>
+    )}
+    {about && <AboutPhotos slot="figure" part="first" />}
+
     {emptyGallery && <p class="lead">Les œuvres arrivent bientôt.</p>}
-    {showsWorkingVersion && !commissionPage && <WorkingVersionNotice />}
 
     {series && <Gallery {works} eager={4} />}
 
+    {commissionGallery && galleryWorks.length > 0 && (
+      <section class="commission-gallery" aria-labelledby="galerie">
+        <h2 id="galerie">Œuvres</h2>
+        <Gallery works={galleryWorks} eager={2} />
+        {entry?.id === 'sanguine' && <SeriesLinks technique="sanguine" {works} />}
+      </section>
+    )}
+
+    {oilOverview && oilCards.length > 0 && (
+      <section class="series-plates" aria-labelledby="galerie">
+        <h2 id="galerie">Séries</h2>
+        <Cards cards={oilCards} />
+      </section>
+    )}
+
+    {isWorkshopPage && <Workshops />}
+
     {Content && (
-      <Prose>
+      <Prose part={commissionPage || oilOverview || about || isWorkshopPage ? 'sections' : undefined}>
         <Content />
-        <Fragment slot="after-introduction">
-          {commissionGallery && (
-            <section class="prose-gallery" aria-labelledby="galerie">
-              <h2 id="galerie" class="visually-hidden">Galerie</h2>
-              {showsWorkingVersion && <WorkingVersionNotice />}
-              <Gallery {works} eager={2} />
-              {entry?.id === 'sanguine' && <SeriesLinks technique="sanguine" {works} />}
-            </section>
-          )}
-          {entry?.id === 'moi' && <AboutPhotos />}
-          {oilOverview && oilCards.length > 0 && (
-            <section class="prose-gallery" aria-labelledby="galerie">
-              <div class="section-head">
-                <h2 id="galerie">Galerie</h2>
-                <a class="arrow-link" href={sitePath('/huile/galerie')}>Toutes les peintures à l’huile</a>
-              </div>
-              <Cards cards={oilCards} />
-            </section>
-          )}
-        </Fragment>
+        {isWorkshopPage && workshopFigures.map(({ identifier, src, alt }) => (
+          <figure slot={`figure-${identifier}`} class="prose-figure">
+            <Picture {src} {alt} formats={['avif', 'webp']} widths={[320, 480, 800, 1200]} sizes="(min-width: 56rem) min(24vw, 21rem), (min-width: 36rem) 45vw, calc(100vw - 2 * clamp(1rem, 4vw, 3.25rem))" loading="lazy" />
+          </figure>
+        ))}
       </Prose>
     )}
 
-    {watercolourCards.length > 0 && <Cards cards={watercolourCards} headingLevel={2} eager={3} large />}
+    {watercolourCards.length > 0 && <Cards cards={watercolourCards} headingLevel={2} eager={3} large paper />}
 
     {chapters.length > 0 && (
       <>
         <nav class="chapter-navigation" aria-label="Séries de la galerie" data-chapter-navigation>
           <ol role="list">
-            {chapters.map((chapter, index) => (
+            {chapters.map((chapter) => (
               <li>
                 <a href={`#${chapter.identifier}`}>
-                  <span class="chapter-navigation-number" aria-hidden="true">{String(index + 1).padStart(2, '0')}</span>
                   {chapter.title}
                   <span class="chapter-navigation-count" aria-hidden="true">{chapter.works.length}</span>
                 </a>
@@ -219,12 +293,11 @@ const note = (series || chapters.length > 0) && works.length > 0 ? count(works) 
         {chapters.map((chapter, index) => (
           <section class="chapter" aria-labelledby={chapter.identifier}>
             <div class="chapter-head">
-              <span class="chapter-number" aria-hidden="true">{String(index + 1).padStart(2, '0')}</span>
               <h2 id={chapter.identifier}>{chapter.title}</h2>
               <p class="chapter-count">{count(chapter.works)}</p>
               <SeriesLinks technique="huile" works={chapter.works} exclude={chapter.exclude} />
             </div>
-            <Gallery works={chapter.works} eager={index === 0 ? 3 : 0} />
+            <Gallery works={chapter.works} eager={index === 0 ? 4 : 0} />
           </section>
         ))}
         <script is:inline>
@@ -256,12 +329,22 @@ const note = (series || chapters.length > 0) && works.length > 0 ? count(works) 
             // A jump to the top of the page does not cross a chapter: the observer stays silent.
             addEventListener('scroll', () => { if (scrollY < 200) mark(); }, { passive: true });
             for (const chapter of chapters) observer.observe(chapter);
+
+            // The two views of the gallery: the hanging, and an index of small images.
+            const toggle = document.querySelector('[data-view-toggle]');
+            const body = document.querySelector('.page-body');
+            toggle.hidden = false;
+            toggle.addEventListener('click', (event) => {
+              const button = event.target.closest('button');
+              if (!button) return;
+              for (const other of toggle.querySelectorAll('button')) other.setAttribute('aria-pressed', String(other === button));
+              body.toggleAttribute('data-index', button.dataset.view === 'index');
+            });
           })();
         </script>
       </>
     )}
 
-    {isWorkshopPage && <Workshops />}
-    {contactSubject && <Contact subject={contactSubject} workshop={isWorkshopPage} />}
+    {contactSubject && <Contact slot="after" subject={contactSubject} workshop={isWorkshopPage} />}
   </Website>
 )}

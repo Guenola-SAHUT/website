@@ -5,7 +5,6 @@ import type { Artwork } from '../utilities/artwork';
 export interface Card {
   title: string;
   href: string;
-  linkLabel?: string;
   excerpt?: string;
   work?: Artwork;
   // Number of works behind the card.
@@ -19,33 +18,33 @@ interface Props {
   eager?: number;
   // Fewer and larger cards, for a page made of cards.
   large?: boolean;
+  // The works are on paper: no shadow, a white sheet with a thin border.
+  paper?: boolean;
 }
 
-const { cards, headingLevel = 3, eager = 0, large = false } = Astro.props;
+const { cards, headingLevel = 3, eager = 0, large = false, paper = false } = Astro.props;
 // Without any artwork in the set (a production build before validation), the cards show text only.
 const withImages = cards.some(({ work }) => work);
 const Heading = `h${headingLevel}` as 'h2' | 'h3';
-// Only large cards use one column below 36 rem. Normal cards use two columns
-// up to 60 rem. The wall padding takes 26 % of the card width.
+// Large plates: one column below 40 rem, then three. Normal plates: two columns, then four.
 const sizes = large
-  ? '(max-width: 36rem) calc(100vw - 5rem), (max-width: 60rem) 42vw, 22rem'
-  : '(max-width: 36rem) calc((100vw - 2 * clamp(1rem, 4vw, 3rem) - 1rem) * 0.37), (max-width: 60rem) 42vw, (max-width: 80rem) 28vw, 16rem';
+  ? '(max-width: 40rem) calc(100vw - 2rem), 30vw'
+  : '(max-width: 60rem) 45vw, 21vw';
 ---
 
-<ul class:list={['tiles', { 'tiles-text': !withImages, 'tiles-large': large }]} role="list">
+<ul class:list={['plates', { 'plates-text': !withImages, 'plates-large': large, 'plates-paper': paper }]} role="list">
   {cards.map(({ title, href, excerpt, work, count }, index) => (
-    <li class="tile" data-reveal>
-      <a class="tile-link" href={href}>
+    <li class="plate">
+      <a class="plate-link" href={href}>
         {withImages && (
-          <span class="tile-image wall" style={work ? `--ratio: ${(work.data.image.width / work.data.image.height).toFixed(4)}` : undefined}>
+          <span class="plate-image" style={work ? `--ratio: ${(work.data.image.width / work.data.image.height).toFixed(4)}` : undefined}>
             {work && <ArtworkPicture {work} {sizes} maxWidth={960} eager={index < eager} decorative />}
           </span>
         )}
-        <span class="tile-text">
-          <span class="tile-number" aria-hidden="true">{String(index + 1).padStart(2, '0')}</span>
-          <Heading class="tile-title">{title}</Heading>
-          {count !== undefined && <span class="tile-count">{count} {count > 1 ? 'œuvres' : 'œuvre'}</span>}
-          {excerpt && <span class="tile-excerpt">{excerpt}</span>}
+        <span class="plate-text">
+          <Heading class="plate-title">{title}</Heading>
+          {count !== undefined && <span class="plate-count">{count} {count > 1 ? 'œuvres' : 'œuvre'}</span>}
+          {excerpt && <span class="plate-excerpt">{excerpt}</span>}
         </span>
       </a>
     </li>
