@@ -25,7 +25,7 @@ const pages = defineCollection({
 
 const artwork = defineCollection({
   loader: artworkLoader(),
-  schema: ({ image }) => artworkMetadata.extend({ image: image() }),
+  schema: ({ image }) => artworkMetadata.extend({ image: image(), workingVersion: z.boolean() }),
 });
 
 export const collections = { pages, artwork };

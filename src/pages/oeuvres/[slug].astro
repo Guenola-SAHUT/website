@@ -2,6 +2,7 @@
 import { getImage } from 'astro:assets';
 import type { GetStaticPaths } from 'astro';
 import ArtworkPicture from '../../components/ArtworkPicture.astro';
+import WorkingVersionNotice from '../../components/WorkingVersionNotice.astro';
 import Website from '../../layouts/Website.astro';
 import { artworkAlt, getArtwork, seriesName, seriesPath, techniqueNames, type Artwork } from '../../utilities/artwork';
 import { sitePath } from '../../utilities/deployment.mjs';
@@ -46,6 +47,7 @@ const structuredData = [{
 ---
 
 <Website {title} {description} image={shareImage} {structuredData}>
+  {work.data.workingVersion && <WorkingVersionNotice />}
   <dl>
     <dt>Technique</dt>
     <dd>{techniqueName}</dd>

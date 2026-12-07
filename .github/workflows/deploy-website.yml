@@ -45,7 +45,7 @@ jobs:
         uses: actions/cache@v6.1.0
         with:
           path: website/node_modules/.astro/assets
-          key: artwork-images-${{ runner.os }}-${{ hashFiles('website/package-lock.json', 'website/src/components/ArtworkPicture.astro', 'website/src/pages/oeuvres/*.astro', 'oeuvres/images/**') }}
+          key: artwork-images-${{ runner.os }}-${{ hashFiles('website/package-lock.json', 'website/src/components/ArtworkPicture.astro', 'website/src/pages/oeuvres/*.astro', 'oeuvres/images/**', 'oeuvres/apercus/**') }}
           restore-keys: |
             artwork-images-${{ runner.os }}-
       - name: Check the website

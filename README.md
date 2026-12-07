@@ -26,7 +26,7 @@ mise exec -- npm run preview
 
 Set `ARTWORK_CATALOGUE` to the root of the catalogue repository. The default is `../oeuvres`, relative to the website root. Astro reads the entries in `catalogue/<series>/<slug>.yaml`. The slug must be unique across the catalogue because it identifies the work at `/oeuvres/<slug>`.
 
-A production build includes entries with `valide: true`. Each validated entry requires `images/<series>/<slug>.avif` or `images/<series>/<slug>.jpg`. The loader prefers AVIF. It warns and skips malformed drafts. Astro makes responsive AVIF and WebP files from the selected source. The build shows gallery sections and links when validated artwork is available.
+A production build includes entries with `valide: true`. Each validated entry requires `images/<series>/<slug>.avif` or `images/<series>/<slug>.jpg`. The loader prefers AVIF. A preview build also reads `apercus/<series>/<slug>.avif` for unvalidated entries. Pages that show these working versions display a notice. The loader warns and skips malformed drafts. Astro makes responsive AVIF and WebP files from the selected source. The build shows gallery sections and links when artwork is available.
 
 To see unvalidated images locally, start the development server with:
 
@@ -34,7 +34,7 @@ To see unvalidated images locally, start the development server with:
 ARTWORK_REVIEW_IMAGES="$HOME/.cache/guenola-sahut-scratch/revue/images" mise exec -- npm run dev
 ```
 
-The development server prefers a validated web source where available. It then checks the review directory for an AVIF or JPEG. Restart the development server after changes to the external catalogue. The production build ignores `ARTWORK_REVIEW_IMAGES`, even when it is set.
+For unvalidated entries, the development server with a preview origin checks the review directory for an AVIF or JPEG before it checks `apercus/`. Restart the development server after changes to the external catalogue. Builds ignore `ARTWORK_REVIEW_IMAGES`, even when it is set.
 
 ## Deployment and indexing
 

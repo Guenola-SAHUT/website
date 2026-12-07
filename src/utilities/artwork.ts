@@ -1,4 +1,5 @@
 import { getCollection, type CollectionEntry } from 'astro:content';
+import { preview } from './deployment.mjs';
 
 export type Artwork = CollectionEntry<'artwork'>;
 export type Technique = Artwork['data']['technique'];
@@ -27,6 +28,10 @@ export function seriesPath(technique: Technique, series: string) {
 
 export async function getArtwork() {
   const works = await getCollection('artwork');
+  if (!preview) {
+    const workingVersion = works.find((work) => work.data.workingVersion !== false);
+    if (workingVersion) throw new Error(`Production requires a validated image for ${workingVersion.id}.`);
+  }
   return works.sort((first, second) => first.data.title.localeCompare(second.data.title, 'fr'));
 }
 

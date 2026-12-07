@@ -5,6 +5,7 @@ import Contact from '../components/Contact.astro';
 import Workshops from '../components/Workshops.astro';
 import Gallery from '../components/Gallery.astro';
 import SeriesLinks from '../components/SeriesLinks.astro';
+import WorkingVersionNotice from '../components/WorkingVersionNotice.astro';
 import Website from '../layouts/Website.astro';
 import { getArtwork, seriesName, seriesPath, techniqueNames, type Artwork, type Technique } from '../utilities/artwork';
 import { sitePath } from '../utilities/deployment.mjs';
@@ -80,12 +81,16 @@ const commissionPage = entry?.id === 'sanguine'
   || watercolourPages.some((name) => entry?.id === `aquarelle/${name}`);
 const emptyGallery = entry?.id === 'huile/galerie' && works.length === 0;
 const commissionGallery = commissionPage && works.length > 0;
+const showsArtwork = series || commissionGallery || (!oilOverview && galleryGroups);
+const showsWorkingVersion = showsArtwork && works.some((work) => work.data.workingVersion);
 ---
 
 <Website {title} {heading} {description} {structuredData} noIndex={emptyGallery}>
   {commissionGallery && <p><a href="#galerie">Voir la galerie</a></p>}
   {Content && <article><Content /></article>}
   {emptyGallery && <p>Les œuvres arrivent bientôt.</p>}
+
+  {showsWorkingVersion && <WorkingVersionNotice />}
 
   {series && <Gallery {works} />}
 

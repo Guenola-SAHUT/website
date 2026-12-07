@@ -4,6 +4,7 @@ import { fileURLToPath } from 'node:url';
 import type { Loader } from 'astro/loaders';
 import { z } from 'astro/zod';
 import { parseDocument } from 'yaml';
+import { preview } from './deployment.mjs';
 
 const techniques = ['huile', 'aquarelle', 'sanguine'] as const;
 export const catalogueIdentifier = z.string().regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/);
@@ -37,7 +38,7 @@ export function artworkLoader(): Loader {
       const root = fileURLToPath(config.root);
       const repository = resolve(root, process.env.ARTWORK_CATALOGUE || '../oeuvres');
       const catalogue = join(repository, 'catalogue');
-      const reviewImages = import.meta.env.ARTWORK_REVIEW_ENABLED && process.env.ARTWORK_REVIEW_IMAGES
+      const reviewImages = preview && import.meta.env.ARTWORK_REVIEW_ENABLED && process.env.ARTWORK_REVIEW_IMAGES
         ? resolve(root, process.env.ARTWORK_REVIEW_IMAGES)
         : undefined;
       const directory = await stat(catalogue).catch((error: NodeJS.ErrnoException) => {
@@ -80,9 +81,13 @@ export function artworkLoader(): Loader {
 
           const id = identifier.data;
           const { series } = entry.data;
-          const source = published
+          let source = published
             ? await findImage(join(repository, 'images'), series, id)
             : reviewImages && await findImage(reviewImages, series, id);
+          if (!source && !published && preview) {
+            const workingImage = join(repository, 'apercus', series, `${id}.avif`);
+            if (await isFile(workingImage)) source = workingImage;
+          }
           if (!source) {
             if (published) throw new Error(`Missing web source: expected images/${series}/${id}.avif or .jpg.`);
             continue;
@@ -91,7 +96,7 @@ export function artworkLoader(): Loader {
           if (works.has(id)) throw new Error(`Duplicate artwork slug: ${id}`);
           const filePath = relative(root, path);
           const image = relative(dirname(path), source);
-          const data = await parseData({ id, filePath, data: { ...entry.data, image } });
+          const data = await parseData({ id, filePath, data: { ...entry.data, image, workingVersion: !published } });
           works.set(id, { filePath, data });
         } catch (error) {
           const message = error instanceof Error ? error.message : String(error);
