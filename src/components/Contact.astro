@@ -4,21 +4,34 @@ import { contactEmail, contactTelephone, contactTelephoneLink } from '../utiliti
 interface Props {
   subject: string;
   workshop?: boolean;
+  // Also show the links to the social networks.
+  follow?: boolean;
 }
 
-const { subject, workshop = false } = Astro.props;
+const { subject, workshop = false, follow = false } = Astro.props;
 const emailLink = `mailto:${contactEmail}?subject=${encodeURIComponent(subject)}`;
 ---
 
-<section class="contact" aria-labelledby="contact">
-  <h2 id="contact">Rentrons en contact</h2>
-  {workshop ? (
-    <p>Chaque envie créative est unique. Pour m’aider à comprendre votre univers et préparer au mieux votre venue en stage, je vous invite à me contacter. N’hésitez pas à préciser vos idées ou vos attentes&nbsp;: ces détails me permettent d’imaginer, avec vous, votre future expérience artistique.</p>
-  ) : (
-    <p>Chaque projet est unique. Pour me permettre de comprendre votre univers et de vous offrir un service à la hauteur de vos attentes, je vous invite à me contacter. N’hésitez pas à préciser vos idées, le format souhaité ou l’ambiance recherchée&nbsp;: ces détails me sont précieux pour commencer à imaginer votre future œuvre à vos côtés.</p>
-  )}
-  <address class="contact-links">
-    <a class="button" href={emailLink}>{contactEmail}</a>
-    <a class="button button-quiet" href={contactTelephoneLink}>{contactTelephone}</a>
-  </address>
+<section class="contact wall" aria-labelledby="contact">
+  <div class="container contact-content">
+    <div class="contact-text">
+      <h2 id="contact">Rentrons en contact</h2>
+      {workshop ? (
+        <p>Chaque envie créative est unique. Pour m’aider à comprendre votre univers et préparer au mieux votre venue en stage, je vous invite à me contacter. N’hésitez pas à préciser vos idées ou vos attentes&nbsp;: ces détails me permettent d’imaginer, avec vous, votre future expérience artistique.</p>
+      ) : (
+        <p>Chaque projet est unique. Pour me permettre de comprendre votre univers et de vous offrir un service à la hauteur de vos attentes, je vous invite à me contacter. N’hésitez pas à préciser vos idées, le format souhaité ou l’ambiance recherchée&nbsp;: ces détails me sont précieux pour commencer à imaginer votre future œuvre à vos côtés.</p>
+      )}
+    </div>
+    <address class="contact-links">
+      <a href={emailLink}>{contactEmail}</a>
+      <a href={contactTelephoneLink}>{contactTelephone}</a>
+      {follow && (
+        <span class="contact-follow">
+          <span id="suivez-moi">Suivez-moi</span>
+          <a href="https://www.instagram.com/guenolasahut/">Instagram</a>
+          <a href="https://www.pinterest.fr/guenolasahut/">Pinterest</a>
+        </span>
+      )}
+    </address>
+  </div>
 </section>
