@@ -78,7 +78,7 @@ const otherOilWorks = galleryGroups
 const watercolourPages = ['portraits-de-maison', 'portraits-de-vie', 'villes-et-paysages'];
 const commissionPage = entry?.id === 'sanguine'
   || watercolourPages.some((name) => entry?.id === `aquarelle/${name}`);
-const emptyGallery = works.length === 0 && (Boolean(series) || commissionPage || entry?.id === 'huile/galerie');
+const emptyGallery = entry?.id === 'huile/galerie' && works.length === 0;
 const commissionGallery = commissionPage && works.length > 0;
 ---
 
