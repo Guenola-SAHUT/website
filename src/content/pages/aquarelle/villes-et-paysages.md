@@ -13,12 +13,12 @@ Racontez-moi votre vie, les lieux, villes et endroits que vous aimez …
 ### Quel est votre projet ?
 
 - Discussion de vos besoins par téléphone ou e-mail.
-- Envoi de vos photos et inspirations pour définir l'ambiance et le format.
+- Envoi de vos photos et inspirations pour définir l’ambiance et le format.
 
-### Qu'en pensez-vous ?
+### Qu’en pensez-vous ?
 
-- Réalisation de votre œuvre à l'aquarelle.
-- Phase d'échanges pour validation ou retouches finales.
+- Réalisation de votre œuvre à l’aquarelle.
+- Phase d’échanges pour validation ou retouches finales.
 
 <h3 id="votre-colis-est-il-bien-arrive">Votre colis est-il bien arrivé ?</h3>
 
@@ -29,7 +29,7 @@ En tant qu’artiste, je suis attentive à vos impressions devant mon travail. S
 
 <h2 id="temoignages" class="uppercase-heading">Témoignages</h2>
 
-> « Ayant vécu 10 ans à Lyon j'ai souvent marché sur les quais de Saône. Je retrouve dans cette aquarelle un sentiment de paix »
+> « Ayant vécu 10 ans à Lyon j’ai souvent marché sur les quais de Saône. Je retrouve dans cette aquarelle un sentiment de paix »
 
 Pierre T., Aquarelle - Villes & paysages - 2018
 

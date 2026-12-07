@@ -13,12 +13,12 @@ contactSubject: "Demande de portrait de vie"
 ### Quel est votre projet ?
 
 - Discussion de vos besoins par téléphone ou e-mail.
-- Envoi de vos photos et inspirations pour définir l'ambiance et le format.
+- Envoi de vos photos et inspirations pour définir l’ambiance et le format.
 
-### Qu'en pensez-vous ?
+### Qu’en pensez-vous ?
 
-- Réalisation de votre œuvre à l'aquarelle.
-- Phase d'échanges pour validation ou retouches finales.
+- Réalisation de votre œuvre à l’aquarelle.
+- Phase d’échanges pour validation ou retouches finales.
 
 <h3 id="votre-colis-est-il-bien-arrive">Votre colis est-il bien arrivé ?</h3>
 
@@ -33,11 +33,11 @@ En tant qu’artiste, je suis attentive à vos impressions devant mon travail. S
 
 Anne G., Aquarelle - Portrait de vie - 2022
 
-> « Grâce à ce portrait de vie, nous gardons un formidable souvenir de nos années à Rouen. Offerte par nos amis, cette aquarelle nous a beaucoup émus. Tout y est, la maison, son jardin, mais aussi tous les détails : les bols de cuisine, les photos sur les murs, l'annexe des enfants... »
+> « Grâce à ce portrait de vie, nous gardons un formidable souvenir de nos années à Rouen. Offerte par nos amis, cette aquarelle nous a beaucoup émus. Tout y est, la maison, son jardin, mais aussi tous les détails : les bols de cuisine, les photos sur les murs, l’annexe des enfants... »
 
 Olivier & Sophie R., Aquarelle - Portrait de vie - 2015
 
-> « Nous allons quitter notre maison de famille définitivement. Votre aquarelle est porteuse de beaucoup d'émotions, elle restera pour toujours chez nous. »
+> « Nous allons quitter notre maison de famille définitivement. Votre aquarelle est porteuse de beaucoup d’émotions, elle restera pour toujours chez nous. »
 
 Caroll T., Aquarelle - Portrait de vie - 2018
 

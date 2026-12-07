@@ -17,12 +17,12 @@ Nous réfléchirons ensemble à la composition, puis je peindrai votre aquarelle
 ### Quel est votre projet ?
 
 - Discussion de vos besoins par téléphone ou e-mail.
-- Envoi de vos photos et inspirations pour définir l'ambiance et le format.
+- Envoi de vos photos et inspirations pour définir l’ambiance et le format.
 
-### Qu'en pensez-vous ?
+### Qu’en pensez-vous ?
 
-- Réalisation de votre œuvre à l'aquarelle.
-- Phase d'échanges pour validation ou retouches finales.
+- Réalisation de votre œuvre à l’aquarelle.
+- Phase d’échanges pour validation ou retouches finales.
 
 <h3 id="votre-colis-est-il-bien-arrive">Votre colis est-il bien arrivé ?</h3>
 
@@ -33,7 +33,7 @@ En tant qu’artiste, je suis attentive à vos impressions devant mon travail. S
 
 <h2 id="temoignages" class="uppercase-heading">Témoignages</h2>
 
-> « J'aime restaurer les vieilles maisons ayant une âme. Déménageant souvent, j'aime garder un souvenir de chacune de mes demeures. Tes tableaux sont des traces du temps qui passe, révélateur de doux souvenirs en famille. »
+> « J’aime restaurer les vieilles maisons ayant une âme. Déménageant souvent, j’aime garder un souvenir de chacune de mes demeures. Tes tableaux sont des traces du temps qui passe, révélateur de doux souvenirs en famille. »
 
 Aurélie D., Aquarelle - Portrait de maison - 2019
 

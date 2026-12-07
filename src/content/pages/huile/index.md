@@ -14,7 +14,7 @@ contactSubject: "Demande sur une peinture à l’huile"
 
 Florence G., Huile - 2025
 
-> « J'ai découvert le travail de Guénola par l'aquarelle. J’ai tout de suite été attirée par son grand talent de coloriste. Ses verts, ses bleus, ses roses sont riches et profonds rendant ses scènes de la vie quotidienne pleines de force et de douceur à la fois. Son travail à l'huile est tout aussi admirable, avec sa grande maîtrise de la lumière et des perspectives. Un jardin en fleurs, des enfants qui jouent, un intérieur chaleureux, les terrasses de café... ses toiles font du bien à l'âme... »
+> « J’ai découvert le travail de Guénola par l’aquarelle. J’ai tout de suite été attirée par son grand talent de coloriste. Ses verts, ses bleus, ses roses sont riches et profonds rendant ses scènes de la vie quotidienne pleines de force et de douceur à la fois. Son travail à l’huile est tout aussi admirable, avec sa grande maîtrise de la lumière et des perspectives. Un jardin en fleurs, des enfants qui jouent, un intérieur chaleureux, les terrasses de café... ses toiles font du bien à l’âme... »
 
 Catherine H., Huile - 2024
 
@@ -22,6 +22,6 @@ Catherine H., Huile - 2024
 
 Marie-Christine D., Huile - 2017
 
-> « J'ai toute l'année le jardin de mes rêves sous les yeux. Je ne me lasse pas d'observer ce tableau. C'est un cadeau unique qui m'a fait un immense plaisir. »
+> « J’ai toute l’année le jardin de mes rêves sous les yeux. Je ne me lasse pas d’observer ce tableau. C’est un cadeau unique qui m’a fait un immense plaisir. »
 
 Anne B., Huile - 2016

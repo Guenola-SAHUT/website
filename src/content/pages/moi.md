@@ -23,7 +23,7 @@ Mon atelier est ouvert aux enfants, aux amis, à vous aussi…
 
 - 1972 : Naissance à Genève
 - 1994 : Année ERASMUS en Irlande
-- 1990-1997 : Études d'architecture
+- 1990-1997 : Études d’architecture
 
   Lyon - Paris : Diplôme DPLG
 
@@ -36,12 +36,12 @@ Mon atelier est ouvert aux enfants, aux amis, à vous aussi…
   - Galerie Levasseur à Paris
   - Galerie Saint Romain à Rouen
   - Villa-vogue à Rouen
-  - et plein d'autres...
+  - et plein d’autres...
 - Depuis 2000 : Perspectives
 - Depuis 2000 : Stage adultes
 - 2003 : Nouvel atelier à Rouen
-- 2005 : Aquarelle pour l'ambassade des États-Unis
+- 2005 : Aquarelle pour l’ambassade des États-Unis
 - 2008 - 2015 : Atelier pour enfants
-- 2018 : Cours de peinture à l'huile avec André JUDE.
+- 2018 : Cours de peinture à l’huile avec André JUDE.
 - Depuis 2018 : Cours de nues aux Beaux-Arts de Rouen.
 - 2019 : Nouveau site web

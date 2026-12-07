@@ -8,31 +8,31 @@ contactSubject: "Demande de stage"
 
 <h2 id="stimuler-votre-creativite" class="uppercase-heading">« Venez stimuler votre créativité »</h2>
 
-Un stage est une parenthèse enchantée où le regard et la main s'unissent pour capturer les couleurs.
+Un stage est une parenthèse enchantée où le regard et la main s’unissent pour capturer les couleurs.
 
 ### Regard bienveillant
 
-Profitez d'un accompagnement personnalisé. Je vous guide à chaque étape, en m'adaptant à votre rythme et à votre sensibilité artistique.
+Profitez d’un accompagnement personnalisé. Je vous guide à chaque étape, en m’adaptant à votre rythme et à votre sensibilité artistique.
 
 <h3 id="la-joie-de-creer">La joie de créer</h3>
 
-Ressentez la satisfaction de voir votre œuvre prendre vie. Repartez avec une création qui vous ressemble et la fierté d'avoir osé.
+Ressentez la satisfaction de voir votre œuvre prendre vie. Repartez avec une création qui vous ressemble et la fierté d’avoir osé.
 
-<h3 id="lart-a-portee-de-main">L'art à portée de main</h3>
+<h3 id="lart-a-portee-de-main">L’art à portée de main</h3>
 
-Ici, pas de barrière technique. Les méthodes sont transmises avec simplicité pour que le plaisir de peindre l'emporte sur l'appréhension.
+Ici, pas de barrière technique. Les méthodes sont transmises avec simplicité pour que le plaisir de peindre l’emporte sur l’appréhension.
 
 <h3 id="le-gout-du-partage">Le goût du partage</h3>
 
-Une pause créative, c’est aussi une aventure humaine. Nous partageons nos inspirations et nos sourires autour d'une table chaleureuse.
+Une pause créative, c’est aussi une aventure humaine. Nous partageons nos inspirations et nos sourires autour d’une table chaleureuse.
 
 <h2 id="temoignages" class="uppercase-heading">Témoignages</h2>
 
-> « J'ai fait un stage de peinture à l'huile avec Guénola en février dernier. Je suis admiratif de son travail ; il y a une lumière dans ses toiles que je trouve exceptionnelle, et que je n'arrivais pas à créer dans les miennes. 3 natures mortes en 3 jours. Peindre sur le motif, travailler la composition, les couleurs, la lumière et 3 œuvres terminées à la fin. 3 jours sympathiques de partage, convivialité, discussions et bons repas ... voilà de quoi retrouver la motivation et ressortir ses pinceaux. Merci Guénola ! »
+> « J’ai fait un stage de peinture à l’huile avec Guénola en février dernier. Je suis admiratif de son travail ; il y a une lumière dans ses toiles que je trouve exceptionnelle, et que je n’arrivais pas à créer dans les miennes. 3 natures mortes en 3 jours. Peindre sur le motif, travailler la composition, les couleurs, la lumière et 3 œuvres terminées à la fin. 3 jours sympathiques de partage, convivialité, discussions et bons repas ... voilà de quoi retrouver la motivation et ressortir ses pinceaux. Merci Guénola ! »
 
 Bertrand C., Stage - 2025
 
-> « Le travail à l'huile de Guénola est admirable, avec une grande maîtrise de la lumière et des perspectives. J'ai eu la chance de pouvoir suivre des stages avec cette artiste qui nous fait découvrir ses techniques avec beaucoup de sincérité et d’encouragement »
+> « Le travail à l’huile de Guénola est admirable, avec une grande maîtrise de la lumière et des perspectives. J’ai eu la chance de pouvoir suivre des stages avec cette artiste qui nous fait découvrir ses techniques avec beaucoup de sincérité et d’encouragement »
 
 Catherine H., Stage - 2025
 
