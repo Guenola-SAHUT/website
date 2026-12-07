@@ -1,4 +1,5 @@
 ---
+import { sitePath } from '../utilities/deployment.mjs';
 import { upcomingWorkshops } from '../utilities/workshops';
 
 const agenda = upcomingWorkshops.flatMap(({ identifier, sessions }) =>
@@ -6,8 +7,11 @@ const agenda = upcomingWorkshops.flatMap(({ identifier, sessions }) =>
 ).sort((first, second) => first.startDate.localeCompare(second.startDate));
 ---
 
-{upcomingWorkshops.map(({ identifier, name, description, materials, practicalInformation }) => (
-  <section aria-labelledby={identifier}>
+{upcomingWorkshops.map(({ identifier, name, description, materials, practicalInformation, sessions }) => (
+  <section
+    aria-labelledby={identifier}
+    data-session-end={materials ? undefined : sessions.map(({ endDate }) => endDate).sort().at(-1)}
+  >
     <h2 id={identifier}>{name}</h2>
     <h3>Au programme</h3>
     <p>{description}</p>
@@ -24,15 +28,49 @@ const agenda = upcomingWorkshops.flatMap(({ identifier, sessions }) =>
 
 <section aria-labelledby="agenda-des-stages">
   <h2 id="agenda-des-stages" class="uppercase-heading">Agenda des stages</h2>
-  {agenda.length > 0 ? (
-    <>
+  {agenda.length > 0 && (
+    <div id="prochaines-sessions">
       <p>Vous souhaitez rejoindre une session&nbsp;?</p>
-      <p>Découvrez les prochaines dates pour mes ateliers d’aquarelle et de peinture à l’huile. Trouvez le créneau qui vous inspire et réservez votre moment d'évasion.</p>
+      <p>Découvrez les prochaines dates pour mes ateliers d’aquarelle et de peinture à l’huile. Trouvez le créneau qui vous inspire et réservez votre moment d’évasion.</p>
       <ul>
-        {agenda.map(({ identifier, label }) => <li><a href={`#${identifier}`}>{label}</a></li>)}
+        {agenda.map(({ identifier, label, endDate }) => (
+          <li data-session-end={endDate}><a href={`#${identifier}`}>{label}</a></li>
+        ))}
       </ul>
-    </>
-  ) : (
-    <p>Aucune session prévue pour le moment.</p>
+    </div>
   )}
+  <p id="aucune-session" hidden={agenda.length > 0}>Aucune session prévue pour le moment.</p>
 </section>
+
+<section aria-labelledby="avant-de-reserver">
+  <h2 id="avant-de-reserver">Avant de réserver</h2>
+  <p>Le droit de rétractation ne s’applique pas aux prestations de loisirs prévues à une date ou à une période déterminée (article L. 221-28, 12° du Code de la consommation).</p>
+  <p>[à compléter&nbsp;: montant et modalités de versement de l’acompte et conditions d’annulation]</p>
+  <p>Consultez les <a href={sitePath('/mentions-legales#mediation')}>coordonnées du médiateur de la consommation</a>.</p>
+</section>
+
+{agenda.length > 0 && (
+  <script is:inline>
+    (() => {
+      const parts = new Intl.DateTimeFormat('fr-FR', {
+        timeZone: 'Europe/Paris',
+        year: 'numeric',
+        month: '2-digit',
+        day: '2-digit',
+      }).formatToParts(new Date());
+      const today = ['year', 'month', 'day'].map((type) =>
+        parts.find((part) => part.type === type).value,
+      ).join('-');
+
+      for (const element of document.querySelectorAll('[data-session-end]')) {
+        element.hidden = element.dataset.sessionEnd < today;
+      }
+
+      const agenda = document.getElementById('prochaines-sessions');
+      if (!agenda.querySelector('[data-session-end]:not([hidden])')) {
+        agenda.hidden = true;
+        document.getElementById('aucune-session').hidden = false;
+      }
+    })();
+  </script>
+)}
