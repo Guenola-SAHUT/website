@@ -11,6 +11,7 @@ export const techniqueNames: Record<Technique, string> = {
 };
 
 const seriesNames: Record<string, string> = {
+  interieurs: 'Intérieurs',
   'portraits-de-maison': 'Portraits de maison',
   'portraits-de-vie': 'Portraits de vie',
   'villes-et-paysages': 'Villes & paysages',
