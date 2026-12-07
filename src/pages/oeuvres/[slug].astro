@@ -1,5 +1,6 @@
 ---
 import { getImage } from 'astro:assets';
+import { getCollection } from 'astro:content';
 import type { GetStaticPaths } from 'astro';
 import ArtworkPicture from '../../components/ArtworkPicture.astro';
 import WorkingVersionNotice from '../../components/WorkingVersionNotice.astro';
@@ -10,9 +11,18 @@ import { sitePath } from '../../utilities/deployment.mjs';
 
 export const getStaticPaths = (async () => {
   const works = await getArtwork();
+  const groups = (await getCollection('pages', ({ id }) => id === 'huile/galerie'))[0]?.data.galleryGroups ?? [];
+  // The oil paintings follow the order of /huile/galerie: the groups in their order,
+  // then the other series. The other works follow the gallery of their series page.
+  const oils = works.filter((work) => work.data.technique === 'huile');
+  const oilOrder = [
+    ...groups.flatMap((group) => oils.filter((work) => group.series.includes(work.data.series))),
+    ...oils.filter((work) => !groups.some((group) => group.series.includes(work.data.series))),
+  ];
   return works.map((work) => {
-    // Previous and next works of the same technique, in the order of the galleries.
-    const siblings = works.filter((other) => other.data.technique === work.data.technique);
+    const siblings = work.data.technique === 'huile'
+      ? oilOrder
+      : works.filter((other) => other.data.series === work.data.series);
     const index = siblings.indexOf(work);
     return {
       params: { slug: work.id },
@@ -40,6 +50,9 @@ const shareImage = {
 };
 const format = new Intl.NumberFormat('fr');
 const ratio = image.width / image.height;
+// Widths from website.css: the page width minus the frame padding below 60 rem, then the
+// column beside the 19 rem details, 46 rem at most. A tall work is narrower (height limit).
+const sizes = '(max-width: 60rem) 84vw, (max-width: 78rem) calc(100vw - 32rem), 46rem';
 const artworkUrl = new URL(sitePath(`/oeuvres/${work.id}`), Astro.site).href;
 const structuredData = [{
   '@type': 'VisualArtwork',
@@ -68,7 +81,7 @@ const structuredData = [{
     </nav>
     <div class="work-layout">
       <figure class="work-figure" style={`--ratio: ${ratio.toFixed(4)}`}>
-        <ArtworkPicture {work} sizes="(max-width: 60rem) calc(100vw - 2rem), (max-width: 90rem) 64vw, 58rem" eager />
+        <ArtworkPicture {work} {sizes} priority />
       </figure>
       <div class="work-details">
         <p class="eyebrow">{techniqueName}</p>

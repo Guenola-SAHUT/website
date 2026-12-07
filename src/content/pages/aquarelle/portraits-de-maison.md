@@ -12,7 +12,7 @@ Pour moi un tableau, c’est avant tout une rencontre. Vos récits, vos photos s
 
 Nous réfléchirons ensemble à la composition, puis je peindrai votre aquarelle, une œuvre unique …
 
-<h2 id="etapes-de-creation" class="uppercase-heading">Les étapes de création</h2>
+<h2 id="etapes-de-creation">Les étapes de création</h2>
 
 ### Quel est votre projet ?
 
@@ -31,13 +31,13 @@ Nous réfléchirons ensemble à la composition, puis je peindrai votre aquarelle
 
 En tant qu’artiste, je suis attentive à vos impressions devant mon travail. Seule l’aquarelle correspondant à vos attentes sera facturée.
 
-<h2 id="temoignages" class="uppercase-heading">Témoignages</h2>
+<h2 id="temoignages">Témoignages</h2>
 
 > « J’aime restaurer les vieilles maisons ayant une âme. Déménageant souvent, j’aime garder un souvenir de chacune de mes demeures. Tes tableaux sont des traces du temps qui passe, révélateur de doux souvenirs en famille. »
 
 Aurélie D., Aquarelle - Portrait de maison - 2019
 
-<h2 id="tarifs" class="uppercase-heading">Tarifs</h2>
+<h2 id="tarifs">Tarifs</h2>
 
 Retrouvez ici mes tarifs indicatifs pour vous aider à projeter votre création.
 

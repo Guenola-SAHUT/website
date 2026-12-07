@@ -19,7 +19,7 @@ Mon atelier a été imaginé et conçu pour la création, c’est un espace modu
 
 Mon atelier est ouvert aux enfants, aux amis, à vous aussi…
 
-<h2 id="parcours" class="uppercase-heading">Parcours</h2>
+<h2 id="parcours">Parcours</h2>
 
 - 1972 : Naissance à Genève
 - 1994 : Année ERASMUS en Irlande

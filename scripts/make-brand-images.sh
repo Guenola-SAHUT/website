@@ -10,6 +10,7 @@ root=$(cd "$(dirname "$0")/.." && pwd)
 identity=${IDENTITY_REPOSITORY:-"$root/../identite"}/originale
 scratch=${XDG_CACHE_HOME:-"$HOME/.cache"}/guenola-sahut-scratch/brand-images
 mkdir -p "$scratch" "$root/public/brand"
+trap 'rm -rf "$scratch"' EXIT
 
 cp "$identity/icone-sans-bordure.svg" "$root/public/favicon.svg"
 cp "$identity/icone.svg" "$identity/logo.svg" "$root/public/brand/"
@@ -31,4 +32,4 @@ inkscape "$identity/logo.svg" --export-type=png --export-width=760 \
 magick -size 1200x630 xc:'#88A2AA' \
   "$scratch/partage-icone.png" -gravity north -geometry +0+120 -composite \
   "$scratch/partage-logo.png" -gravity north -geometry +0+400 -composite \
-  -strip -define png:compression-level=9 "$root/public/brand/partage.png"
+  -strip -depth 8 -define png:compression-level=9 "$root/public/brand/partage.png"

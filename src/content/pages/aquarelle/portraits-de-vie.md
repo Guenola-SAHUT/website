@@ -8,7 +8,7 @@ contactSubject: "Demande de portrait de vie"
 
 > « Racontez-moi votre vie, les lieux où vous avez vécu, les objets de votre quotidien. Je peindrai votre histoire... »
 
-<h2 id="etapes-de-creation" class="uppercase-heading">Les étapes de création</h2>
+<h2 id="etapes-de-creation">Les étapes de création</h2>
 
 ### Quel est votre projet ?
 
@@ -27,7 +27,7 @@ contactSubject: "Demande de portrait de vie"
 
 En tant qu’artiste, je suis attentive à vos impressions devant mon travail. Seule l’aquarelle correspondant à vos attentes sera facturée.
 
-<h2 id="temoignages" class="uppercase-heading">Témoignages</h2>
+<h2 id="temoignages">Témoignages</h2>
 
 > « Lorsque nous avons quitté Rouen, nous étions tristes de partir. Nos amis nous ont offert en cadeau de départ, une composition colorée d’aquarelles qui retracent tous les endroits que nous avons aimés : Guénola a su raconter nos dix ans de vie familiale en Normandie. Un magnifique souvenir ! »
 
@@ -41,7 +41,7 @@ Olivier & Sophie R., Aquarelle - Portrait de vie - 2015
 
 Caroll T., Aquarelle - Portrait de vie - 2018
 
-<h2 id="tarifs" class="uppercase-heading">Tarifs</h2>
+<h2 id="tarifs">Tarifs</h2>
 
 Retrouvez ici mes tarifs indicatifs pour vous aider à projeter votre création.
 

@@ -8,7 +8,7 @@ contactSubject: "Demande de portrait à la sanguine"
 
 > « Un enfant est beau lorsqu’il est naturel. Au travers de mes portraits, je cherche à capturer ce moment fugace de vérité, de candeur et d’insouciance. C’est cet éclat authentique, propre à l’enfance, que je souhaite fixer sur le papier. »
 
-<h2 id="etapes-de-creation" class="uppercase-heading">Les étapes de création</h2>
+<h2 id="etapes-de-creation">Les étapes de création</h2>
 
 ### Quel est votre projet ?
 
@@ -27,7 +27,7 @@ contactSubject: "Demande de portrait à la sanguine"
 
 En tant qu’artiste, je suis attentive à vos impressions devant mon travail. Seule la sanguine correspondant à vos attentes sera facturée.
 
-<h2 id="temoignages" class="uppercase-heading">Témoignages</h2>
+<h2 id="temoignages">Témoignages</h2>
 
 > « Un grand merci pour les trois portraits de mes enfants et tous les échanges agréables que nous avons eus. C’est incroyable, sans jamais les avoir rencontrés, vous êtes parvenue à exprimer toute leur sensibilité. Mon épouse a été heureuse et émue par ce cadeau inattendu. »
 
@@ -41,7 +41,7 @@ Monique G., Sanguine - 2019
 
 Gaëlle T., Sanguine - 2016
 
-<h2 id="tarifs" class="uppercase-heading">Tarifs</h2>
+<h2 id="tarifs">Tarifs</h2>
 
 Retrouvez ici mes tarifs indicatifs pour vous aider à projeter votre création.
 

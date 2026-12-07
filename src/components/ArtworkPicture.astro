@@ -8,14 +8,18 @@ interface Props {
   sizes: string;
   // Largest width of the generated files, in pixels.
   maxWidth?: number;
-  // Load the image at once: only for the first image visible in the viewport.
+  // Load the image at once: only for the images visible in the first viewport.
   eager?: boolean;
+  // Fetch the image before the others: only for the main image of the page.
+  priority?: boolean;
   // An empty text alternative when a visible text next to the image names the work.
   decorative?: boolean;
   class?: string;
 }
 
-const { work, sizes, maxWidth = 1600, eager = false, decorative = false, class: className } = Astro.props;
+const {
+  work, sizes, maxWidth = 1600, eager = false, priority = false, decorative = false, class: className,
+} = Astro.props;
 const { image } = work.data;
 const width = Math.min(image.width, maxWidth);
 const widths = [...[320, 480, 640, 960, 1280].filter((candidate) => candidate < width), width];
@@ -34,8 +38,8 @@ const [avif, webp] = await Promise.all([
     width={webp.attributes.width}
     height={webp.attributes.height}
     alt={decorative ? '' : artworkAlt(work)}
-    loading={eager ? 'eager' : 'lazy'}
-    fetchpriority={eager ? 'high' : undefined}
+    loading={eager || priority ? 'eager' : 'lazy'}
+    fetchpriority={priority ? 'high' : undefined}
     decoding="async"
   />
 </picture>

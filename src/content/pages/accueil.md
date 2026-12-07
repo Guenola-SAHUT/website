@@ -5,7 +5,7 @@ order: 0
 heading: "Bienvenue dans mon atelier"
 ---
 
-<h2 id="la-couleur" class="uppercase-heading">« La couleur est au cœur de ma vie »</h2>
+<h2 id="la-couleur">« La couleur est au cœur de ma vie »</h2>
 
 Baigné par la lumière de grandes verrières, mon atelier s’ouvre sur la nature. Ici, l’air porte l’odeur boisée des pigments et de la térébenthine.
 

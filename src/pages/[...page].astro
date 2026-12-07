@@ -99,11 +99,20 @@ const oilCards: Card[] = !oilOverview ? [] : [
     work: otherOilWorks[0],
   }] : []),
 ];
+// The first paragraph or quotation of a Markdown page, as plain text.
+function excerpt(body: string | undefined) {
+  const line = body?.split('\n').map((text) => text.trim())
+    .find((text) => text !== '' && !text.startsWith('<') && !text.startsWith('#'));
+  return line?.replace(/^>\s*/, '');
+}
+const pages = await getCollection('pages');
 const watercolourCards: Card[] = entry?.id === 'aquarelle/index'
   ? [
     ...watercolourPages.map((name) => ({
       title: seriesName(name),
       href: sitePath(`/aquarelle/${name}`),
+      linkLabel: 'Voir la série',
+      excerpt: excerpt(pages.find(({ id }) => id === `aquarelle/${name}`)?.body),
       work: works.find((work) => work.data.series === name),
     })),
     ...[...new Set(works.map((work) => work.data.series))]
@@ -112,6 +121,7 @@ const watercolourCards: Card[] = entry?.id === 'aquarelle/index'
       .map((name) => ({
         title: seriesName(name),
         href: sitePath(seriesPath('aquarelle', name)),
+        linkLabel: 'Voir la série',
         work: works.find((work) => work.data.series === name),
       })),
   ]
@@ -132,7 +142,7 @@ const home = entry?.id === 'accueil';
     {emptyGallery && <p class="lead">Les œuvres arrivent bientôt.</p>}
     {showsWorkingVersion && !commissionPage && <WorkingVersionNotice />}
 
-    {series && <Gallery {works} />}
+    {series && <Gallery {works} eager={4} />}
 
     {Content && (
       <Prose>
@@ -142,35 +152,36 @@ const home = entry?.id === 'accueil';
             <section class="prose-gallery" aria-labelledby="galerie">
               <h2 id="galerie" class="visually-hidden">Galerie</h2>
               {showsWorkingVersion && <WorkingVersionNotice />}
-              <Gallery {works} />
+              <Gallery {works} eager={2} />
               {entry?.id === 'sanguine' && <SeriesLinks technique="sanguine" {works} />}
             </section>
           )}
           {oilOverview && oilCards.length > 0 && (
             <section class="prose-gallery" aria-labelledby="galerie">
               <h2 id="galerie">Galerie</h2>
-              <Cards cards={oilCards} />
+              <Cards cards={oilCards} eager={4} />
             </section>
           )}
         </Fragment>
       </Prose>
     )}
 
-    {watercolourCards.length > 0 && <Cards cards={watercolourCards} headingLevel={2} />}
+    {watercolourCards.length > 0 && <Cards cards={watercolourCards} headingLevel={2} eager={4} large />}
 
     {!oilOverview && populatedGroups.length > 0 && (
       <>
-        <nav class="chips" aria-label="Séries">
+        <nav class="jump-links" aria-label="Aller à une série de la galerie">
+          <span class="jump-links-label" aria-hidden="true">Aller à</span>
           <ul role="list">
             {populatedGroups.map((group) => <li><a href={`#${group.identifier}`}>{group.title}</a></li>)}
             {otherOilWorks.length > 0 && <li><a href="#autres-series">Autres séries</a></li>}
           </ul>
         </nav>
-        {populatedGroups.map((group) => (
+        {populatedGroups.map((group, groupIndex) => (
           <section class="gallery-group" aria-labelledby={group.identifier}>
             <h2 id={group.identifier}>{group.title}</h2>
-            <SeriesLinks technique="huile" works={group.works} />
-            <Gallery works={group.works} />
+            <SeriesLinks technique="huile" works={group.works} exclude={[group.identifier]} />
+            <Gallery works={group.works} eager={groupIndex === 0 ? 3 : 0} />
           </section>
         ))}
       </>

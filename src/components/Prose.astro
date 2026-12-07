@@ -1,80 +1,113 @@
 ---
 // Groups the HTML of a Markdown page so that the styles can lay it out:
 // - each second-level heading starts a <section data-section="identifier">;
-// - in a section, each third-level heading and the element after it form a block,
-//   and consecutive blocks go in one <div class="prose-blocks">;
+// - in a section, each third-level heading and the elements up to the next heading form
+//   a block, and consecutive blocks go in one <div class="prose-blocks">;
 // - a quotation followed by its attribution ("Name, Technique - Year") becomes a figure,
 //   and consecutive figures go in one <div class="testimonials">;
-// - in the price and career lists, the text before " : " becomes a term.
+// - in the lists of the sections `tarifs` and `parcours`, the text before " : " becomes a term.
+// Content that does not follow these patterns keeps its plain rendering: nothing is removed.
 // The optional slot `after-introduction` goes between the introduction and the first section.
-import { DomUtils, ElementType, parseDocument } from 'htmlparser2';
-
-type Node = ReturnType<typeof parseDocument>['children'][number];
-type Element = Parameters<typeof DomUtils.getAttributeValue>[0];
+import render from 'dom-serializer';
+import { Element, Text, isTag, isText, type ChildNode } from 'domhandler';
+import { DomUtils, parseDocument } from 'htmlparser2';
 
 const termSections = new Set(['tarifs', 'parcours']);
 const attribution = /^[^«»]+ - \d{4}$/;
+const term = /^(\s*)(\S.*?)[\s ]: ([\s\S]*)$/;
 
-function isElement(node: Node | undefined, name?: string): node is Element {
-  if (node?.type !== ElementType.Tag) return false;
-  return name === undefined || (node as Element).name === name;
+function isElement(node: ChildNode | undefined, name?: string): node is Element {
+  return node !== undefined && isTag(node) && (name === undefined || node.name === name);
 }
 
-function html(nodes: Node | Node[]) {
-  return DomUtils.getOuterHTML(nodes, { encodeEntities: 'utf8' });
+function isHeading(node: ChildNode | undefined) {
+  return isElement(node, 'h2') || isElement(node, 'h3');
 }
 
-function list(element: Element) {
-  const items = element.children.filter((node) => isElement(node, 'li')).map((item) => {
-    const content = DomUtils.getInnerHTML(item, { encodeEntities: 'utf8' })
-      .replace(/^(\s*(?:<p>)?\s*)([^<]+?)(?:\s|\u00a0|&nbsp;): /, '$1<span class="term">$2</span> ');
-    return `<li>${content}</li>`;
-  });
-  return `<${element.name} class="term-list">${items.join('')}</${element.name}>`;
+function serialize(nodes: ChildNode | ChildNode[]) {
+  return render(nodes, { encodeEntities: 'utf8' });
 }
 
-function section(nodes: Node[], identifier: string | undefined) {
-  const elements = nodes.filter((node) => isElement(node) || DomUtils.textContent(node).trim() !== '');
-  const parts: { kind?: 'block' | 'testimonial'; html: string }[] = [];
+function wrap(name: string, attributes: Record<string, string>, children: ChildNode[]) {
+  return new Element(name, attributes, children);
+}
+
+// Puts the text before " : " of each list item in <span class="term">.
+// An item without " : " stays as it is.
+function markTerms(list: Element) {
+  list.attribs.class = [list.attribs.class, 'term-list'].filter(Boolean).join(' ');
+  list.attribs.role = 'list';
+  for (const item of list.children.filter((node) => isElement(node, 'li'))) {
+    const firstChild = item.children.find((node) => isTag(node) || DomUtils.textContent(node).trim() !== '');
+    const container = isElement(firstChild, 'p') ? firstChild : item;
+    const first = container.children[0];
+    const match = first && isText(first) ? term.exec(first.data) : null;
+    if (!match) continue;
+    container.children.splice(0, 1,
+      new Text(match[1]),
+      wrap('span', { class: 'term' }, [new Text(match[2])]),
+      new Text(` ${match[3]}`));
+  }
+}
+
+function section(nodes: ChildNode[], identifier: string | undefined) {
+  const elements = nodes.filter((node) => isTag(node) || DomUtils.textContent(node).trim() !== '');
+  const parts: { kind?: 'block' | 'testimonial'; node: ChildNode; body?: ChildNode[] }[] = [];
   for (let index = 0; index < elements.length; index += 1) {
     const node = elements[index];
     const next = elements[index + 1];
     if (isElement(node, 'h3')) {
-      const body = next && !isElement(next, 'h3') && !isElement(next, 'h2') ? next : undefined;
-      parts.push({ kind: 'block', html: `<div class="prose-block">${html(node)}${body ? html(body) : ''}</div>` });
-      if (body) index += 1;
+      const body: ChildNode[] = [];
+      while (index + 1 < elements.length && !isHeading(elements[index + 1])) {
+        body.push(elements[index + 1]);
+        index += 1;
+      }
+      parts.push({ kind: 'block', node, body });
     } else if (isElement(node, 'blockquote') && isElement(next, 'p') && attribution.test(DomUtils.textContent(next).trim())) {
-      parts.push({
-        kind: 'testimonial',
-        html: `<figure class="testimonial">${html(node)}<figcaption>${DomUtils.getInnerHTML(next, { encodeEntities: 'utf8' })}</figcaption></figure>`,
-      });
+      parts.push({ kind: 'testimonial', node: wrap('figure', { class: 'testimonial' }, [node, wrap('figcaption', {}, next.children)]) });
       index += 1;
-    } else if (identifier && termSections.has(identifier) && (isElement(node, 'ul') || isElement(node, 'ol'))) {
-      parts.push({ html: list(node) });
     } else {
-      parts.push({ html: html(node) });
+      if (identifier && termSections.has(identifier) && (isElement(node, 'ul') || isElement(node, 'ol'))) markTerms(node);
+      parts.push({ node });
     }
   }
+
+  // The last block of a section takes as many elements as the other blocks. The elements
+  // after them close the whole section, like the paragraph after the creation steps.
+  const blocks = parts.filter(({ kind }) => kind === 'block');
+  const last = blocks.at(-1);
+  if (last?.body && blocks.length > 1) {
+    const length = Math.max(...blocks.slice(0, -1).map(({ body }) => body!.length));
+    const closing = last.body.splice(length);
+    parts.splice(parts.indexOf(last) + 1, 0, ...closing.map((node) => ({ node })));
+  }
+
   const containers = { block: 'prose-blocks', testimonial: 'testimonials' };
-  let output = '';
-  parts.forEach(({ kind, html: part }, index) => {
-    if (kind && parts[index - 1]?.kind !== kind) output += `<div class="${containers[kind]}">`;
-    output += part;
-    if (kind && parts[index + 1]?.kind !== kind) output += '</div>';
+  const output: ChildNode[] = [];
+  parts.forEach(({ kind, node, body }, index) => {
+    const item = kind === 'block' ? wrap('div', { class: 'prose-block' }, [node, ...body!]) : node;
+    if (!kind) {
+      output.push(item);
+    } else if (parts[index - 1]?.kind === kind) {
+      (output.at(-1) as Element).children.push(item);
+    } else {
+      output.push(wrap('div', { class: containers[kind] }, [item]));
+    }
   });
   return output;
 }
 
 const document = parseDocument(await Astro.slots.render('default'));
-const groups: { identifier?: string; nodes: Node[] }[] = [{ nodes: [] }];
+const groups: { identifier?: string; nodes: ChildNode[] }[] = [{ nodes: [] }];
 for (const node of document.children) {
   if (isElement(node, 'h2')) groups.push({ identifier: node.attribs.id, nodes: [] });
   groups.at(-1)!.nodes.push(node);
 }
 const [introduction, ...sections] = groups.map(({ identifier, nodes }, index) => {
-  if (!nodes.some((node) => isElement(node) || DomUtils.textContent(node).trim() !== '')) return '';
-  if (index === 0) return `<div class="prose-introduction">${section(nodes, undefined)}</div>`;
-  return `<section class="prose-section"${identifier ? ` data-section="${identifier}"` : ''}>${section(nodes, identifier)}</section>`;
+  const content = section(nodes, identifier);
+  if (content.length === 0) return '';
+  if (index === 0) return serialize(wrap('div', { class: 'prose-introduction' }, content));
+  return serialize(wrap('section', { class: 'prose-section', ...(identifier && { 'data-section': identifier }) }, content));
 });
 ---
 

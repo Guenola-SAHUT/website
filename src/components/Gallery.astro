@@ -5,23 +5,29 @@ import type { Artwork } from '../utilities/artwork';
 
 interface Props {
   works: Artwork[];
+  // Number of images to load at once, for a gallery at the top of the page.
+  eager?: number;
 }
 
-const { works } = Astro.props;
-// The gallery shows rows of equal height (about 17 rem, 272 px, on large screens).
-// An image grows by about half its base width at most to fill its row.
+const { works, eager = 0 } = Astro.props;
+// Widths from website.css: the rows have a base height of 10 rem (small screens),
+// 13 rem (from 40 rem) and 17 rem (from 64 rem). An image grows by about 40 % at most
+// to fill its row. On a small screen, a landscape work usually fills a row alone and
+// a portrait work shares its row with another one.
 function sizes(work: Artwork) {
   const ratio = work.data.image.width / work.data.image.height;
-  return `(max-width: 40rem) calc(100vw - 2rem), ${Math.round(ratio * 272 * 1.5)}px`;
+  const small = ratio >= 1.1 ? 'calc(100vw - 2rem)' : 'calc(50vw - 1.5rem)';
+  const width = (rowHeight: number) => `${Math.round(ratio * rowHeight * 16 * 1.4)}px`;
+  return `(max-width: 40rem) ${small}, (max-width: 64rem) ${width(13)}, ${width(17)}`;
 }
 ---
 
 {works.length > 0 && (
   <ul class="gallery" role="list">
-    {works.map((work) => (
+    {works.map((work, index) => (
       <li style={`--ratio: ${(work.data.image.width / work.data.image.height).toFixed(4)}`}>
         <a href={sitePath(`/oeuvres/${work.id}`)}>
-          <ArtworkPicture work={work} sizes={sizes(work)} maxWidth={1280} decorative />
+          <ArtworkPicture work={work} sizes={sizes(work)} maxWidth={1280} eager={index < eager} decorative />
           <span class="gallery-title">{work.data.title}</span>
         </a>
       </li>

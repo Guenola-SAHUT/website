@@ -8,7 +8,7 @@ contactSubject: "Demande sur une peinture à l’huile"
 
 > « Ombre, couleur et lumière donnent du souffle à mon inspiration »
 
-<h2 id="temoignages" class="uppercase-heading">Témoignages</h2>
+<h2 id="temoignages">Témoignages</h2>
 
 > « Guénola fait presque partie de notre famille : elle est partout sur nos murs ! Nous la connaissons depuis plus de quinze ans et avons la chance de vivre entourés de ses œuvres. Ses toiles, pleines de couleurs, de lumière et de chaleur, apportent une vraie âme à notre maison. »
 

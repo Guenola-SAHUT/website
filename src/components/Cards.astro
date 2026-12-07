@@ -7,6 +7,7 @@ export interface Card {
   title: string;
   href: string;
   linkLabel?: string;
+  excerpt?: string;
   work?: Artwork;
   links?: { label: string; href: string }[];
 }
@@ -14,26 +15,37 @@ export interface Card {
 interface Props {
   cards: Card[];
   headingLevel?: 2 | 3;
+  // Number of images to load at once, for cards at the top of the page.
+  eager?: number;
+  // Larger titles and texts, for a page made of cards.
+  large?: boolean;
 }
 
-const { cards, headingLevel = 3 } = Astro.props;
+const { cards, headingLevel = 3, eager = 0, large = false } = Astro.props;
 // Without any artwork in the set (a production build before validation), the cards show text only.
 const withImages = cards.some(({ work }) => work);
-const sizes = '(max-width: 40rem) calc(100vw - 2rem), (max-width: 64rem) 46vw, 18rem';
+// Widths from website.css: two columns below 40 rem, then columns of 15 rem at least
+// (two up to about 52 rem, three up to about 70 rem, then four in a 75 rem page).
+const sizes = '(max-width: 40rem) calc(50vw - 1.5rem), (max-width: 52rem) 45vw, (max-width: 70rem) 30vw, 18rem';
 ---
 
-<ul class:list={['cards', { 'cards-text': !withImages }]} role="list">
-  {cards.map(({ title, href, linkLabel, work, links }) => (
+<ul class:list={['cards', { 'cards-text': !withImages, 'cards-large': large }]} role="list">
+  {cards.map(({ title, href, linkLabel, excerpt, work, links }, index) => (
     <li class="card">
       <a class="card-link" href={href}>
         {withImages && (
           <span class:list={['card-image', { 'card-image-brand': !work }]}>
             {work
-              ? <ArtworkPicture {work} {sizes} maxWidth={960} decorative />
+              ? (
+                <span class="card-artwork" style={`--ratio: ${(work.data.image.width / work.data.image.height).toFixed(4)}`}>
+                  <ArtworkPicture {work} {sizes} maxWidth={960} eager={index < eager} decorative />
+                </span>
+              )
               : <img class="card-icon" src={sitePath('/brand/icone.svg')} alt="" width="181" height="181" loading="lazy" />}
           </span>
         )}
         {headingLevel === 2 ? <h2 class="card-title">{title}</h2> : <h3 class="card-title">{title}</h3>}
+        {excerpt && <span class="card-excerpt">{excerpt}</span>}
         {linkLabel && <span class="card-action">{linkLabel}</span>}
       </a>
       {links && (

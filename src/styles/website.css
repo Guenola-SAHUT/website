@@ -149,6 +149,11 @@ main:focus {
   transform: none;
 }
 
+/* The skip link appears over the brand band: the white outline would give 2.69:1 there. */
+.skip-link:focus-visible {
+  outline-color: var(--colour-night);
+}
+
 .container {
   width: min(100% - 2 * var(--gutter), var(--page-width));
   margin-inline: auto;
@@ -521,11 +526,6 @@ blockquote {
     font-size: 1.1rem;
   }
 
-  [data-section="parcours"] {
-    position: sticky;
-    top: 1.5rem;
-  }
-
   [data-section="parcours"] > h2 {
     margin-block-start: 0;
   }
@@ -568,26 +568,32 @@ blockquote {
   text-decoration: none;
 }
 
+/* The whole work, never cropped, centred in a square mat. The content box of the mat is
+   square, so a percentage of its width also limits the height of a portrait work. */
 .card-image {
-  display: block;
-  aspect-ratio: 4 / 5;
-  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  aspect-ratio: 1;
+  padding: clamp(0.75rem, 2.5vw, 1.5rem);
   background: var(--colour-paper);
 }
 
-.card-image picture,
-.card-image img {
-  width: 100%;
-  height: 100%;
+.band .card-image:not(.card-image-brand) {
+  background: var(--colour-white);
 }
 
-.card-image img {
-  object-fit: cover;
+.card-artwork {
+  display: block;
+  width: min(100%, calc(var(--ratio) * 100%));
+}
+
+.card-artwork img {
+  width: 100%;
+  box-shadow: var(--shadow-artwork);
 }
 
 .card-image-brand {
-  display: grid;
-  place-items: center;
   background: var(--colour-brand);
 }
 
@@ -623,6 +629,37 @@ blockquote {
 
 .band .cards-text .card {
   background: var(--colour-white);
+}
+
+.card-excerpt {
+  display: block;
+  margin-block: 0.25rem 0.6rem;
+  color: var(--colour-ink);
+  font-family: var(--font-display);
+  font-size: 1.1rem;
+  font-style: italic;
+  line-height: 1.45;
+}
+
+.cards-large .card-title {
+  font-size: clamp(1.6rem, 1.3rem + 0.8vw, 2rem);
+}
+
+.cards-large .card-excerpt {
+  font-size: 1.2rem;
+}
+
+/* Text cards fill the row: one column on a small screen, then up to three. */
+.cards.cards-text {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
+}
+
+.cards-large.cards-text {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
+}
+
+.cards-large.cards-text .card {
+  padding: clamp(1.5rem, 3vw, 2.25rem);
 }
 
 .cards-text .card-title {
@@ -693,7 +730,7 @@ blockquote {
 }
 
 .gallery img,
-.hero-figure img,
+.hero-artwork img,
 .work-figure img {
   box-shadow: var(--shadow-artwork);
 }
@@ -730,36 +767,62 @@ blockquote {
   scroll-margin-top: 1rem;
 }
 
-.chips ul,
-.series-links {
+/* "Aller à": links to the groups of the same page, like the main navigation. */
+.jump-links {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.6rem;
-  margin: 0 0 1rem;
+  align-items: baseline;
+  gap: 0.25rem 1.25rem;
+  padding-block: 0.75rem;
+  border-block: 1px solid var(--colour-line);
+}
+
+.jump-links-label {
+  color: var(--colour-muted);
+  font-size: 0.9rem;
+}
+
+.jump-links ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1.25rem;
+  margin: 0;
   padding: 0;
   list-style: none;
 }
 
-.chips a,
-.series-links a {
+.jump-links a {
   display: inline-block;
-  padding: 0.4rem 1rem;
-  border: 1px solid var(--colour-line);
-  border-radius: 999px;
+  padding-block: 0.2rem;
   color: var(--colour-ink);
-  font-size: 0.9rem;
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
   text-decoration: none;
+  text-transform: uppercase;
 }
 
-.chips a:hover,
-.series-links a:hover {
-  border-color: var(--colour-deep);
+.jump-links a:hover {
   color: var(--colour-deep);
+  text-decoration: underline;
+  text-decoration-color: var(--colour-brand);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 0.45em;
 }
 
-.gallery + .series-links,
-.gallery-group .series-links {
-  margin-block-start: 1rem;
+/* "Voir une série": links to the pages of the series, as text links. */
+.series-links {
+  margin-block: -0.25rem 0;
+  color: var(--colour-muted);
+  font-size: 0.95rem;
+}
+
+.series-links-label {
+  margin-inline-end: 0.35rem;
+}
+
+.gallery + .series-links {
+  margin-block-start: 1.5rem;
 }
 
 /* Home page */
@@ -788,18 +851,30 @@ blockquote {
   margin: 0;
 }
 
-.hero-figure {
-  margin: 0;
-}
-
-.hero-figure a {
+.hero-artwork a {
   display: block;
+  color: var(--colour-muted);
+  text-decoration: none;
 }
 
-.hero-figure figcaption {
+/* A portrait work never makes the hero taller than the viewport. */
+.hero-artwork picture {
+  width: min(100%, calc((100vh - 14rem) * var(--ratio)));
+}
+
+.hero-artwork img {
+  width: 100%;
+}
+
+.hero-caption {
+  display: block;
   margin-block-start: 0.9rem;
-  color: var(--colour-muted);
   font-size: 0.9rem;
+}
+
+.hero-artwork a:hover .hero-caption {
+  color: var(--colour-ink);
+  text-decoration: underline;
 }
 
 .hero .notice {
@@ -1171,17 +1246,7 @@ blockquote {
     scroll-behavior: smooth;
   }
 
-  .card-image img {
-    transition: transform 0.6s ease;
-  }
-
-  .card-link:hover .card-image img {
-    transform: scale(1.03);
-  }
-
-  .button,
-  .chips a,
-  .series-links a {
+  .button {
     transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
   }
 }

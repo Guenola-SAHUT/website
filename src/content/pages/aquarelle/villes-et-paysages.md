@@ -8,7 +8,7 @@ contactSubject: "Demande d’aquarelle de ville ou de paysage"
 
 Racontez-moi votre vie, les lieux, villes et endroits que vous aimez …
 
-<h2 id="etapes-de-creation" class="uppercase-heading">Les étapes de création</h2>
+<h2 id="etapes-de-creation">Les étapes de création</h2>
 
 ### Quel est votre projet ?
 
@@ -27,13 +27,13 @@ Racontez-moi votre vie, les lieux, villes et endroits que vous aimez …
 
 En tant qu’artiste, je suis attentive à vos impressions devant mon travail. Seule l’aquarelle correspondant à vos attentes sera facturée.
 
-<h2 id="temoignages" class="uppercase-heading">Témoignages</h2>
+<h2 id="temoignages">Témoignages</h2>
 
 > « Ayant vécu 10 ans à Lyon j’ai souvent marché sur les quais de Saône. Je retrouve dans cette aquarelle un sentiment de paix »
 
 Pierre T., Aquarelle - Villes & paysages - 2018
 
-<h2 id="tarifs" class="uppercase-heading">Tarifs</h2>
+<h2 id="tarifs">Tarifs</h2>
 
 Retrouvez ici mes tarifs indicatifs pour vous aider à projeter votre création.
 

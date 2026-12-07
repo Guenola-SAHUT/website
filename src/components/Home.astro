@@ -23,6 +23,7 @@ const cards: Card[] = [
   {
     title: 'Aquarelle',
     href: sitePath('/aquarelle'),
+    linkLabel: 'Voir les aquarelles',
     work: pickWork(others, ['les-falaises-dyport', 'la-maison-familiale'], (work) => work.data.technique === 'aquarelle'),
     links: [
       { label: 'Villes & paysages', href: sitePath('/aquarelle/villes-et-paysages') },
@@ -44,6 +45,9 @@ const cards: Card[] = [
 ];
 const workingVersion = [hero, ...cards.map(({ work }) => work)].some((work) => work?.data.workingVersion);
 const heroRatio = hero ? hero.data.image.width / hero.data.image.height : 1;
+// Widths from website.css: the full page width below 56 rem, then about 60 % of the
+// viewport next to the heading, 48 rem at most in a 75 rem page.
+const sizes = '(max-width: 40rem) calc(100vw - 2rem), (max-width: 56rem) 92vw, (max-width: 80rem) 60vw, 48rem';
 ---
 
 <section class="hero" aria-labelledby="titre">
@@ -56,12 +60,12 @@ const heroRatio = hero ? hero.data.image.width / hero.data.image.height : 1;
       </p>
     </div>
     {hero && (
-      <figure class="hero-figure" style={`--ratio: ${heroRatio.toFixed(4)}`}>
+      <div class="hero-artwork" style={`--ratio: ${heroRatio.toFixed(4)}`}>
         <a href={sitePath(`/oeuvres/${hero.id}`)}>
-          <ArtworkPicture work={hero} sizes="(max-width: 56rem) calc(100vw - 2rem), 62vw" eager decorative />
+          <ArtworkPicture work={hero} {sizes} priority decorative />
+          <span class="hero-caption">{artworkAlt(hero)}</span>
         </a>
-        <figcaption>{artworkAlt(hero)}</figcaption>
-      </figure>
+      </div>
     )}
   </div>
   {workingVersion && <div class="container"><WorkingVersionNotice /></div>}
