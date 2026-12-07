@@ -43,5 +43,5 @@ Mon atelier est ouvert aux enfants, aux amis, à vous aussi…
 - 2005 : Aquarelle pour l’ambassade des États-Unis
 - 2008 - 2015 : Atelier pour enfants
 - 2018 : Cours de peinture à l’huile avec André JUDE.
-- Depuis 2018 : Cours de nues aux Beaux-Arts de Rouen.
+- Depuis 2018 : Cours de nus aux Beaux-Arts de Rouen.
 - 2019 : Nouveau site web

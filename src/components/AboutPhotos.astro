@@ -10,14 +10,14 @@ const photographs = [
   { src: brittany, alt: 'Guénola Sahut de profil, peignant un paysage sur un chevalet de campagne.' },
   { src: outdoors, alt: 'Guénola Sahut assise dans le coffre ouvert de sa voiture, son chevalet posé devant elle dans un champ.' },
 ];
-// Widths from website.css: the page width below 64 rem, then a column of 26 rem at most.
-const sizes = '(max-width: 40rem) calc(100vw - 2rem), (max-width: 64rem) 46vw, 26rem';
+// Below 64 rem, each photograph takes one third of the content width.
+const smallSizes = '(width < 64rem) calc((100vw - 2 * clamp(1rem, 4vw, 3rem) - 1.5rem) / 3)';
 ---
 
 <div class="about-photos">
   {photographs.map(({ src, alt }, index) => (
     <figure>
-      <Picture {src} {alt} formats={['avif', 'webp']} widths={[480, 800, 1200]} {sizes} loading={index === 0 ? 'eager' : 'lazy'} />
+      <Picture {src} {alt} formats={['avif', 'webp']} widths={[320, 480, 800, 1200]} sizes={`${smallSizes}, ${index === 0 ? 'min(28vw, 22rem)' : 'min(21vw, 17rem)'}`} loading={index === 0 ? 'eager' : 'lazy'} />
     </figure>
   ))}
 </div>

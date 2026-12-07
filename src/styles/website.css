@@ -447,6 +447,18 @@ blockquote {
   }
 }
 
+@media (max-width: 30rem) {
+  .site-navigation ul {
+    column-gap: clamp(0.35rem, 2vw, 1rem);
+  }
+
+  .site-navigation a {
+    font-size: 0.78rem;
+    letter-spacing: 0.07em;
+    white-space: nowrap;
+  }
+}
+
 /* Opening of a page: the title on the wall */
 
 .opener-content {
@@ -752,7 +764,7 @@ blockquote {
   }
 
   .about-photos figure:nth-child(1) {
-    grid-column: 1 / 6;
+    grid-column: 2 / 6;
   }
 
   .about-photos figure:nth-child(2) {
@@ -761,7 +773,6 @@ blockquote {
 
   .about-photos figure:nth-child(3) {
     grid-column: 4 / 7;
-    margin-block-start: -3rem;
   }
 
   [data-section="parcours"] .term-list {
@@ -909,7 +920,7 @@ blockquote {
 /* Galleries: rows of equal height, each image keeps its proportions */
 
 .gallery {
-  --row-height: 9rem;
+  --row-height: 14rem;
   display: flex;
   flex-wrap: wrap;
   gap: 2rem 1rem;
@@ -921,13 +932,6 @@ blockquote {
 .gallery::after {
   content: '';
   flex-grow: 1000;
-}
-
-@media (max-width: 40rem) {
-  /* On a small screen, the last image fills its row like the others. */
-  .gallery::after {
-    content: none;
-  }
 }
 
 .gallery li {
@@ -968,7 +972,6 @@ blockquote {
 .gallery-size {
   color: var(--colour-muted);
   font-size: 0.75rem;
-  white-space: nowrap;
 }
 
 .gallery a:hover .gallery-title {
@@ -977,9 +980,27 @@ blockquote {
   text-underline-offset: 0.15em;
 }
 
+@media (width < 40rem) {
+  .gallery {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .gallery::after {
+    content: none;
+  }
+
+  .gallery li {
+    max-width: none;
+  }
+
+  .gallery-landscape {
+    grid-column: 1 / -1;
+  }
+}
+
 @media (min-width: 40rem) {
   .gallery {
-    --row-height: 14rem;
     gap: 3rem 1.75rem;
   }
 }
@@ -992,6 +1013,11 @@ blockquote {
 }
 
 /* Series of a gallery: a navigation that stays in view, then one chapter for each series */
+
+html:has(.chapter-navigation) {
+  /* The series line, its vertical padding and space for the focus outline. */
+  scroll-padding-top: calc(1.65rem + 2 * (0.75rem + 0.35rem) + 0.5rem);
+}
 
 .chapter-navigation {
   position: sticky;
@@ -1033,9 +1059,14 @@ blockquote {
   font-size: 0.78rem;
   font-weight: 700;
   letter-spacing: 0.16em;
+  line-height: 1.65rem;
   text-decoration: none;
   text-transform: uppercase;
   white-space: nowrap;
+}
+
+.chapter-navigation a:focus-visible {
+  outline-offset: -2px;
 }
 
 .chapter-navigation-number {
@@ -1063,7 +1094,6 @@ blockquote {
 
 .chapter {
   margin-block-start: clamp(4rem, 9vw, 7.5rem);
-  scroll-margin-top: 4.5rem;
 }
 
 .chapter-navigation + .chapter {
@@ -1368,7 +1398,6 @@ blockquote {
   object-fit: cover;
   object-position: 62% 50%;
   box-shadow: none;
-  transform: scale(1.6);
 }
 
 .room-number {

@@ -93,7 +93,7 @@ const oilCards: Card[] = !oilOverview ? [] : [
     title: group.title,
     href: sitePath(`/huile/galerie#${group.identifier}`),
     linkLabel: `Voir la série « ${group.title} »`,
-    work: group.works[0],
+    work: group.works.find(({ id }) => id === group.cover) ?? group.works[0],
     count: group.works.length,
   })),
   ...(otherOilWorks.length > 0 ? [{
@@ -192,7 +192,7 @@ const note = (series || chapters.length > 0) && works.length > 0 ? count(works) 
                 <h2 id="galerie">Galerie</h2>
                 <a class="arrow-link" href={sitePath('/huile/galerie')}>Toutes les peintures à l’huile</a>
               </div>
-              <Cards cards={oilCards} eager={4} />
+              <Cards cards={oilCards} />
             </section>
           )}
         </Fragment>

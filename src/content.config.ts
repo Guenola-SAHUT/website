@@ -18,6 +18,7 @@ const pages = defineCollection({
       identifier: catalogueIdentifier,
       title: z.string(),
       series: z.array(catalogueIdentifier),
+      cover: catalogueIdentifier.optional(),
     })).optional(),
     contactSubject: z.string().optional(),
   }),

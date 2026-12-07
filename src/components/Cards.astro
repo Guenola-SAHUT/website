@@ -25,11 +25,11 @@ const { cards, headingLevel = 3, eager = 0, large = false } = Astro.props;
 // Without any artwork in the set (a production build before validation), the cards show text only.
 const withImages = cards.some(({ work }) => work);
 const Heading = `h${headingLevel}` as 'h2' | 'h3';
-// Widths from website.css: one column below 36 rem, two up to 60 rem, then three
-// (large) or four columns in a 84 rem page. The work takes the card minus the wall margin.
+// Only large cards use one column below 36 rem. Normal cards use two columns
+// up to 60 rem. The wall padding takes 26 % of the card width.
 const sizes = large
   ? '(max-width: 36rem) calc(100vw - 5rem), (max-width: 60rem) 42vw, 22rem'
-  : '(max-width: 36rem) calc(100vw - 5rem), (max-width: 60rem) 42vw, (max-width: 80rem) 28vw, 16rem';
+  : '(max-width: 36rem) calc((100vw - 2 * clamp(1rem, 4vw, 3rem) - 1rem) * 0.37), (max-width: 60rem) 42vw, (max-width: 80rem) 28vw, 16rem';
 ---
 
 <ul class:list={['tiles', { 'tiles-text': !withImages, 'tiles-large': large }]} role="list">

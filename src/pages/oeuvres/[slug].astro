@@ -49,11 +49,9 @@ const shareImage = {
   width: Number(preview.attributes.width),
   height: Number(preview.attributes.height),
 };
-const format = new Intl.NumberFormat('fr');
 const ratio = image.width / image.height;
-// Widths from website.css: the work takes the page width minus the gutters, 72 rem at most.
-// Its height stays below the viewport height, so a tall work is narrower.
-const sizes = `(max-width: 76rem) calc(100vw - 2rem), ${Math.round(Math.min(72, 50 * ratio))}rem`;
+// Match the width, height and minimum width limits of the work figure in website.css.
+const sizes = `min(100vw - 2 * clamp(1rem, 4vw, 3rem), clamp(16rem, min(100svh - 14rem, 50rem) * ${ratio.toFixed(4)}, 72rem))`;
 const siblingSizes = '(max-width: 40rem) 4.5rem, 7rem';
 const artworkUrl = new URL(sitePath(`/oeuvres/${work.id}`), Astro.site).href;
 const structuredData = [{
@@ -94,9 +92,7 @@ const structuredData = [{
     </div>
     <div class="work-information">
       <dl class="work-facts">
-        <div><dt>Technique</dt><dd>{techniqueName}</dd></div>
         <div><dt>Série</dt><dd><a href={sitePath(seriesPath(technique, series))}>{seriesName(series)}</a></dd></div>
-        <div><dt>Dimensions</dt><dd>{dimensions ? `${format.format(dimensions[0])} x ${format.format(dimensions[1])} cm` : 'Non renseignées'}</dd></div>
       </dl>
       <p><a class="button" href={`mailto:${contactEmail}?subject=${encodeURIComponent(`Œuvre « ${title} »`)}`}>Me contacter au sujet de cette œuvre</a></p>
     </div>

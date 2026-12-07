@@ -10,6 +10,6 @@ galleryGroups:
   - { identifier: campagne, title: Campagne, series: [campagne, jardins] }
   - { identifier: mer, title: Mer, series: [mer, bateaux, cabourg, plages, voiliers] }
   - { identifier: sud, title: Sud, series: [sud] }
-  - { identifier: orientalisme, title: Orientalisme, series: [orientalisme, maroc] }
+  - { identifier: orientalisme, title: Orientalisme, series: [orientalisme, maroc], cover: retour-des-champs }
   - { identifier: atelier, title: Atelier, series: [atelier] }
 ---

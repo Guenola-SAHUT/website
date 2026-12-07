@@ -64,6 +64,8 @@ const ratio = (work: Artwork) => (work.data.image.width / work.data.image.height
 // 58 % of the viewport, 52 rem at most. A room image takes half of the page at most.
 const hungSizes = '(max-width: 60rem) calc(100vw - 2rem), (max-width: 90rem) 58vw, 52rem';
 const roomSizes = '(max-width: 48rem) calc(100vw - 4rem), (max-width: 80rem) 40vw, 32rem';
+// Cover scales the studio image to the height of the 4:3 frame.
+const studioDetailSizes = '(min-width: 48rem) calc((min(100vw - 2 * clamp(1rem, 4vw, 3rem), 84rem) - clamp(2rem, 5vw, 5rem)) * 0.764), calc((100vw - 2 * clamp(1rem, 4vw, 3rem)) * 10 / 7)';
 ---
 
 <section class="hero wall" aria-labelledby="titre">
@@ -92,7 +94,7 @@ const roomSizes = '(max-width: 48rem) calc(100vw - 4rem), (max-width: 80rem) 40v
             <button type="button" data-hanging-previous aria-label="Œuvre précédente">
               <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="1.5" /></svg>
             </button>
-            <span data-hanging-position aria-live="polite">1 / {hung.length}</span>
+            <span data-hanging-position aria-live="off">1 / {hung.length}</span>
             <button type="button" data-hanging-next aria-label="Œuvre suivante">
               <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="1.5" /></svg>
             </button>
@@ -139,7 +141,7 @@ const roomSizes = '(max-width: 48rem) calc(100vw - 4rem), (max-width: 80rem) 40v
           ) : (
             // A detail of the studio drawing: the whole drawing is above, on the same page.
             <span class="room-image room-image-detail">
-              <Picture src={studio} formats={['avif', 'webp']} widths={[640, 960, 1280, 1920]} sizes={roomSizes} alt="" loading="lazy" />
+              <Picture src={studio} formats={['avif', 'webp']} widths={[640, 960, 1280, 1600, 1920, 2400]} sizes={studioDetailSizes} alt="" loading="lazy" />
             </span>
           )}
           <div class="room-text">
@@ -186,20 +188,28 @@ const roomSizes = '(max-width: 48rem) calc(100vw - 4rem), (max-width: 80rem) 40v
           work.toggleAttribute('data-current', workIndex === current);
           work.inert = workIndex !== current;
         });
-        // The hidden works load only when their turn comes.
         const image = works[current].querySelector('img');
         image.loading = 'eager';
         position.textContent = `${current + 1} / ${works.length}`;
       }
       function start() {
         stop();
-        if (pause.getAttribute('aria-pressed') === 'false') timer = setInterval(() => show(current + 1), 7000);
+        if (pause.getAttribute('aria-pressed') === 'true' || document.hidden
+          || hanging.contains(document.activeElement) || hanging.matches(':hover')) return;
+        position.setAttribute('aria-live', 'off');
+        timer = setInterval(() => show(current + 1), 7000);
       }
       function stop() {
         clearInterval(timer);
+        position.setAttribute('aria-live', 'polite');
       }
-      hanging.querySelector('[data-hanging-previous]').addEventListener('click', () => { show(current - 1); start(); });
-      hanging.querySelector('[data-hanging-next]').addEventListener('click', () => { show(current + 1); start(); });
+      function step(offset) {
+        stop();
+        show(current + offset);
+        start();
+      }
+      hanging.querySelector('[data-hanging-previous]').addEventListener('click', () => step(-1));
+      hanging.querySelector('[data-hanging-next]').addEventListener('click', () => step(1));
       pause.addEventListener('click', () => {
         const paused = pause.getAttribute('aria-pressed') === 'false';
         pause.setAttribute('aria-pressed', String(paused));
@@ -208,7 +218,7 @@ const roomSizes = '(max-width: 48rem) calc(100vw - 4rem), (max-width: 80rem) 40v
       hanging.addEventListener('mouseenter', stop);
       hanging.addEventListener('mouseleave', start);
       hanging.addEventListener('focusin', stop);
-      hanging.addEventListener('focusout', start);
+      hanging.addEventListener('focusout', () => setTimeout(start, 0));
       document.addEventListener('visibilitychange', () => (document.hidden ? stop() : start()));
       hanging.querySelector('.hanging-controls').hidden = false;
       if (still) pause.setAttribute('aria-pressed', 'true');

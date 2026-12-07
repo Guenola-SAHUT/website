@@ -11,32 +11,33 @@ interface Props {
 
 const { works, eager = 0 } = Astro.props;
 const format = new Intl.NumberFormat('fr');
-// Widths from website.css: the rows have a base height of 9 rem (small screens),
-// 14 rem (from 40 rem) and 19 rem (from 64 rem). An image grows by 80 % at most
-// to fill its row. On a small screen, a landscape work usually fills a row alone and
-// a portrait work shares its row with another one.
-function sizes(work: Artwork) {
-  const ratio = work.data.image.width / work.data.image.height;
-  const small = ratio >= 1.1 ? 'calc(100vw - 2rem)' : 'calc(50vw - 1.5rem)';
+// From 40 rem the rows have a base height of 14 rem, then 19 rem from 64 rem.
+// An image grows by 80 % at most. Below 40 rem the gallery uses two columns.
+function sizes(ratio: number) {
+  const galleryWidth = '100vw - 2 * clamp(1rem, 4vw, 3rem)';
+  const small = ratio >= 1.1 ? `calc(${galleryWidth})` : `calc((${galleryWidth} - 1rem) / 2)`;
   const width = (rowHeight: number) => `${Math.round(ratio * rowHeight * 16 * 1.8)}px`;
-  return `(max-width: 40rem) ${small}, (max-width: 64rem) ${width(14)}, ${width(19)}`;
+  return `(width < 40rem) ${small}, (width < 64rem) ${width(14)}, ${width(19)}`;
 }
 ---
 
 {works.length > 0 && (
   <ul class="gallery" role="list">
-    {works.map((work, index) => (
-      <li style={`--ratio: ${(work.data.image.width / work.data.image.height).toFixed(4)}`}>
-        <a href={sitePath(`/oeuvres/${work.id}`)}>
-          <ArtworkPicture work={work} sizes={sizes(work)} maxWidth={1280} eager={index < eager} decorative />
-          <span class="gallery-caption">
-            <span class="gallery-title">{work.data.title}</span>
-            {work.data.size_cm && (
-              <span class="gallery-size">{format.format(work.data.size_cm[0])} x {format.format(work.data.size_cm[1])}&nbsp;cm</span>
-            )}
-          </span>
-        </a>
-      </li>
-    ))}
+    {works.map((work, index) => {
+      const ratio = work.data.image.width / work.data.image.height;
+      return (
+        <li class:list={{ 'gallery-landscape': ratio >= 1.1 }} style={`--ratio: ${ratio.toFixed(4)}`}>
+          <a href={sitePath(`/oeuvres/${work.id}`)}>
+            <ArtworkPicture work={work} sizes={sizes(ratio)} maxWidth={1280} eager={index < eager} decorative />
+            <span class="gallery-caption">
+              <span class="gallery-title">{work.data.title}</span>
+              {work.data.size_cm && (
+                <span class="gallery-size">{format.format(work.data.size_cm[0])} x {format.format(work.data.size_cm[1])}&nbsp;cm</span>
+              )}
+            </span>
+          </a>
+        </li>
+      );
+    })}
   </ul>
 )}
