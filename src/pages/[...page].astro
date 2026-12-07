@@ -268,7 +268,7 @@ const openerSizes = '(max-width: 62rem) calc(100vw - 2rem), 46vw';
         <Content />
         {isWorkshopPage && workshopFigures.map(({ identifier, src, alt }) => (
           <figure slot={`figure-${identifier}`} class="prose-figure">
-            <Picture {src} {alt} formats={['avif', 'webp']} widths={[320, 480, 800, 1200]} sizes="(min-width: 56rem) min(24vw, 21rem), (min-width: 36rem) 45vw, calc(100vw - 2 * clamp(1rem, 4vw, 3.25rem))" loading="lazy" />
+            <Picture {src} {alt} formats={['avif', 'webp']} widths={[320, 480, 800, 1200]} sizes="(min-width: 64rem) min(20vw, 17rem), (min-width: 40rem) 40vw, calc(100vw - 2 * clamp(1rem, 4vw, 3.25rem))" loading="lazy" />
           </figure>
         ))}
       </Prose>
@@ -345,6 +345,15 @@ const openerSizes = '(max-width: 62rem) calc(100vw - 2rem), 46vw';
       </>
     )}
 
+    {isWorkshopPage && (
+      <section class="before-booking" aria-labelledby="avant-de-reserver">
+        <h2 id="avant-de-reserver">Avant de réserver</h2>
+        <p>Les stages d’aquarelle d’un jour et d’huile de trois jours ont lieu à des dates déterminées. Vous ne disposez pas d’un droit de rétractation pour ces stages (article L. 221-28, 12° du Code de la consommation).</p>
+        <p>[à compléter&nbsp;: montant et modalités de versement de l’acompte et conditions d’annulation]</p>
+        <p>Consultez les <a href={sitePath('/mentions-legales#mediation')}>coordonnées du médiateur de la consommation</a>.</p>
+        <p>Le Code du tourisme régit les conditions du <a href={sitePath('/mentions-legales#forfait-touristique')}>séjour à Ouarzazate</a>.</p>
+      </section>
+    )}
     {contactSubject && <Contact slot="after" subject={contactSubject} workshop={isWorkshopPage} />}
   </Website>
 )}

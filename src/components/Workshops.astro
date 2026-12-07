@@ -2,15 +2,13 @@
 import { Picture } from 'astro:assets';
 import watercolourTable from '../assets/atelier/stages/table-aquarelle.jpg';
 import stillLife from '../assets/atelier/stages/nature-morte.jpg';
-import poster from '../assets/atelier/stages/maroc-mars-2027.jpg';
-import { sitePath } from '../utilities/deployment.mjs';
 import { upcomingWorkshops } from '../utilities/workshops';
 
 const agenda = upcomingWorkshops.flatMap(({ identifier, sessions }) =>
   sessions.map((session) => ({ ...session, identifier })),
 ).sort((first, second) => first.startDate.localeCompare(second.startDate));
-// One photograph of the former site for each workshop.
-const photographs: Record<string, { src: ImageMetadata; alt: string }> = {
+// Photographs of the workshops in the studio.
+const photographs: Partial<Record<string, { src: ImageMetadata; alt: string }>> = {
   'stage-daquarelle-1-jour': {
     src: watercolourTable,
     alt: 'Des stagiaires peignent à l’aquarelle autour de la grande table de l’atelier, devant les verrières ouvertes sur le jardin.',
@@ -19,11 +17,11 @@ const photographs: Record<string, { src: ImageMetadata; alt: string }> = {
     src: stillLife,
     alt: 'Dans l’atelier, un stagiaire en tablier peint une nature morte à l’huile sur un chevalet, sa palette posée devant lui.',
   },
-  'stage-ouarzazate': {
-    src: poster,
-    alt: 'Affiche « Maroc Mars 2027, stage croquis aquarelle et gouache, du 29 mars au 5 avril dans la Vallée des roses » : des aquarelles de kasbahs, de ruelles, d’un marché aux épices et d’une porte de ville sur un fond rouge. Programme : randos, croquis sur le vif, cuisine traditionnelle, ambiance inspirante. Tarif : 800 euros. Réservez vite, places limitées.',
-  },
 };
+const workshops = upcomingWorkshops.map((workshop) => ({
+  ...workshop,
+  photograph: photographs[workshop.identifier],
+}));
 // A photograph takes five twelfths of the page from 56 rem, the page width below.
 const sizes = '(min-width: 56rem) min(38vw, 34rem), calc(100vw - 2 * clamp(1rem, 4vw, 3.25rem))';
 ---
@@ -47,7 +45,7 @@ const sizes = '(min-width: 56rem) min(38vw, 34rem), calc(100vw - 2 * clamp(1rem,
 </section>
 
 <div class="workshops">
-{upcomingWorkshops.map(({ identifier, name, description, materials, practicalInformation, sessions }) => (
+{workshops.map(({ identifier, name, description, materials, practicalInformation, sessions, photograph }) => (
   <section
     class="workshop"
     aria-labelledby={identifier}
@@ -82,22 +80,14 @@ const sizes = '(min-width: 56rem) min(38vw, 34rem), calc(100vw - 2 * clamp(1rem,
         )}
       </dl>
     </div>
-    {photographs[identifier] && (
+    {photograph && (
       <figure class="workshop-photograph">
-        <Picture {...photographs[identifier]} formats={['avif', 'webp']} widths={[480, 800, 1200, 1920]} {sizes} loading="lazy" />
+        <Picture {...photograph} formats={['avif', 'webp']} widths={[480, 800, 1200, 1920]} {sizes} loading="lazy" />
       </figure>
     )}
   </section>
 ))}
 </div>
-
-<section class="before-booking" aria-labelledby="avant-de-reserver">
-  <h2 id="avant-de-reserver">Avant de réserver</h2>
-  <p>Les stages d’aquarelle d’un jour et d’huile de trois jours ont lieu à des dates déterminées. Vous ne disposez pas d’un droit de rétractation pour ces stages (article L. 221-28, 12° du Code de la consommation).</p>
-  <p>[à compléter&nbsp;: montant et modalités de versement de l’acompte et conditions d’annulation]</p>
-  <p>Consultez les <a href={sitePath('/mentions-legales#mediation')}>coordonnées du médiateur de la consommation</a>.</p>
-  <p>Le Code du tourisme régit les conditions du <a href={sitePath('/mentions-legales#forfait-touristique')}>séjour à Ouarzazate</a>.</p>
-</section>
 
 {agenda.length > 0 && (
   <script is:inline>

@@ -11,8 +11,8 @@
 // `part` selects what the component renders: the introduction (the content before the first
 // second-level heading), the sections, or both. A page uses two instances to put the
 // introduction in its opening and the sections in its body.
-// A slot named `figure-<identifier>` goes at the start of the block whose third-level
-// heading has this identifier.
+// A slot named `figure-<identifier>` adds a figure beside the text of the block whose
+// third-level heading has this identifier.
 // The optional slot `after-introduction` goes between the introduction and the first section.
 import render from 'dom-serializer';
 import { Element, Text, isTag, isText, type ChildNode } from 'domhandler';
@@ -97,9 +97,13 @@ function section(nodes: ChildNode[], identifier: string | undefined) {
   const output: ChildNode[] = [];
   parts.forEach(({ kind, node, body }, index) => {
     const figure = kind === 'block' ? figures.get((node as Element).attribs.id) : undefined;
-    const item = kind === 'block'
-      ? wrap('div', { class: figure ? 'prose-block prose-block-with-figure' : 'prose-block' }, [...(figure ?? []), node, ...body!])
-      : node;
+    let item = node;
+    if (kind === 'block') {
+      const text = [node, ...body!];
+      item = figure
+        ? wrap('div', { class: 'prose-block prose-block-with-figure' }, [...figure, wrap('div', {}, text)])
+        : wrap('div', { class: 'prose-block' }, text);
+    }
     if (!kind) {
       output.push(item);
     } else if (parts[index - 1]?.kind === kind) {

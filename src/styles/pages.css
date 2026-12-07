@@ -287,6 +287,10 @@
   font-size: clamp(1.75rem, 1.4rem + 1.4vw, 2.4rem);
 }
 
+.workshop-text {
+  max-width: 46rem;
+}
+
 .workshop-facts {
   margin: 0;
 }
@@ -345,14 +349,14 @@
 }
 
 @media (min-width: 56rem) {
-  .agenda-content,
-  .workshop {
+  .workshop:has(.workshop-photograph) {
     grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
     align-items: start;
   }
 
   .agenda-content {
     grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    align-items: start;
   }
 
   .workshop-photograph {
@@ -365,37 +369,40 @@
   font-style: italic;
 }
 
-.prose-figure {
-  margin: 0 0 1.1rem;
+.page-workshops [data-section="stimuler-votre-creativite"] .prose-blocks {
+  grid-template-columns: minmax(0, 1fr);
 }
 
-/* The whole photograph: 17 rem high at most. */
+.prose-block-with-figure {
+  display: grid;
+  align-items: center;
+  gap: 1.25rem clamp(1.5rem, 3vw, 2.5rem);
+}
+
+.prose-block-with-figure p {
+  max-width: var(--text-width);
+  margin: 0;
+}
+
+.prose-figure {
+  margin: 0;
+}
+
 .prose-figure img {
   width: auto;
-  max-height: 17rem;
+  max-height: 26rem;
+  margin-inline: auto;
 }
 
-/* In four columns the photographs stand on one line, so that the four titles align. */
-@media (min-width: 56rem) {
+@media (min-width: 40rem) {
+  .prose-block-with-figure {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+  }
+}
+
+@media (min-width: 64rem) {
   .page-workshops [data-section="stimuler-votre-creativite"] .prose-blocks {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    align-items: start;
-  }
-
-  .prose-figure {
-    display: flex;
-    align-items: flex-end;
-    height: 13.5rem;
-  }
-
-  .prose-figure picture {
-    display: contents;
-  }
-
-  .prose-figure img {
-    max-width: 100%;
-    max-height: 100%;
-    height: auto;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
 
