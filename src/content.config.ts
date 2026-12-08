@@ -52,9 +52,9 @@ const pages = defineCollection({
       for (const { id, filePath, data } of context.store.values()) {
         const { wall, walls, planCardWorks } = selectedWorks.parse(data);
         const page = filePath ?? id;
-        // The `wall` key is the oil wall of the page `/huile`.
+        const [pageTechnique] = id.split('/');
         const selection = [
-          ...(wall ?? []).map((identifier) => ({ key: 'wall', technique: 'huile', identifier })),
+          ...(wall ?? []).map((identifier) => ({ key: 'wall', technique: pageTechnique, identifier })),
           ...Object.entries(walls ?? {}).flatMap(([technique, list]) =>
             (list ?? []).map((identifier) => ({ key: `walls.${technique}`, technique, identifier }))),
           ...Object.entries(planCardWorks ?? {}).flatMap(([technique, list]) =>

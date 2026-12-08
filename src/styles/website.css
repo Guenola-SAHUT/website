@@ -757,9 +757,13 @@ dd {
   align-self: flex-start;
 }
 
-/* The wall beside the title of the page "Huile". */
-.opener-wall {
+/* Leave room around the canvases on the wall. */
+.opener-wall.wall {
   padding: clamp(1rem, 2.5vw, 2rem) clamp(1rem, 2.5vw, 2rem) 0.4rem;
+}
+
+.opener-watercolour-vignette {
+  margin-block-start: 1.5rem;
 }
 
 /* A vignette of the studio board beside the title. Below 62 rem it goes up to the level of

@@ -152,7 +152,7 @@ Every page has a wall header and night footer. Preview builds add a wash notice 
 | Home | Paper plan, stone studio, paper creation heading and oil introduction, wall oil hang, paper watercolours, stone sanguines, paper workshops, wall contact |
 | `/huile` | Paper introduction and series, wall oil alcove, stone testimonials, wall contact |
 | `/huile/galerie` | Paper chapters and sticky navigation, wall behind monumental oils in the `Accrochage` view |
-| `/aquarelle` | Paper introduction, stone house portraits, paper life portraits, stone towns and landscapes, wall contact |
+| `/aquarelle` | Paper introduction and opening hang, stone house portraits, paper life portraits, stone towns and landscapes, wall contact |
 | Watercolour commissions and `/sanguine` | Paper introduction, gallery and order steps, stone testimonials when present, paper prices, wall contact |
 | `/stages` | Paper introduction, agenda, workshops and studio photographs, stone testimonials, paper booking notes, wall contact |
 | `/moi` | Paper biography, stone career |

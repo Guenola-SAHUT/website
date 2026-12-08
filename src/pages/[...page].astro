@@ -118,6 +118,9 @@ function excerpt(body: string | undefined) {
 }
 const pages = await getCollection('pages');
 const watercolourOverview = entry?.id === 'aquarelle/index';
+const openerWall = oilOverview || watercolourOverview
+  ? pickWorks(works, entry.data.wall ?? [], 5, () => true)
+  : [];
 // The watercolour overview: one band for each commission series, with the first works of
 // the series, then one card for each other series.
 const watercolourBands = !watercolourOverview ? [] : watercolourPages.map((name) => {
@@ -142,6 +145,7 @@ const watercolourCards: Card[] = !watercolourOverview ? [] : [...new Set(works.m
   }));
 const showsWorkingVersion = (showsArtwork && works.some((work) => work.data.workingVersion))
   || (oilOverview && works.some((work) => work.data.workingVersion))
+  || openerWall.some((work) => work.data.workingVersion)
   || [...oilCards, ...watercolourCards].some(({ work }) => work?.data.workingVersion)
   || watercolourBands.some(({ works }) => works.some((work) => work.data.workingVersion));
 const home = entry?.id === 'accueil';
@@ -154,10 +158,6 @@ const chapters = oilOverview ? [] : [
 ];
 const count = (works: Artwork[]) => `${works.length} ${works.length > 1 ? 'œuvres' : 'œuvre'}`;
 const ratio = (work: Artwork) => (work.data.image.width / work.data.image.height).toFixed(4);
-// The wall beside the title of the page "Huile": five oil paintings.
-const openerWall = oilOverview
-  ? pickWorks(works, entry.data.wall ?? [], 5, () => true)
-  : [];
 // The work beside the title of a commission page: the first work of the series. The gallery
 // of the page shows the other works.
 const openerWork = commissionGallery ? works[0] : undefined;
@@ -197,6 +197,9 @@ const openerSizes = '(max-width: 62rem) calc(100vw - 2rem), 46vw';
   >
     <Fragment slot="lead">
       {Content && (commissionPage || oilOverview || isWorkshopPage) && <Prose part="introduction"><Content /></Prose>}
+      {watercolourOverview && openerWall.length > 0 && (
+        <Vignette name="aquarelle" width={13} class="opener-watercolour-vignette" eager />
+      )}
       {Content && about && (
         <Prose part="introduction">
           <Content />
@@ -243,14 +246,21 @@ const openerSizes = '(max-width: 62rem) calc(100vw - 2rem), 46vw';
       </a>
     )}
     {openerWall.length > 0 && (
-      <div slot="figure" class="opener-wall wall">
-        <Hang works={openerWall} tone="wall" aspect={1.6} narrowAspect={0.8} width="min(50vw, 46rem)" eager />
+      <div slot="figure" class:list={['opener-wall', { wall: oilOverview }]}>
+        <Hang
+          works={openerWall}
+          tone={oilOverview ? 'wall' : 'paper'}
+          aspect={1.6}
+          narrowAspect={0.8}
+          width={oilOverview ? 'min(50vw, 46rem)' : 'min(100vw - 2 * clamp(1rem, 4vw, 3.25rem), 46rem)'}
+          eager
+        />
       </div>
     )}
     {oilOverview && works.length > 0 && (
       <p slot="opener-action" class="opener-action"><a class="arrow-link" href={sitePath('/huile/galerie')}>Toutes les peintures à l’huile</a> <span class="opener-count">{count(works)}</span></p>
     )}
-    {watercolourOverview && <Vignette slot="figure" name="aquarelle" width={24} class="opener-vignette" eager />}
+    {watercolourOverview && openerWall.length === 0 && <Vignette slot="figure" name="aquarelle" width={24} class="opener-vignette" eager />}
     {isWorkshopPage && (
       <figure slot="figure" class="opener-photograph">
         <Picture
