@@ -5,14 +5,21 @@ import { sitePath } from '../utilities/deployment.mjs';
 ---
 
 <Website title="Page introuvable" description="Cette page est introuvable." noIndex layout="full">
-  <div class="not-found">
+  <div class="not-found wall">
     <div class="container not-found-content">
       <div>
         <h1 class="page-title">Page introuvable</h1>
         <p>Cette page est introuvable.</p>
         <p><a class="arrow-link" href={sitePath('/')}>Retour à l’accueil</a></p>
+        <ul class="jump-links" role="list">
+          <li><a href={sitePath('/huile')}>Huile</a></li>
+          <li><a href={sitePath('/aquarelle')}>Aquarelle</a></li>
+          <li><a href={sitePath('/sanguine')}>Sanguine</a></li>
+          <li><a href={sitePath('/stages')}>Stages</a></li>
+          <li><a href={sitePath('/#contact')}>Contact</a></li>
+        </ul>
       </div>
-      <Vignette name="enseigne-atelier" width={15} eager />
+      <Vignette name="enseigne-atelier" width={27} sheet eager />
     </div>
   </div>
 </Website>

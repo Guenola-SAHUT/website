@@ -157,7 +157,8 @@ Every page has a wall header and night footer. Preview builds add a wash notice 
 | `/stages` | Paper introduction, agenda, workshops and studio photographs, stone testimonials, paper booking notes, wall contact |
 | `/moi` | Paper biography, stone career |
 | Artwork | Wall for oil or paper for other techniques, paper pagination, night viewer |
-| Legal pages and `/404` | Paper content |
+| Legal pages | Paper content |
+| `/404` | Wall with the studio sign in a white mat |
 
 ## Typography
 
