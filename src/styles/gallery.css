@@ -273,6 +273,104 @@
   padding-block-start: 2rem;
 }
 
+/* A salon hang: several works close together on one wall, each one whole.
+ *
+ * src/utilities/hang.ts gives each work its position and its width in fractions of the
+ * width of the wall: --x, --y and --w from 48 rem, --narrow-x, --narrow-y and --narrow-w
+ * below. The wall is a size container, so the works use these fractions of its width (cqw).
+ * One link holds a work and its title. The titles are in a line below the wall.
+ */
+.hang {
+  --hang-aspect: var(--narrow-aspect);
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 1.5rem;
+  /* The wall, then the titles. */
+  padding-block-start: calc(100% / var(--hang-aspect) + 0.6rem);
+  container-type: inline-size;
+}
+
+.hang-work {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+  color: var(--colour-ink);
+  font-family: var(--font-display);
+  font-size: 1.1rem;
+  font-style: italic;
+  line-height: 1.25;
+  text-decoration: none;
+}
+
+.hang-image {
+  position: absolute;
+  inset-block-start: calc(var(--narrow-y) * 100cqw);
+  inset-inline-start: calc(var(--narrow-x) * 100cqw);
+  width: calc(var(--narrow-w) * 100cqw);
+  transition: translate 0.45s var(--ease-out);
+}
+
+.hang-image img {
+  width: 100%;
+}
+
+.hang-wall .hang-image img {
+  box-shadow: var(--shadow-canvas);
+}
+
+/* A work on paper lies flat: a thin line, no shadow. */
+.hang-paper .hang-image img {
+  box-shadow: 0 0 0 1px var(--colour-rule);
+}
+
+.band-clay .hang-paper .hang-image img {
+  box-shadow: 0 0 0 1px var(--colour-rule-clay);
+}
+
+.hang-work:hover {
+  color: var(--colour-ink);
+}
+
+.hang-work:hover .hang-image {
+  translate: 0 -4px;
+}
+
+.hang-work:hover .hang-title,
+.hang-work:focus-visible .hang-title {
+  text-decoration: underline;
+  text-decoration-color: var(--colour-sanguine);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.2em;
+}
+
+.wall .hang-work:hover .hang-title,
+.wall .hang-work:focus-visible .hang-title {
+  text-decoration-color: currentColor;
+}
+
+/* The focus ring is around the work. */
+.hang-work:focus-visible {
+  outline: none;
+}
+
+.hang-work:focus-visible .hang-image {
+  outline: 2px solid var(--colour-ink);
+  outline-offset: 3px;
+}
+
+@media (min-width: 48rem) {
+  .hang {
+    --hang-aspect: var(--aspect);
+  }
+
+  .hang-image {
+    inset-block-start: calc(var(--y) * 100cqw);
+    inset-inline-start: calc(var(--x) * 100cqw);
+    width: calc(var(--w) * 100cqw);
+  }
+}
+
 /* The two views of the gallery */
 
 .view-toggle {

@@ -1,0 +1,54 @@
+---
+// A salon hang: several works on one wall, each one whole, and the titles below the wall.
+// One link holds a work and its title. See src/utilities/hang.ts for the layout.
+import ArtworkPicture from './ArtworkPicture.astro';
+import { sitePath } from '../utilities/deployment.mjs';
+import { hang } from '../utilities/hang';
+import type { Artwork } from '../utilities/artwork';
+
+interface Props {
+  works: Artwork[];
+  // `wall`: oil paintings on the wall colour, with the shadow of a canvas.
+  // `paper`: works on paper, with a thin line.
+  tone: 'wall' | 'paper';
+  // Wanted proportions of the wall (width / height) from 48 rem, and below.
+  aspect?: number;
+  narrowAspect?: number;
+  // Width of the wall from 48 rem, as in the HTML `sizes` attribute.
+  width?: string;
+  // Load the images at once: only for a wall in the first viewport.
+  eager?: boolean;
+}
+
+const {
+  works, tone, aspect = 2.3, narrowAspect = 0.62, eager = false,
+  width = 'min(100vw - 2 * clamp(1rem, 4vw, 3.25rem), 88rem)',
+} = Astro.props;
+const ratios = works.map(({ data: { image } }) => image.width / image.height);
+const wide = hang(ratios, { aspect, gap: 0.012, direction: 'columns' });
+const narrow = hang(ratios, { aspect: narrowAspect, gap: 0.03, direction: 'rows' });
+const fraction = (value: number) => value.toFixed(5);
+---
+
+{works.length > 0 && (
+  <div class:list={['hang', `hang-${tone}`]} style={`--aspect: ${fraction(wide.aspect)}; --narrow-aspect: ${fraction(narrow.aspect)}`}>
+    {works.map((work, index) => (
+      <a
+        class="hang-work"
+        href={sitePath(`/oeuvres/${work.id}`)}
+        style={`--x: ${fraction(wide.boxes[index].x)}; --y: ${fraction(wide.boxes[index].y)}; --w: ${fraction(wide.boxes[index].width)}; --narrow-x: ${fraction(narrow.boxes[index].x)}; --narrow-y: ${fraction(narrow.boxes[index].y)}; --narrow-w: ${fraction(narrow.boxes[index].width)}`}
+      >
+        <span class="hang-image">
+          <ArtworkPicture
+            {work}
+            sizes={`(min-width: 48rem) calc(${fraction(wide.boxes[index].width)} * ${width}), calc(${fraction(narrow.boxes[index].width)} * (100vw - 2 * clamp(1rem, 4vw, 3.25rem)))`}
+            maxWidth={1280}
+            {eager}
+            decorative
+          />
+        </span>
+        <span class="hang-title">{work.data.title}</span>
+      </a>
+    ))}
+  </div>
+)}

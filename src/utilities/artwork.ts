@@ -48,3 +48,12 @@ export function pickWork(works: Artwork[], preferred: string[], matches: (work: 
   return preferred.map((id) => works.find((work) => work.id === id)).find((work) => work !== undefined)
     ?? works.find(matches);
 }
+
+// Returns `count` works at most: the available works of the preferred list, in its order,
+// then the other works that match, in the order of the catalogue.
+export function pickWorks(works: Artwork[], preferred: string[], count: number, matches: (work: Artwork) => boolean) {
+  const chosen = preferred
+    .map((id) => works.find((work) => work.id === id))
+    .filter((work): work is Artwork => work !== undefined);
+  return [...chosen, ...works.filter((work) => matches(work) && !chosen.includes(work))].slice(0, count);
+}
