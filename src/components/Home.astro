@@ -1,8 +1,9 @@
 ---
 import { Picture } from 'astro:assets';
 import ArtworkPicture from './ArtworkPicture.astro';
-import Cartel from './Cartel.astro';
 import Contact from './Contact.astro';
+import Hang from './Hang.astro';
+import Vignette from './Vignette.astro';
 import studio from '../assets/atelier/atelier.jpg';
 import plan from '../assets/atelier/plan-atelier.jpg';
 import entrance from '../assets/atelier/plan/entree.jpg';
@@ -24,12 +25,14 @@ interface Props {
 }
 
 const { heading } = Astro.props;
-const { works, oil, oilDetail, watercolour, sanguine } = await homeWorks();
+const { works, oil, watercolour, sanguine, oilWall, watercolourWall, sanguineWall } = await homeWorks();
 const count = (technique: string) => works.filter((work) => work.data.technique === technique).length;
 const countLabel = (number: number) => `${number} ${number > 1 ? 'œuvres' : 'œuvre'}`;
-const nextSession = upcomingWorkshops
-  .flatMap(({ sessions }) => sessions)
-  .sort((first, second) => first.startDate.localeCompare(second.startDate))[0];
+// The next sessions of the workshops, the nearest one first.
+const sessions = upcomingWorkshops
+  .flatMap(({ identifier, sessions }) => sessions.map((session) => ({ ...session, identifier })))
+  .sort((first, second) => first.startDate.localeCompare(second.startDate));
+const nextSession = sessions[0];
 const watercolourSeries = ['portraits-de-maison', 'portraits-de-vie', 'villes-et-paysages'];
 
 // The places of the studio plan. `place` is the handwritten label of the drawing.
@@ -42,7 +45,7 @@ const places = [
     href: sitePath('/huile'),
     x: 0.716, y: 0.331, card: 'left',
     vignette: oilPaints,
-    work: oilDetail ?? oil,
+    work: oil,
   },
   {
     place: 'Aquarelle',
@@ -90,8 +93,6 @@ const ratio = (work: Artwork) => (work.data.image.width / work.data.image.height
 // The plan is square. From 62 rem it takes the height of the viewport below the header,
 // and the space beside the key at most (see --plate in home.css).
 const planSizes = '(min-width: 62rem) min(100svh - 10rem, 100vw - 32rem, 58rem), calc(100vw - 2 * clamp(1rem, 4vw, 3.25rem))';
-const wallSizes = '(max-width: 48rem) calc(100vw - 2rem), min(72vw, 62rem)';
-const matSizes = '(max-width: 48rem) calc(100vw - 4rem), 34vw';
 ---
 
 <section class="plan" aria-labelledby="titre">
@@ -118,7 +119,7 @@ const matSizes = '(max-width: 48rem) calc(100vw - 4rem), 34vw';
             <li style={`--x: ${x}; --y: ${y}; --order: ${index}`}>
               <a href={href}>
                 <span class="plan-vignette">
-                  <Picture src={vignette} formats={['avif', 'webp']} widths={[160, 240, 320, 480]} sizes="(min-width: 62rem) 1px, 6.5rem" alt="" loading="lazy" />
+                  <Picture src={vignette} formats={['avif', 'webp']} widths={[160, 240, 320, 480]} sizes="6.5rem" alt="" loading="lazy" />
                 </span>
                 <span class="plan-number">{index + 1}</span>
                 <span class="plan-entry">
@@ -152,6 +153,7 @@ const matSizes = '(max-width: 48rem) calc(100vw - 4rem), 34vw';
 <section class="studio">
   <div class="container studio-text">
     <slot />
+    <Vignette name="rangement-des-couleurs" width={15} class="studio-vignette" />
   </div>
   <figure class="studio-figure">
     <Picture
@@ -167,73 +169,86 @@ const matSizes = '(max-width: 48rem) calc(100vw - 4rem), 34vw';
 </section>
 
 <section class="creations" aria-labelledby="mes-creations">
-  <div class="container creations-head">
-    <h2 id="mes-creations">Mes créations</h2>
+  <div class="container">
+    <h2 id="mes-creations" class="creations-title">Mes créations</h2>
   </div>
 
-  <article class="creation-oil wall">
-    <div class="container creation-oil-content">
-      {oil && (
-        <a class="creation-oil-work" href={sitePath(`/oeuvres/${oil.id}`)} style={`--ratio: ${ratio(oil)}`}>
-          <ArtworkPicture work={oil} sizes={wallSizes} decorative />
-          <Cartel work={oil} />
-        </a>
-      )}
+  <article class="creation creation-oil">
+    <div class="container creation-head">
+      <Vignette name="peintures-a-l-huile" width={13} class="creation-vignette" />
       <div class="creation-text">
         <h3><a href={sitePath('/huile')}>Huile</a></h3>
         {count('huile') > 0 && <p class="creation-count">{countLabel(count('huile'))}</p>}
-        <p><a class="arrow-link" href={sitePath('/huile/galerie')}>Voir les peintures à l’huile</a></p>
       </div>
+      <p class="creation-action"><a class="arrow-link" href={sitePath('/huile/galerie')}>Voir les peintures à l’huile</a></p>
     </div>
+    {oilWall.length > 0 && (
+      <div class="creation-wall wall">
+        <div class="container">
+          <Hang works={oilWall} tone="wall" aspect={2.5} />
+        </div>
+      </div>
+    )}
   </article>
 
-  <div class="container creation-pair">
-    <article class="creation creation-watercolour">
-      {watercolour && (
-        <a class="creation-mat" href={sitePath(`/oeuvres/${watercolour.id}`)} style={`--ratio: ${ratio(watercolour)}`}>
-          <ArtworkPicture work={watercolour} sizes={matSizes} maxWidth={1280} decorative />
-          <Cartel work={watercolour} />
-        </a>
-      )}
+  <article class="creation creation-watercolour band-white">
+    <div class="container creation-head">
+      <Vignette name="aquarelle" width={13} class="creation-vignette" />
       <div class="creation-text">
         <h3><a href={sitePath('/aquarelle')}>Aquarelle</a></h3>
         {count('aquarelle') > 0 && <p class="creation-count">{countLabel(count('aquarelle'))}</p>}
         <ul class="creation-links" role="list">
           {watercolourSeries.map((name) => <li><a href={sitePath(`/aquarelle/${name}`)}>{seriesName(name)}</a></li>)}
         </ul>
-        <p><a class="arrow-link" href={sitePath('/aquarelle')}>Voir les aquarelles</a></p>
       </div>
-    </article>
-    <article class="creation creation-sanguine">
-      {sanguine && (
-        <a class="creation-mat" href={sitePath(`/oeuvres/${sanguine.id}`)} style={`--ratio: ${ratio(sanguine)}`}>
-          <ArtworkPicture work={sanguine} sizes={matSizes} maxWidth={1280} decorative />
-          <Cartel work={sanguine} />
-        </a>
-      )}
+      <p class="creation-action"><a class="arrow-link" href={sitePath('/aquarelle')}>Voir les aquarelles</a></p>
+    </div>
+    <div class="container">
+      <Hang works={watercolourWall} tone="paper" aspect={2.7} />
+    </div>
+  </article>
+
+  <article class="creation creation-sanguine band-clay">
+    <div class="container creation-head">
+      <Vignette name="bureau" width={8} class="creation-vignette" />
       <div class="creation-text">
         <h3><a href={sitePath('/sanguine')}>Sanguine</a></h3>
         {count('sanguine') > 0 && <p class="creation-count">{countLabel(count('sanguine'))}</p>}
-        <p><a class="arrow-link" href={sitePath('/sanguine')}>Voir les portraits à la sanguine</a></p>
       </div>
-    </article>
-  </div>
+      <p class="creation-action"><a class="arrow-link" href={sitePath('/sanguine')}>Voir les portraits à la sanguine</a></p>
+    </div>
+    <div class="container">
+      <Hang works={sanguineWall} tone="paper" aspect={6} narrowAspect={0.66} />
+    </div>
+  </article>
 
-  <article class="container creation-workshop">
-    <figure class="creation-photograph">
-      <Picture
-        src={palette}
-        formats={['avif', 'webp']}
-        widths={[480, 800, 1200, 1920]}
-        sizes="(max-width: 48rem) calc(100vw - 2rem), 56vw"
-        alt="Une palette couverte de couleurs à l’huile, des brosses plates et des tubes de peinture."
-        loading="lazy"
-      />
-    </figure>
-    <div class="creation-text">
-      <h3><a href={sitePath('/stages')}>Stages</a></h3>
-      {nextSession && <p class="creation-count">Prochaine session : {nextSession.label.charAt(0).toLowerCase()}{nextSession.label.slice(1)}</p>}
-      <p><a class="arrow-link" href={sitePath('/stages')}>Voir les stages</a></p>
+  <article class="creation creation-workshop">
+    <div class="container creation-workshop-content">
+      <figure class="creation-photograph">
+        <Picture
+          src={palette}
+          formats={['avif', 'webp']}
+          widths={[480, 800, 1200, 1920]}
+          sizes="(max-width: 56rem) calc(100vw - 2rem), 56vw"
+          alt="Une palette couverte de couleurs à l’huile, des brosses plates et des tubes de peinture."
+          loading="lazy"
+        />
+      </figure>
+      <div class="creation-workshop-text">
+        <Vignette name="grande-table-centrale" width={17} class="creation-vignette" />
+        <div class="creation-text">
+          <h3><a href={sitePath('/stages')}>Stages</a></h3>
+          {nextSession && <p class="creation-count">Prochaines dates</p>}
+        </div>
+        {sessions.length > 0 && (
+          <ul class="agenda-list" role="list">
+            {sessions.slice(0, 4).map(({ identifier, label }) => (
+              <li><a href={`${sitePath('/stages')}#${identifier}`}>{label}</a></li>
+            ))}
+          </ul>
+        )}
+        <p class="creation-action"><a class="arrow-link" href={sitePath('/stages')}>Voir les stages</a></p>
+      </div>
     </div>
   </article>
 </section>

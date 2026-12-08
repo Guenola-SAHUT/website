@@ -214,18 +214,23 @@
     grid-area: 1 / 2 / 3 / 3;
   }
 
+  /* The key takes the height that the title leaves beside the drawing: its rows share it. */
   .plan-key {
     grid-area: 2 / 1;
-    align-self: end;
+    align-self: stretch;
   }
 
   /* The stage is the reference of the callouts: the drawing is at its right edge. */
   .plan-key ol {
     position: static;
+    display: grid;
+    grid-auto-rows: minmax(3.25rem, 1fr);
+    height: 100%;
   }
 
   .plan-key a {
     grid-template-columns: auto minmax(0, 1fr);
+    height: 100%;
     min-height: 3.25rem;
     padding-block: 0.45rem;
   }
@@ -242,6 +247,29 @@
   .plan-card {
     inset-block-start: calc(var(--y) * var(--plate));
     inset-inline-start: calc(100% - var(--plate) + var(--x) * var(--plate));
+  }
+}
+
+/* On a tall viewport each row of the key shows its crop of the drawing. */
+@media (min-width: 62rem) and (min-height: 50rem) {
+  .plan-key a {
+    grid-template-columns: auto auto minmax(0, 1fr);
+  }
+
+  .plan-vignette {
+    display: block;
+    order: 2;
+    height: 100%;
+    max-height: 5.25rem;
+    aspect-ratio: 4 / 3;
+    margin-inline-start: auto;
+    overflow: hidden;
+  }
+
+  .plan-vignette img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
   }
 }
 
@@ -376,11 +404,29 @@
   font-style: italic;
 }
 
+.studio-vignette {
+  width: min(var(--vignette-width), 11rem);
+  margin-block-start: 1rem;
+  margin-inline-start: auto;
+}
+
 @media (min-width: 56rem) {
+  .studio-text {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 0 clamp(2rem, 4vw, 4rem);
+  }
+
+  .studio-vignette {
+    width: var(--vignette-width);
+    margin: 0;
+  }
+
   .studio-text .prose-section {
     display: grid;
-    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
-    gap: 0 clamp(2.5rem, 5vw, 5rem);
+    grid-template-columns: minmax(0, 4fr) minmax(0, 5fr);
+    gap: 0 clamp(2rem, 4vw, 4rem);
   }
 
   .studio-text h2 {
@@ -393,11 +439,40 @@
   }
 }
 
-/* The selection of works: an oil painting on the wall, a watercolour and a sanguine
-   drawing on paper, then the workshops. */
+/* The selection of works: one wall for each technique, then the workshops. The oil paintings
+   hang on the wall colour, the watercolours on white, the sanguine drawings on clay. */
 
-.creations-head h2 {
-  margin-block: var(--space-section) clamp(1.5rem, 3vw, 2.5rem);
+.creations-title {
+  margin-block: var(--space-section) 0;
+}
+
+.creation-head {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-areas:
+    "text vignette"
+    "action action";
+  align-items: end;
+  gap: 0.25rem 1rem;
+  padding-block: clamp(1.25rem, 3vw, 2rem) clamp(1rem, 2vw, 1.5rem);
+}
+
+/* Below 48 rem a vignette is 6.5 rem high at most. */
+.creation-head .creation-vignette {
+  grid-area: vignette;
+  width: min(var(--vignette-width), 34vw, 6.5rem * var(--vignette-ratio));
+}
+
+.creation-head .creation-text {
+  grid-area: text;
+}
+
+.creation-action {
+  margin: 0;
+}
+
+.creation-head .creation-action {
+  grid-area: action;
 }
 
 .creation-text h3 {
@@ -422,23 +497,15 @@
   text-underline-offset: 0.18em;
 }
 
-.wall .creation-text h3 a:hover {
-  text-decoration-color: currentColor;
-}
-
 .creation-text p {
   margin: 0;
-}
-
-.creation-count {
-  margin-block-start: 0;
 }
 
 .creation-links {
   display: flex;
   flex-wrap: wrap;
   gap: 0 1.25rem;
-  margin: 0.5rem 0 0;
+  margin: 0.25rem 0 0;
   padding: 0;
   list-style: none;
   font-family: var(--font-display);
@@ -459,65 +526,31 @@
   text-decoration-color: var(--colour-sanguine);
 }
 
-.creation-oil {
-  padding-block: clamp(2.5rem, 6vw, 5rem);
+.creation-wall {
+  padding-block: clamp(1.5rem, 3.5vw, 3rem) clamp(0.75rem, 2vw, 1.5rem);
 }
 
-.creation-oil-content {
-  display: grid;
-  gap: 2rem;
-}
-
-.creation-oil-work,
-.creation-mat {
-  display: grid;
-  gap: 0.85rem;
-  text-decoration: none;
-}
-
-.creation-oil-work {
-  width: min(100%, calc(min(64svh, 38rem) * var(--ratio)));
-}
-
-.creation-oil-work img {
-  width: 100%;
-  box-shadow: var(--shadow-canvas);
-}
-
-.creation-pair {
-  display: grid;
-  gap: 3rem;
-  padding-block: clamp(3rem, 7vw, 6rem);
-}
-
-.creation {
-  display: grid;
-  align-content: start;
-  gap: 1.5rem;
-}
-
-/* A work on paper: a white sheet with a thin line, no shadow. */
-.creation-mat picture {
-  padding: clamp(0.75rem, 2vw, 1.5rem);
-  border: 1px solid var(--colour-rule);
-  background: var(--colour-white);
-}
-
-.creation-mat img {
-  width: min(100%, calc(min(60svh, 34rem) * var(--ratio)));
-  margin-inline: auto;
-}
-
-:is(.creation-oil-work, .creation-mat):hover .cartel-title {
-  text-decoration: underline;
-  text-decoration-thickness: 1px;
-  text-underline-offset: 0.2em;
+.creation.band-white,
+.creation.band-clay {
+  padding-block: clamp(0.5rem, 2vw, 1.5rem) clamp(1.5rem, 3vw, 2.5rem);
 }
 
 .creation-workshop {
+  padding-block: var(--space-band) var(--space-section);
+}
+
+.creation-workshop-content {
   display: grid;
   gap: 1.5rem;
-  padding-block-end: var(--space-section);
+}
+
+.creation-workshop-text {
+  display: grid;
+  gap: 0.75rem;
+}
+
+.creation-workshop-text .creation-vignette {
+  width: min(var(--vignette-width), 70%);
 }
 
 .creation-photograph {
@@ -528,27 +561,22 @@
   width: 100%;
 }
 
+@media (min-width: 48rem) {
+  .creation-head {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    grid-template-areas: "vignette text action";
+    gap: 0 clamp(1.25rem, 3vw, 2.5rem);
+  }
+
+  .creation-head .creation-vignette {
+    width: var(--vignette-width);
+  }
+}
+
 @media (min-width: 56rem) {
-  .creation-oil-content {
-    grid-template-columns: minmax(0, 1fr) minmax(12rem, 18rem);
-    align-items: end;
-    gap: clamp(2.5rem, 5vw, 5rem);
-  }
-
-  .creation-pair {
+  .creation-workshop-content {
     grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
-    align-items: start;
-    gap: clamp(2.5rem, 6vw, 6rem);
-  }
-
-  /* The second work hangs lower than the first one. */
-  .creation-sanguine {
-    margin-block-start: clamp(3rem, 8vw, 7rem);
-  }
-
-  .creation-workshop {
-    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
-    align-items: end;
+    align-items: center;
     gap: clamp(2.5rem, 5vw, 5rem);
   }
 }
