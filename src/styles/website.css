@@ -64,7 +64,9 @@
   --colour-muted: #4d585c;
   --colour-sanguine: #9e3c20;
   --colour-rule: #d1ccc2;
-  --colour-rule-wall: color-mix(in srgb, var(--colour-ink) 22%, transparent);
+  --colour-rule-wall: rgb(21 32 36 / 0.22);
+  --colour-rule-night: rgb(231 237 239 / 0.20);
+  --colour-wall-light: rgb(255 255 255 / 0.10);
 
   --font-text: 'Lato', 'Helvetica Neue', Arial, sans-serif;
   --font-display: 'Newsreader', 'Iowan Old Style', Georgia, serif;
@@ -77,11 +79,11 @@
   /* An oil painting on a wall: a contact shadow and a soft shadow below. */
   --shadow-canvas:
     0 1px 1px var(--colour-rule-wall),
-    0 12px 20px -10px color-mix(in srgb, var(--colour-ink) 32%, transparent),
-    0 34px 48px -30px color-mix(in srgb, var(--colour-ink) 40%, transparent);
+    0 12px 20px -10px rgb(21 32 36 / 0.32),
+    0 34px 48px -30px rgb(21 32 36 / 0.40);
   --shadow-popover:
-    0 1px 2px color-mix(in srgb, var(--colour-ink) 16%, transparent),
-    0 12px 24px -10px color-mix(in srgb, var(--colour-ink) 28%, transparent);
+    0 1px 2px rgb(21 32 36 / 0.16),
+    0 12px 24px -10px rgb(21 32 36 / 0.28);
   --text-display: clamp(2.4rem, 1.7rem + 2.5vw, 3.6rem);
   --text-h2: clamp(1.85rem, 1.45rem + 1.5vw, 2.6rem);
   --text-h3: clamp(1.5rem, 1.3rem + 0.9vw, 2.05rem);
@@ -93,6 +95,22 @@
   --text-micro: 0.75rem;
 
   --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* Custom properties accept unsupported functions, so test colour mixing on a colour property. */
+@supports (color: color-mix(in srgb, black, transparent)) {
+  :root {
+    --colour-rule-wall: color-mix(in srgb, var(--colour-ink) 22%, transparent);
+    --colour-rule-night: color-mix(in srgb, var(--colour-wash) 20%, transparent);
+    --colour-wall-light: color-mix(in srgb, var(--colour-paper) 10%, transparent);
+    --shadow-canvas:
+      0 1px 1px var(--colour-rule-wall),
+      0 12px 20px -10px color-mix(in srgb, var(--colour-ink) 32%, transparent),
+      0 34px 48px -30px color-mix(in srgb, var(--colour-ink) 40%, transparent);
+    --shadow-popover:
+      0 1px 2px color-mix(in srgb, var(--colour-ink) 16%, transparent),
+      0 12px 24px -10px color-mix(in srgb, var(--colour-ink) 28%, transparent);
+  }
 }
 
 *,
@@ -201,11 +219,15 @@ main:focus {
   --surface-accent: var(--colour-ink);
   --surface-rule: var(--colour-rule-wall);
   --wall-texture:
-    radial-gradient(ellipse 90% 75% at 72% 10%, color-mix(in srgb, var(--colour-paper) 10%, transparent) 0%, transparent 62%),
+    radial-gradient(ellipse 90% 75% at 72% 10%, var(--colour-wall-light) 0%, transparent 62%),
     url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .07 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
   background-color: var(--colour-wall);
   background-image: var(--wall-texture);
   color: var(--surface-text);
+}
+
+.wall a:hover {
+  text-decoration-thickness: 2px;
 }
 
 .band-stone {
@@ -228,7 +250,7 @@ main:focus {
   --surface-muted: var(--colour-wall);
   --surface-accent: var(--colour-paper);
   --surface-inverse: var(--colour-night);
-  --surface-rule: color-mix(in srgb, var(--colour-wash) 20%, transparent);
+  --surface-rule: var(--colour-rule-night);
   background: var(--colour-night);
   color: var(--surface-text);
 }
@@ -239,9 +261,9 @@ main:focus {
   padding-inline: calc(50vw - 50%);
 }
 
-/* A vignette: a small drawing cut out of the studio board, with the handwritten label of the
-   artist. Its paper is white: it takes the colour of the surface below it. On the wall
-   colour a vignette is a white sheet. */
+/* A vignette is a small drawing cut out of the studio board, with the artist's handwritten
+   label. Its paper takes the colour of the surface below it. On the wall, the sheet option
+   gives the vignette a straight white mat. */
 .vignette {
   display: block;
   flex: none;
@@ -461,6 +483,10 @@ dd {
   align-items: center;
   gap: 0.75rem;
   min-height: 2.75rem;
+}
+
+.brand:hover {
+  box-shadow: 0 2px var(--surface-text);
 }
 
 .brand-icon {

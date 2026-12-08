@@ -467,7 +467,6 @@
 .before-booking {
   margin-block-start: var(--space-section);
   padding-block-start: clamp(1.5rem, 3vw, 2.25rem);
-  border-block-start: 1px solid var(--surface-rule);
 }
 
 .before-booking h2 {

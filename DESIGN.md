@@ -78,7 +78,7 @@ components:
     backgroundColor: "{colors.wall}"
     textColor: "{colors.ink}"
   callout-ring:
-    backgroundColor: "{colors.white}"
+    backgroundColor: "{colors.paper}"
     textColor: "{colors.sanguine}"
     rounded: "{rounded.ring}"
     size: "1.75rem"
@@ -213,7 +213,7 @@ Newsreader is the serif face. Use weight 300 for display headings and 400 for re
 
 - Buttons have square corners, a 1 px border in the main text colour and a height of at least 2.75 rem. Hover and expanded controls use inverted colours. The gallery switch uses a stone track with a paper fill and ink border for the pressed choice.
 - Primary links use a 1 px accent underline and an arrow in the text colour. Agenda rows use their row rule in place of the underline and share the same arrow. The arrow moves 0.25 em on hover.
-- Inline and jump links use 1 px underlines. Prose links use the text colour and quiet link lists use the surface rule. On hover, links use the surface accent.
+- Inline and jump links use 1 px underlines. Prose links use the text colour and quiet link lists use the surface rule. On hover, links use the surface accent. Underlined links on the wall use a 2 px underline on hover.
 - Navigation and artwork links have no default underline. Artwork titles gain a 1 px accent underline on hover.
 - Focus indicators use a 2 px outline in the main text colour with a 3 px offset. Sticky gallery links use a 2 px inner offset.
 
@@ -221,7 +221,7 @@ Newsreader is the serif face. Use weight 300 for display headings and 400 for re
 
 - The header is a band of wall with the logo, the five sections and the number of works of each technique.
 - The active desktop header link has a 1.5 px ink bar. Below 48 rem a "Menu" button opens the list. The active mobile link has a 2 px ink bar. Without JavaScript the list stays visible.
-- The oil gallery has a chapter navigation that stays in view. The current chapter has a 2 px sanguine underline.
+- The oil gallery has a chapter navigation that stays in view. The right edge fades when the tabs extend past it. The current chapter has a 2 px sanguine underline.
 
 ### Studio plan (home page)
 

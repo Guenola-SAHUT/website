@@ -41,7 +41,13 @@
   translate: 0 -4px;
 }
 
+/* Paper plates can show taller works within the same column. */
+.plates-paper .plate-image {
+  width: 100%;
+}
+
 .plates-paper .plate-image img {
+  width: min(100%, calc(24rem * var(--ratio, 1)));
   outline: 1px solid var(--surface-rule);
   box-shadow: none;
 }
@@ -451,19 +457,26 @@
   margin-inline: calc(50% - 50vw);
   padding-inline: calc(50vw - 50%);
   border-block: 1px solid var(--surface-rule);
-  background: color-mix(in srgb, var(--colour-paper) 90%, transparent);
+  background: rgb(255 255 255 / 0.90);
   backdrop-filter: blur(8px);
+}
+
+@supports (color: color-mix(in srgb, black, transparent)) {
+  .chapter-navigation {
+    background: color-mix(in srgb, var(--colour-paper) 90%, transparent);
+  }
 }
 
 .chapter-navigation ol {
   display: flex;
   gap: clamp(1.25rem, 2.5vw, 2.25rem);
   margin: 0;
-  padding: 0;
+  padding: 0 2.5rem 0 0;
   overflow-x: auto;
   list-style: none;
-  scrollbar-width: thin;
-  scrollbar-color: var(--surface-muted) transparent;
+  scrollbar-width: none;
+  /* The alpha mask fades the tabs into the paper background. */
+  mask-image: linear-gradient(to right, #000 calc(100% - 2.5rem), transparent);
 }
 
 .chapter-navigation a {

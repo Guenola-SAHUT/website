@@ -53,9 +53,10 @@
 /* The blank margin of the sheet fades into the page: the scan shows the edge of the paper.
    The drawing starts at 5 % of each side, so the fade does not touch it. */
 .plan-plate img {
+  /* The mask uses alpha only. */
   mask-image:
-    linear-gradient(to right, transparent, var(--colour-ink) 3%, var(--colour-ink) 97%, transparent),
-    linear-gradient(to bottom, transparent, var(--colour-ink) 3%, var(--colour-ink) 97%, transparent);
+    linear-gradient(to right, transparent, #000 3%, #000 97%, transparent),
+    linear-gradient(to bottom, transparent, #000 3%, #000 97%, transparent);
   mask-composite: intersect;
 }
 
@@ -523,7 +524,6 @@
   padding-block: clamp(1.5rem, 3.5vw, 3rem) clamp(0.75rem, 2vw, 1.5rem);
 }
 
-.creation.band-white,
 .creation.band-stone {
   padding-block: clamp(0.5rem, 2vw, 1.5rem) clamp(1.5rem, 3vw, 2.5rem);
 }
