@@ -30,16 +30,6 @@ interface HangOptions {
   maxGroup?: number;
 }
 
-// Every way to cut `count` works, in order, into groups of `maxGroup` works at most.
-function groupings(count: number, maxGroup: number): number[][] {
-  if (count === 0) return [[]];
-  const result: number[][] = [];
-  for (let size = 1; size <= Math.min(maxGroup, count); size += 1) {
-    for (const rest of groupings(count - size, maxGroup)) result.push([size, ...rest]);
-  }
-  return result;
-}
-
 function layout(ratios: number[], sizes: number[], gap: number, direction: HangOptions['direction']): HangLayout {
   const groups: number[][] = [];
   let index = 0;
@@ -81,16 +71,72 @@ function layout(ratios: number[], sizes: number[], gap: number, direction: HangO
   return { aspect: 1 / height, boxes };
 }
 
-// The grouping whose wall is closest to the wanted proportions, without very small works
-// beside very large ones.
-export function hang(ratios: number[], { aspect, gap, direction, maxGroup = 2 }: HangOptions): HangLayout {
+// A row contributes its height and a gap. A column contributes its width at the
+// wanted wall height and a gap. In either direction these contributions add up.
+function groupSpans(ratios: number[], { aspect, gap, direction, maxGroup = 2 }: HangOptions): number[][] {
+  return ratios.map((_, start) => {
+    let sum = 0;
+    return ratios.slice(start, start + maxGroup).map((ratio, index) => {
+      sum += direction === 'rows' ? ratio : 1 / ratio;
+      return gap + (direction === 'rows' ? 1 - index * gap : 1 / aspect - index * gap) / sum;
+    });
+  });
+}
+
+// For each group count, keep the partition with the smallest total squared
+// deviation from the mean span. Compare those partitions using their actual
+// wall proportions and the range of artwork sizes.
+export function hang(ratios: number[], options: HangOptions): HangLayout {
+  const { aspect, gap, direction, maxGroup = 2 } = options;
+  const count = ratios.length;
+  if (count === 0) return { aspect, boxes: [] };
+
+  const spans = groupSpans(ratios, options);
+  const targetSpan = (direction === 'rows' ? 1 / aspect : 1) + gap;
   let best: { score: number; layout: HangLayout } | undefined;
-  for (const sizes of groupings(ratios.length, maxGroup)) {
+
+  for (let groupCount = Math.ceil(count / maxGroup); groupCount <= count; groupCount += 1) {
+    // When the gaps alone take up the wall, more columns cannot fit.
+    if (direction === 'columns' && groupCount > 1 && (groupCount - 1) * gap >= 1) break;
+
+    const mean = targetSpan / groupCount;
+    const steps: number[][] = [];
+    let costs = Array<number>(count + 1).fill(Infinity);
+    costs[0] = 0;
+
+    for (let group = 1; group <= groupCount; group += 1) {
+      const next = Array<number>(count + 1).fill(Infinity);
+      const sizes = Array<number>(count + 1).fill(0);
+      const remaining = groupCount - group;
+      const firstEnd = Math.max(group, count - remaining * maxGroup);
+      const lastEnd = Math.min(group * maxGroup, count - remaining);
+      for (let end = firstEnd; end <= lastEnd; end += 1) {
+        for (let size = 1; size <= Math.min(end, maxGroup); size += 1) {
+          const start = end - size;
+          const cost = costs[start] + (spans[start][size - 1] - mean) ** 2;
+          if (cost < next[end]) {
+            next[end] = cost;
+            sizes[end] = size;
+          }
+        }
+      }
+      steps.push(sizes);
+      costs = next;
+    }
+
+    let end = count;
+    const sizes = steps.reverse().map((step) => {
+      const size = step[end];
+      end -= size;
+      return size;
+    }).reverse();
     const candidate = layout(ratios, sizes, gap, direction);
+    if (candidate.boxes.some(({ width }) => width <= 0)) continue;
     const areas = candidate.boxes.map(({ width }, index) => width * width / ratios[index]);
     const score = Math.abs(Math.log(candidate.aspect / aspect))
       + 0.12 * Math.log(Math.max(...areas) / Math.min(...areas));
     if (!best || score < best.score) best = { score, layout: candidate };
   }
-  return best?.layout ?? { aspect, boxes: [] };
+
+  return best?.layout ?? layout(ratios, ratios.map(() => 1), gap, 'rows');
 }
