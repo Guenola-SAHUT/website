@@ -1,3 +1,5 @@
+import { parisDate } from './paris-date';
+
 interface Session {
   dates: [string, ...string[]];
   endDate?: string;
@@ -13,15 +15,7 @@ interface Workshop {
   sessions: Session[];
 }
 
-const todayParts = new Intl.DateTimeFormat('fr-FR', {
-  timeZone: 'Europe/Paris',
-  year: 'numeric',
-  month: '2-digit',
-  day: '2-digit',
-}).formatToParts(new Date());
-const today = ['year', 'month', 'day'].map((type) =>
-  todayParts.find((part) => part.type === type)!.value,
-).join('-');
+const today = parisDate();
 const frenchDate = new Intl.DateTimeFormat('fr-FR', { timeZone: 'UTC', dateStyle: 'long' });
 const frenchList = new Intl.ListFormat('fr-FR');
 const frenchMonthAndYear = new Intl.DateTimeFormat('fr-FR', { timeZone: 'UTC', month: 'long', year: 'numeric' });

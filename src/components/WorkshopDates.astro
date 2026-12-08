@@ -1,0 +1,16 @@
+<script>
+  import { parisDate } from '../utilities/paris-date';
+
+  const today = parisDate();
+  for (const element of document.querySelectorAll<HTMLElement>('[data-session-end]')) {
+    if (element.dataset.sessionEnd) element.hidden = element.dataset.sessionEnd < today;
+  }
+
+  for (const group of document.querySelectorAll<HTMLElement>('[data-session-group]')) {
+    group.hidden = !group.querySelector('[data-session-end]:not([hidden])');
+    const empty = group.nextElementSibling;
+    if (empty instanceof HTMLElement && empty.hasAttribute('data-session-empty')) {
+      empty.hidden = !group.hidden;
+    }
+  }
+</script>

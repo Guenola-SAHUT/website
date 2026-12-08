@@ -580,3 +580,12 @@
     gap: clamp(2.5rem, 5vw, 5rem);
   }
 }
+
+.creation-workshop .agenda-list {
+  margin-block-start: 0.75rem;
+}
+
+.plan-card-sessions > :nth-child(n + 2 of :not([hidden])),
+.creation-workshop .agenda-list > :nth-child(n + 5 of :not([hidden])) {
+  display: none;
+}

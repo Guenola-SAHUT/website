@@ -4,6 +4,7 @@ import ArtworkPicture from './ArtworkPicture.astro';
 import Contact from './Contact.astro';
 import Hang from './Hang.astro';
 import Vignette from './Vignette.astro';
+import WorkshopDates from './WorkshopDates.astro';
 import studio from '../assets/atelier/atelier.jpg';
 import plan from '../assets/atelier/plan-atelier.jpg';
 import entrance from '../assets/atelier/plan/entree.jpg';
@@ -32,7 +33,6 @@ const countLabel = (number: number) => `${number} ${number > 1 ? 'œuvres' : 'œ
 const sessions = upcomingWorkshops
   .flatMap(({ identifier, sessions }) => sessions.map((session) => ({ ...session, identifier })))
   .sort((first, second) => first.startDate.localeCompare(second.startDate));
-const nextSession = sessions[0];
 const watercolourSeries = ['portraits-de-maison', 'portraits-de-vie', 'villes-et-paysages'];
 
 // The places of the studio plan. `place` is the handwritten label of the drawing.
@@ -70,7 +70,7 @@ const places = [
     x: 0.432, y: 0.268, card: 'below',
     vignette: centralTable,
     photograph: palette,
-    more: nextSession && `Prochaine session : ${nextSession.label.charAt(0).toLowerCase()}${nextSession.label.slice(1)}`,
+    showSession: true,
   },
   {
     place: 'Entrée',
@@ -115,7 +115,7 @@ const planSizes = '(min-width: 62rem) min(100svh - 10rem, 100vw - 32rem, 58rem),
       </figure>
       <nav class="plan-key" aria-label="Plan de l’atelier">
         <ol role="list">
-          {places.map(({ place, detail, href, x, y, card, vignette, work, photograph, more }, index) => (
+          {places.map(({ place, detail, href, x, y, card, vignette, work, photograph, more, showSession }, index) => (
             <li style={`--x: ${x}; --y: ${y}; --order: ${index}`}>
               <a href={href}>
                 <span class="plan-vignette">
@@ -140,6 +140,15 @@ const planSizes = '(min-width: 62rem) min(100svh - 10rem, 100vw - 32rem, 58rem),
                   )}
                   <span class="plan-card-title">{work ? <em>{work.data.title}</em> : detail}</span>
                   {(work || more) && <span class="plan-card-detail">{work ? detail : more}</span>}
+                  {showSession && sessions.length > 0 && (
+                    <span class="plan-card-sessions">
+                      {sessions.map(({ label, endDate }) => (
+                        <span class="plan-card-detail" data-session-end={endDate}>
+                          Prochaine session : {label.charAt(0).toLowerCase() + label.slice(1)}
+                        </span>
+                      ))}
+                    </span>
+                  )}
                 </span>
               </a>
             </li>
@@ -238,15 +247,17 @@ const planSizes = '(min-width: 62rem) min(100svh - 10rem, 100vw - 32rem, 58rem),
         <Vignette name="grande-table-centrale" width={17} class="creation-vignette" />
         <div class="creation-text">
           <h3><a href={sitePath('/stages')}>Stages</a></h3>
-          {nextSession && <p class="creation-count">Prochaines dates</p>}
+          {sessions.length > 0 && (
+            <div data-session-group>
+              <p class="creation-count">Prochaines dates</p>
+              <ul class="agenda-list" role="list">
+                {sessions.map(({ identifier, label, endDate }) => (
+                  <li data-session-end={endDate}><a href={`${sitePath('/stages')}#${identifier}`}>{label}</a></li>
+                ))}
+              </ul>
+            </div>
+          )}
         </div>
-        {sessions.length > 0 && (
-          <ul class="agenda-list" role="list">
-            {sessions.slice(0, 4).map(({ identifier, label }) => (
-              <li><a href={`${sitePath('/stages')}#${identifier}`}>{label}</a></li>
-            ))}
-          </ul>
-        )}
         <p class="creation-action"><a class="arrow-link" href={sitePath('/stages')}>Voir les stages</a></p>
       </div>
     </div>
@@ -254,3 +265,5 @@ const planSizes = '(min-width: 62rem) min(100svh - 10rem, 100vw - 32rem, 58rem),
 </section>
 
 <Contact subject="Prise de contact" follow />
+
+{sessions.length > 0 && <WorkshopDates />}

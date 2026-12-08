@@ -1,5 +1,6 @@
 ---
 import { Picture } from 'astro:assets';
+import WorkshopDates from './WorkshopDates.astro';
 import Vignette from './Vignette.astro';
 import watercolourTable from '../assets/atelier/stages/table-aquarelle.jpg';
 import stillLife from '../assets/atelier/stages/nature-morte.jpg';
@@ -30,7 +31,7 @@ const sizes = '(min-width: 56rem) min(38vw, 34rem), calc(100vw - 2 * clamp(1rem,
 <section class="agenda" aria-labelledby="agenda-des-stages">
   <h2 id="agenda-des-stages">Agenda des stages</h2>
   {agenda.length > 0 && (
-    <div id="prochaines-sessions" class="agenda-content">
+    <div id="prochaines-sessions" class="agenda-content" data-session-group>
       <div class="agenda-text">
         <p>Vous souhaitez rejoindre une session&nbsp;?</p>
         <p>Découvrez les prochaines dates pour mes ateliers d’aquarelle et de peinture à l’huile. Trouvez le créneau qui vous inspire et réservez votre moment d’évasion.</p>
@@ -42,7 +43,7 @@ const sizes = '(min-width: 56rem) min(38vw, 34rem), calc(100vw - 2 * clamp(1rem,
       </ul>
     </div>
   )}
-  <p id="aucune-session" hidden={agenda.length > 0}>Aucune session prévue pour le moment.</p>
+  <p id="aucune-session" data-session-empty hidden={agenda.length > 0}>Aucune session prévue pour le moment.</p>
 </section>
 
 <div class="workshops">
@@ -70,7 +71,7 @@ const sizes = '(min-width: 56rem) min(38vw, 34rem), calc(100vw - 2 * clamp(1rem,
           <dd>{practicalInformation}</dd>
         </div>
         {sessions.length > 0 && (
-          <div>
+          <div data-session-group>
             <dt>Prochaines dates</dt>
             <dd>
               <ul class="workshop-dates" role="list">
@@ -92,33 +93,4 @@ const sizes = '(min-width: 56rem) min(38vw, 34rem), calc(100vw - 2 * clamp(1rem,
 ))}
 </div>
 
-{agenda.length > 0 && (
-  <script is:inline>
-    (() => {
-      const parts = new Intl.DateTimeFormat('fr-FR', {
-        timeZone: 'Europe/Paris',
-        year: 'numeric',
-        month: '2-digit',
-        day: '2-digit',
-      }).formatToParts(new Date());
-      const today = ['year', 'month', 'day'].map((type) =>
-        parts.find((part) => part.type === type).value,
-      ).join('-');
-
-      for (const element of document.querySelectorAll('[data-session-end]')) {
-        element.hidden = element.dataset.sessionEnd < today;
-      }
-
-      // A workshop without any remaining date does not show the heading of the dates.
-      for (const dates of document.querySelectorAll('.workshop-dates')) {
-        dates.closest('div').hidden = !dates.querySelector('li:not([hidden])');
-      }
-
-      const agenda = document.getElementById('prochaines-sessions');
-      if (!agenda.querySelector('[data-session-end]:not([hidden])')) {
-        agenda.hidden = true;
-        document.getElementById('aucune-session').hidden = false;
-      }
-    })();
-  </script>
-)}
+{agenda.length > 0 && <WorkshopDates />}
