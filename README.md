@@ -55,7 +55,12 @@ For unvalidated entries, the development server with a preview origin checks the
 - In [huile/index.md](src/content/pages/huile/index.md), edit `wall` for the wall on `/huile`. Only this page reads `wall`.
 - The other pages ignore `wall`, `walls` and `planCardWorks`.
 
-List the catalogue identifiers in order of preference. Each identifier is the name of the catalogue file without its extension. Every identifier must exist in the catalogue and have the technique of its key (`wall` expects oils): an unknown identifier, an identifier of the wrong technique or a duplicate in the same list fails the build and names the page file, the key and the identifier. The technique check covers draft (unvalidated) catalogue entries too.
+List the catalogue identifiers in order of preference. Each identifier is the name of the catalogue file without its extension. Every identifier must exist in the catalogue and have the technique of its key (`wall` expects oils): an unknown identifier, an identifier of the wrong technique or a duplicate in the same list fails the build and names the page file, the key and the identifier. The technique check covers well-formed draft entries. A draft that cannot be parsed has no technique check.
+
+The build also fails in these cases:
+
+- The home page file `src/content/pages/accueil.md` is missing.
+- Two catalogue files parse successfully and have the same basename, even in different directories or without images.
 
 Each wall uses the available works of its list in list order, up to 7 oils, 6 watercolours and 6 sanguine drawings on the home page, and 5 oils on `/huile`; identifiers beyond that count are not shown. The wall then uses other available works of the same technique when needed. Each plan card uses the first available work of its list; when no listed work of a card is available, the card uses the first work of that technique in catalogue order.
 

@@ -36,27 +36,33 @@ export async function readCatalogue(root: string) {
   return { repository, files };
 }
 
-// Returns the technique of each catalogue entry, by identifier. Entries that cannot be read or
-// parsed are skipped here; the artwork loader reports them. Two files with the same basename
-// would share the same artwork slug: like the artwork loader, fail and name both files.
+// Returns catalogue techniques by identifier. The artwork loader reports entries that cannot be
+// read or parsed. Selection uses the basename even for entries without images, so two parsed
+// files with the same basename cause an error that names both files.
 export async function catalogueTechniques(files: string[]) {
   const techniques = new Map<string, string>();
   const filesByIdentifier = new Map<string, string>();
   for (const file of files) {
+    let technique: unknown;
+    try {
+      const document = parseDocument(await readFile(file, 'utf8'));
+      if (document.errors.length > 0) continue;
+      const data: unknown = document.toJS();
+      technique = typeof data === 'object' && data !== null && 'technique' in data
+        ? data.technique
+        : undefined;
+    } catch {
+      // The artwork loader reports entries that cannot be read or decoded.
+      continue;
+    }
+
     const identifier = basename(file, '.yaml');
     const previous = filesByIdentifier.get(identifier);
     if (previous !== undefined) {
       throw new Error(`Duplicate artwork slug: ${identifier} in both ${previous} and ${file}.`);
     }
     filesByIdentifier.set(identifier, file);
-    try {
-      const document = parseDocument(await readFile(file, 'utf8'));
-      if (document.errors.length > 0) continue;
-      const technique = document.get('technique');
-      if (typeof technique === 'string') techniques.set(identifier, technique);
-    } catch {
-      // Unreadable entry: the artwork loader reports it.
-    }
+    if (typeof technique === 'string') techniques.set(identifier, technique);
   }
   return techniques;
 }
