@@ -21,7 +21,8 @@ output="${2:-$(dirname "$0")/../src/assets/atelier/plan/vignettes}"
 side=880
 mkdir -p "$output"
 
-# vignette <name> <x0> <y0> <x1> <y1> <polygon: "x,y x,y ...">
+# vignette <name> <x0> <y0> <x1> <y1> <polygon: "x,y x,y ..."> [blur] [white level, in %]
+# The white level is the brightness of the paper in the rectangle. The default is 97.5.
 vignette() {
   name="$1"
   geometry=$(awk -v x0="$2" -v y0="$3" -v x1="$4" -v y1="$5" -v scan=8226 'BEGIN {
@@ -34,7 +35,7 @@ vignette() {
   height=${size#* }
   points=$(echo "$6" | awk -v width="$width" -v height="$height" '{
     for (i = 1; i <= NF; i += 1) { split($i, p, ","); printf "%d,%d ", p[1] * width, p[2] * height } }')
-  magick "$scan" -crop "$geometry" +repage -resize "${width}x${height}!" -level 0%,97.5% \
+  magick "$scan" -crop "$geometry" +repage -resize "${width}x${height}!" -level 0%,"${8:-97.5}"% \
     \( -size "${width}x${height}" xc:black -fill white -draw "polygon $points" -blur 0x"${7:-12}" \) \
     -alpha off -compose CopyOpacity -composite -background white -alpha remove -alpha off \
     -strip -interlace JPEG -sampling-factor 4:2:0 -quality 84 "$output/$name.jpg"
@@ -48,7 +49,7 @@ vignette peintures-a-l-huile .635 .19 .86 .345 \
   '0,.02 .39,.02 .435,.49 .66,.50 .70,.57 1,.57 1,1 .41,1 .37,.79 0,.75'
 vignette chevalet-de-plein-air .222 .21 .40 .395 \
   '.44,0 .88,0 .90,.24 1,.27 1,1 .2,1 .2,.80 .10,.64 0,.63 0,.42 .42,.40'
-vignette une-lampe-botte .235 .615 .335 .80 "$inset"
+vignette une-lampe-botte .235 .615 .335 .80 '.03,.03 .97,.03 .97,.91 .88,.95 .03,.95' 12 94
 vignette la-douche-de-peinture .635 .533 .745 .70 \
   '.03,.03 .97,.03 .97,.80 .86,.84 .86,.97 .03,.97'
 vignette rangement-des-couleurs .645 .34 .835 .52 \
