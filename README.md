@@ -55,11 +55,11 @@ For unvalidated entries, the development server with a preview origin checks the
 - In [huile/index.md](src/content/pages/huile/index.md), edit `wall` for the wall on `/huile`. Only this page reads `wall`.
 - The other pages ignore `wall`, `walls` and `planCardWorks`.
 
-List the catalogue identifiers in order of preference. Each identifier is the name of the catalogue file without its extension. Every identifier must exist in the catalogue and have the technique of its key (`wall` expects oils): an unknown identifier, an identifier of the wrong technique or a duplicate in the same list fails the build and names the page file, the key and the identifier.
+List the catalogue identifiers in order of preference. Each identifier is the name of the catalogue file without its extension. Every identifier must exist in the catalogue and have the technique of its key (`wall` expects oils): an unknown identifier, an identifier of the wrong technique or a duplicate in the same list fails the build and names the page file, the key and the identifier. The technique check covers draft (unvalidated) catalogue entries too.
 
 Each wall uses the available works of its list in list order, up to 7 oils, 6 watercolours and 6 sanguine drawings on the home page, and 5 oils on `/huile`; identifiers beyond that count are not shown. The wall then uses other available works of the same technique when needed. Each plan card uses the first available work of its list; when no listed work of a card is available, the card uses the first work of that technique in catalogue order.
 
-Production skips unvalidated works. A preview can use them when a preview image is available.
+Production skips unvalidated works. A preview can use them when a preview image is available. A malformed draft catalogue entry is skipped with a warning, while a malformed published entry fails the build.
 
 ## Deployment and indexing
 
@@ -71,7 +71,7 @@ Set the Actions repository variable `WEBSITE_ORIGIN` to `https://www.guenola-sah
 
 The site uses the original logo and icon of 2019 from the [identite](https://github.com/Guenola-SAHUT/identite) repository (`originale/`), and the brand colour `#88A2AA`.
 
-The art direction is "the studio of an architect-painter". The pages are on white watercolour paper. The brand colour is a wall of the studio: the header, the surface behind an oil painting and the contact band use it, with the white logo as it was designed. One accent, the red of the sanguine drawings, marks the numbers and the current item. Bands across the page alternate the surfaces: paper, white, the wall colour and clay, a wash of the sanguine red. A work is always shown whole, with a label (title, technique and dimensions). [DESIGN.md](DESIGN.md) describes the design rules. [PRODUCT.md](PRODUCT.md) holds the product facts.
+The art direction is "the studio of an architect-painter". The pages are on white watercolour paper. The brand colour is a wall of the studio: the header, the surface behind an oil painting and the contact band use it, with the white logo as it was designed. One accent, the red of the sanguine drawings, marks the numbers and the current item. Bands across the page use white paper, stone and the wall colour. A work is always shown whole, with a label (title, technique and dimensions). [DESIGN.md](DESIGN.md) describes the design rules. [PRODUCT.md](PRODUCT.md) holds the product facts.
 
 - Styles: `src/styles/website.css` holds the colour, font and spacing variables, the contrast ratio of every text and background pair, and the parts that every page uses. `home.css`, `gallery.css`, `artwork.css` and `pages.css` hold the styles of the pages.
 - Fonts: Newsreader (titles and titles of works; variable font with optical sizes) and Lato (text and labels, and the typeface of the logo). Both are under the SIL Open Font License 1.1. `public/fonts/` holds only the files in use, in WOFF2, with the licence files.
