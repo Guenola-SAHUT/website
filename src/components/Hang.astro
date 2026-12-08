@@ -14,6 +14,12 @@ interface Props {
   // Wanted proportions of the wall (width / height) from 48 rem, and below.
   aspect?: number;
   narrowAspect?: number;
+  // From 48 rem: `columns` stacks works for a salon hang, `rows` sets them side by side in
+  // rows that fill the width. `maxGroup` is the largest number of works in a column or a row.
+  direction?: 'columns' | 'rows';
+  maxGroup?: number;
+  // Show the dimensions of each work after its title.
+  dimensions?: boolean;
   // Width of the wall from 48 rem, as in the HTML `sizes` attribute.
   width?: string;
   // Load the images at once: only for a wall in the first viewport.
@@ -22,12 +28,14 @@ interface Props {
 
 const {
   works, tone, aspect = 2.3, narrowAspect = 0.62, eager = false,
+  direction = 'columns', maxGroup = 2, dimensions = false,
   width = 'min(100vw - 2 * clamp(1rem, 4vw, 3.25rem), 88rem)',
 } = Astro.props;
 const ratios = works.map(({ data: { image } }) => image.width / image.height);
-const wide = hang(ratios, { aspect, gap: 0.012, direction: 'columns' });
+const wide = hang(ratios, { aspect, gap: 0.012, direction, maxGroup });
 const narrow = hang(ratios, { aspect: narrowAspect, gap: 0.03, direction: 'rows' });
 const fraction = (value: number) => value.toFixed(5);
+const format = new Intl.NumberFormat('fr');
 ---
 
 {works.length > 0 && (
@@ -47,7 +55,12 @@ const fraction = (value: number) => value.toFixed(5);
             decorative
           />
         </span>
-        <span class="hang-title">{work.data.title}</span>
+        <span class="hang-title">
+          {work.data.title}
+          {dimensions && work.data.size_cm && (
+            <span class="hang-size">{format.format(work.data.size_cm[0])} x {format.format(work.data.size_cm[1])}&nbsp;cm</span>
+          )}
+        </span>
       </a>
     ))}
   </div>
