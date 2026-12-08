@@ -682,10 +682,13 @@
   .prose-chapter:first-child .about-photograph {
     grid-column: 8 / -1;
     grid-row: 1 / span 2;
+    width: min(100%, 28rem);
   }
 
   .prose-chapter:nth-child(2) .about-photograph {
-    grid-column: 1 / span 5;
+    grid-column: 2 / span 4;
+    justify-self: end;
+    width: min(100%, 16rem);
   }
 
   .prose-chapter:nth-child(2) .prose-chapter-text {
@@ -695,6 +698,7 @@
   .prose-chapter:nth-child(3) .about-photograph {
     grid-column: 8 / -1;
     grid-row: 1 / span 2;
+    width: min(100%, 30rem);
   }
 
   .prose-chapter:nth-child(3) .prose-chapter-text {

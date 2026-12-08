@@ -19,9 +19,9 @@ interface Props {
 
 const { name, eager = false } = Astro.props;
 const { src, alt } = photographs[name];
-// From 62 rem a photograph takes five twelfths of the page, 32 rem at most. Below, it takes
-// the content width.
-const sizes = '(min-width: 62rem) min(38vw, 32rem), calc(100vw - 2 * clamp(1rem, 4vw, 3.25rem))';
+// The portrait in the second chapter sits beside a short block of text.
+const wideSize = { garden: 'min(38vw, 28rem)', outdoors: '16rem', brittany: 'min(38vw, 30rem)' }[name];
+const sizes = `(min-width: 62rem) ${wideSize}, calc(100vw - 2 * clamp(1rem, 4vw, 3.25rem))`;
 ---
 
 <figure class:list={['about-photograph', `about-photograph-${name}`]}>
