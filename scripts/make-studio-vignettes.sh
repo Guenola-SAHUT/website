@@ -17,7 +17,8 @@ set -eu
 
 scan="$1"
 output="${2:-$(dirname "$0")/../src/assets/atelier/plan/vignettes}"
-# Longest side of a vignette, in pixels: twice its largest displayed size.
+# Longest side of a vignette, in pixels: twice its largest displayed size. A rectangle
+# of the scan that is smaller keeps its own size: an enlarged drawing looks soft.
 side=880
 mkdir -p "$output"
 
@@ -27,14 +28,17 @@ vignette() {
   name="$1"
   geometry=$(awk -v x0="$2" -v y0="$3" -v x1="$4" -v y1="$5" -v scan=8226 'BEGIN {
     printf "%dx%d+%d+%d", (x1 - x0) * scan, (y1 - y0) * scan, x0 * scan, y0 * scan }')
-  size=$(awk -v x0="$2" -v y0="$3" -v x1="$4" -v y1="$5" -v side="$side" 'BEGIN {
+  size=$(awk -v x0="$2" -v y0="$3" -v x1="$4" -v y1="$5" -v side="$side" -v scan=8226 'BEGIN {
     width = x1 - x0; height = y1 - y0
+    longest = (width > height ? width : height) * scan
+    if (longest < side) side = longest
     if (width > height) printf "%d %d", side, side * height / width
     else printf "%d %d", side * width / height, side }')
   width=${size% *}
   height=${size#* }
   points=$(echo "$6" | awk -v width="$width" -v height="$height" '{
     for (i = 1; i <= NF; i += 1) { split($i, p, ","); printf "%d,%d ", p[1] * width, p[2] * height } }')
+  # The mask below has the same size as the resized rectangle.
   magick "$scan" -crop "$geometry" +repage -resize "${width}x${height}!" -level 0%,"${8:-97.5}"% \
     \( -size "${width}x${height}" xc:black -fill white -draw "polygon $points" -blur 0x"${7:-12}" \) \
     -alpha off -compose CopyOpacity -composite -background white -alpha remove -alpha off \

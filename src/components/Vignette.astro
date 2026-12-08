@@ -37,6 +37,7 @@ interface Props {
   name: keyof typeof vignettes;
   // Largest displayed width, in rem. The height follows the proportions of the drawing.
   width?: number;
+  mobileWidth?: number;
   // `sheet`: a straight white mat for a vignette on the wall. By default the paper
   // of the drawing takes the colour of the surface below it.
   sheet?: boolean;
@@ -47,7 +48,7 @@ interface Props {
   class?: string;
 }
 
-const { name, width = 14, sheet = false, alt = '', eager = false, class: className } = Astro.props;
+const { name, width = 14, mobileWidth, sheet = false, alt = '', eager = false, class: className } = Astro.props;
 const source = vignettes[name];
 const pixels = width * 16;
 ---
@@ -60,7 +61,7 @@ const pixels = width * 16;
     src={source}
     formats={['avif', 'webp']}
     widths={[pixels, pixels * 2].map((value) => Math.min(Math.round(value), source.width))}
-    sizes={`${width}rem`}
+    sizes={mobileWidth ? `(max-width: 47.999rem) ${mobileWidth}rem, ${width}rem` : `${width}rem`}
     {alt}
     loading={eager ? 'eager' : 'lazy'}
   />
