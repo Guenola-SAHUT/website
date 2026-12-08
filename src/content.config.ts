@@ -13,26 +13,26 @@ const pageFiles = glob({
 
 // A list of catalogue identifiers, without duplicates. Astro reports the entry of the page in
 // the error, and the key of the list is the path of the issue.
-const identifierList = z.array(catalogueIdentifier).superRefine((identifiers, context) => {
+const identifierList = (key: string) => z.array(catalogueIdentifier).superRefine((identifiers, context) => {
   const seen = new Set<string>();
   for (const identifier of identifiers) {
     if (seen.has(identifier)) {
-      context.addIssue({ code: 'custom', message: `Duplicate artwork identifier "${identifier}" in the same list.` });
+      context.addIssue({ code: 'custom', message: `Duplicate artwork identifier "${identifier}" for "${key}".` });
     }
     seen.add(identifier);
   }
 });
 
-const worksByTechnique = z.object({
-  huile: identifierList.optional(),
-  aquarelle: identifierList.optional(),
-  sanguine: identifierList.optional(),
+const worksByTechnique = (prefix: string) => z.object({
+  huile: identifierList(`${prefix}.huile`).optional(),
+  aquarelle: identifierList(`${prefix}.aquarelle`).optional(),
+  sanguine: identifierList(`${prefix}.sanguine`).optional(),
 });
 
 const selectedWorks = z.object({
-  wall: identifierList.optional(),
-  walls: worksByTechnique.optional(),
-  planCardWorks: worksByTechnique.optional(),
+  wall: identifierList('wall').optional(),
+  walls: worksByTechnique('walls').optional(),
+  planCardWorks: worksByTechnique('planCardWorks').optional(),
 });
 
 const pages = defineCollection({
@@ -40,6 +40,11 @@ const pages = defineCollection({
     ...pageFiles,
     async load(context) {
       await pageFiles.load(context);
+      // The home page reads "walls" and "planCardWorks" from the "accueil" entry: fail the
+      // build when the page is absent, instead of building a site without a home page.
+      if (!context.store.has('accueil')) {
+        throw new Error('Missing home page src/content/pages/accueil.md: the home page reads "walls" and "planCardWorks" from it.');
+      }
       const { files } = await readCatalogue(fileURLToPath(context.config.root));
       const identifiers = new Set(files.map((file) => basename(file, '.yaml')));
       const techniques = await catalogueTechniques(files);
