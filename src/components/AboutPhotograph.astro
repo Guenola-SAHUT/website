@@ -1,31 +1,29 @@
 ---
-// Photographs of the artist at work. The first one opens the page "À propos".
-// The two others go beside the text.
+// One photograph of the artist at work, for the page "À propos".
 import { Picture } from 'astro:assets';
 import garden from '../assets/atelier/guenola-au-jardin.jpg';
 import brittany from '../assets/atelier/guenola-en-bretagne.jpg';
 import outdoors from '../assets/atelier/guenola-sur-le-motif.jpg';
 
+const photographs = {
+  garden: { src: garden, alt: 'Guénola Sahut devant son chevalet, palette à la main, dans un jardin.' },
+  brittany: { src: brittany, alt: 'Guénola Sahut de profil, peignant un paysage sur un chevalet de campagne.' },
+  outdoors: { src: outdoors, alt: 'Guénola Sahut assise dans le coffre ouvert de sa voiture, son chevalet posé devant elle dans un champ.' },
+};
+
 interface Props {
-  part: 'first' | 'others';
+  name: keyof typeof photographs;
+  // Load the photograph at once: only for the photograph of the first viewport.
+  eager?: boolean;
 }
 
-const { part } = Astro.props;
-const photographs = part === 'first'
-  ? [{ src: garden, alt: 'Guénola Sahut devant son chevalet, palette à la main, dans un jardin.' }]
-  : [
-    { src: brittany, alt: 'Guénola Sahut de profil, peignant un paysage sur un chevalet de campagne.' },
-    { src: outdoors, alt: 'Guénola Sahut assise dans le coffre ouvert de sa voiture, son chevalet posé devant elle dans un champ.' },
-  ];
-// From 62 rem a photograph takes the side column, 24 rem at most. Below, the first one takes
-// the content width and the two others share it.
-const sizes = part === 'first'
-  ? '(min-width: 62rem) min(34vw, 24rem), calc(100vw - 2 * clamp(1rem, 4vw, 3.25rem))'
-  : '(min-width: 62rem) min(24vw, 16rem), calc((100vw - 2 * clamp(1rem, 4vw, 3.25rem) - 1rem) / 2)';
+const { name, eager = false } = Astro.props;
+const { src, alt } = photographs[name];
+// From 62 rem a photograph takes five twelfths of the page, 32 rem at most. Below, it takes
+// the content width.
+const sizes = '(min-width: 62rem) min(38vw, 32rem), calc(100vw - 2 * clamp(1rem, 4vw, 3.25rem))';
 ---
 
-{photographs.map(({ src, alt }) => (
-  <figure class="about-photograph">
-    <Picture {src} {alt} formats={['avif', 'webp']} widths={[320, 480, 800, 1200]} {sizes} loading={part === 'first' ? 'eager' : 'lazy'} />
-  </figure>
-))}
+<figure class:list={['about-photograph', `about-photograph-${name}`]}>
+  <Picture {src} {alt} formats={['avif', 'webp']} widths={[320, 480, 800, 1200]} {sizes} loading={eager ? 'eager' : 'lazy'} fetchpriority={eager ? 'high' : undefined} />
+</figure>

@@ -1,5 +1,6 @@
 ---
 import { Picture } from 'astro:assets';
+import Vignette from './Vignette.astro';
 import watercolourTable from '../assets/atelier/stages/table-aquarelle.jpg';
 import stillLife from '../assets/atelier/stages/nature-morte.jpg';
 import { upcomingWorkshops } from '../utilities/workshops';
@@ -80,10 +81,12 @@ const sizes = '(min-width: 56rem) min(38vw, 34rem), calc(100vw - 2 * clamp(1rem,
         )}
       </dl>
     </div>
-    {photograph && (
+    {photograph ? (
       <figure class="workshop-photograph">
         <Picture {...photograph} formats={['avif', 'webp']} widths={[480, 800, 1200, 1920]} {sizes} loading="lazy" />
       </figure>
+    ) : (
+      <Vignette name="chevalet-de-plein-air" width={17} class="workshop-vignette" />
     )}
   </section>
 ))}

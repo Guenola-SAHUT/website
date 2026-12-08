@@ -1,14 +1,18 @@
 ---
+import Vignette from '../components/Vignette.astro';
 import Website from '../layouts/Website.astro';
 import { sitePath } from '../utilities/deployment.mjs';
 ---
 
 <Website title="Page introuvable" description="Cette page est introuvable." noIndex layout="full">
   <div class="not-found wall">
-    <div class="container">
-      <h1 class="page-title">Page introuvable</h1>
-      <p>Cette page est introuvable.</p>
-      <p><a class="arrow-link" href={sitePath('/')}>Retour à l’accueil</a></p>
+    <div class="container not-found-content">
+      <div>
+        <h1 class="page-title">Page introuvable</h1>
+        <p>Cette page est introuvable.</p>
+        <p><a class="arrow-link" href={sitePath('/')}>Retour à l’accueil</a></p>
+      </div>
+      <Vignette name="enseigne-atelier" width={15} sheet eager />
     </div>
   </div>
 </Website>

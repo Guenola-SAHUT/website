@@ -1,4 +1,5 @@
 ---
+import Vignette from './Vignette.astro';
 import { contactEmail, contactTelephone, contactTelephoneLink } from '../utilities/contact';
 
 interface Props {
@@ -33,5 +34,6 @@ const emailLink = `mailto:${contactEmail}?subject=${encodeURIComponent(subject)}
         </span>
       )}
     </address>
+    <Vignette name="coin-ordinateur" width={12} sheet class="contact-vignette" />
   </div>
 </section>

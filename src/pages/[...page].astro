@@ -11,9 +11,11 @@ import Prose from '../components/Prose.astro';
 import Workshops from '../components/Workshops.astro';
 import Gallery from '../components/Gallery.astro';
 import SeriesLinks from '../components/SeriesLinks.astro';
-import AboutPhotos from '../components/AboutPhotos.astro';
+import AboutPhotograph from '../components/AboutPhotograph.astro';
+import Hang from '../components/Hang.astro';
+import Vignette from '../components/Vignette.astro';
 import Website from '../layouts/Website.astro';
-import { getArtwork, pickWork, seriesName, seriesPath, techniqueNames, type Artwork, type Technique } from '../utilities/artwork';
+import { getArtwork, pickWorks, seriesName, seriesPath, techniqueNames, type Artwork, type Technique } from '../utilities/artwork';
 import { sitePath } from '../utilities/deployment.mjs';
 import { homeWorks } from '../utilities/home';
 import { pagePath } from '../utilities/pages';
@@ -115,29 +117,33 @@ function excerpt(body: string | undefined) {
   return line?.replace(/^>\s*/, '');
 }
 const pages = await getCollection('pages');
-const watercolourCards: Card[] = entry?.id === 'aquarelle/index'
-  ? [
-    ...watercolourPages.map((name) => ({
-      title: seriesName(name),
-      href: sitePath(`/aquarelle/${name}`),
-      excerpt: excerpt(pages.find(({ id }) => id === `aquarelle/${name}`)?.body),
-      work: works.find((work) => work.data.series === name),
-      count: works.filter((work) => work.data.series === name).length || undefined,
-    })),
-    ...[...new Set(works.map((work) => work.data.series))]
-      .filter((name) => name !== 'aquarelle' && !watercolourPages.includes(name))
-      .sort((first, second) => seriesName(first).localeCompare(seriesName(second), 'fr'))
-      .map((name) => ({
-        title: seriesName(name),
-        href: sitePath(seriesPath('aquarelle', name)),
-        work: works.find((work) => work.data.series === name),
-        count: works.filter((work) => work.data.series === name).length,
-      })),
-  ]
-  : [];
+const watercolourOverview = entry?.id === 'aquarelle/index';
+// The watercolour overview: one band for each commission series, with the first works of
+// the series, then one card for each other series.
+const watercolourBands = !watercolourOverview ? [] : watercolourPages.map((name) => {
+  const seriesWorks = works.filter((work) => work.data.series === name);
+  return {
+    name,
+    title: seriesName(name),
+    href: sitePath(`/aquarelle/${name}`),
+    excerpt: excerpt(pages.find(({ id }) => id === `aquarelle/${name}`)?.body),
+    works: seriesWorks.slice(0, 5),
+    count: seriesWorks.length,
+  };
+});
+const watercolourCards: Card[] = !watercolourOverview ? [] : [...new Set(works.map((work) => work.data.series))]
+  .filter((name) => name !== 'aquarelle' && !watercolourPages.includes(name))
+  .sort((first, second) => seriesName(first).localeCompare(seriesName(second), 'fr'))
+  .map((name) => ({
+    title: seriesName(name),
+    href: sitePath(seriesPath('aquarelle', name)),
+    work: works.find((work) => work.data.series === name),
+    count: works.filter((work) => work.data.series === name).length,
+  }));
 const showsWorkingVersion = (showsArtwork && works.some((work) => work.data.workingVersion))
   || (oilOverview && works.some((work) => work.data.workingVersion))
-  || [...oilCards, ...watercolourCards].some(({ work }) => work?.data.workingVersion);
+  || [...oilCards, ...watercolourCards].some(({ work }) => work?.data.workingVersion)
+  || watercolourBands.some(({ works }) => works.some((work) => work.data.workingVersion));
 const home = entry?.id === 'accueil';
 const homeWorkingVersion = home && Object.values(await homeWorks()).flat().some((work) => work?.data.workingVersion);
 const chapters = oilOverview ? [] : [
@@ -148,14 +154,16 @@ const chapters = oilOverview ? [] : [
 ];
 const count = (works: Artwork[]) => `${works.length} ${works.length > 1 ? 'œuvres' : 'œuvre'}`;
 const ratio = (work: Artwork) => (work.data.image.width / work.data.image.height).toFixed(4);
-// The work beside the title: one oil painting on the page "Huile", the first work of
-// the series on a commission page. The gallery of a commission page shows the other works.
-const openerWork = oilOverview
-  ? pickWork(works, ['le-bureau-des-annees-40', 'mer-agitee'])
-  : commissionGallery ? works[0] : undefined;
+// The wall beside the title of the page "Huile": five oil paintings.
+const openerWall = oilOverview
+  ? pickWorks(works, ['le-bureau-des-annees-40', 'la-lectrice', 'voiture-traversant-la-foret', 'terrasse-aux-stores-rouges', 'enfance'], 5, () => true)
+  : [];
+// The work beside the title of a commission page: the first work of the series. The gallery
+// of the page shows the other works.
+const openerWork = commissionGallery ? works[0] : undefined;
 const galleryWorks = commissionGallery ? works.slice(1) : works;
 const about = entry?.id === 'moi';
-const note = (series || chapters.length > 0 || watercolourCards.length > 0) && works.length > 0 ? count(works) : undefined;
+const note = (series || chapters.length > 0 || watercolourOverview) && works.length > 0 ? count(works) : undefined;
 // The technique above the title of a series or of a watercolour commission page.
 const parent = series
   ? { label: techniqueNames[series.technique], href: sitePath(series.technique === 'huile' ? '/huile/galerie' : `/${series.technique}`) }
@@ -184,12 +192,22 @@ const openerSizes = '(max-width: 62rem) calc(100vw - 2rem), 46vw';
     {title} {heading} {description} {structuredData} {note} {parent}
     noIndex={emptyGallery}
     workingVersion={showsWorkingVersion}
-    figure={openerWork !== undefined || isWorkshopPage || about}
+    figure={openerWork !== undefined || openerWall.length > 0 || isWorkshopPage || watercolourOverview}
     pageClass={[commissionPage && 'page-commission', about && 'page-about', isWorkshopPage && 'page-workshops', chapters.length > 0 && 'page-gallery'].filter(Boolean).join(' ') || undefined}
   >
     <Fragment slot="lead">
-      {Content && (commissionPage || oilOverview || about || isWorkshopPage) && <Prose part="introduction"><Content /></Prose>}
-      {about && <div class="about-others"><AboutPhotos part="others" /></div>}
+      {Content && (commissionPage || oilOverview || isWorkshopPage) && <Prose part="introduction"><Content /></Prose>}
+      {Content && about && (
+        <Prose part="introduction">
+          <Content />
+          <AboutPhotograph slot="chapter-0" name="garden" eager />
+          <AboutPhotograph slot="chapter-2" name="outdoors" />
+          <Fragment slot="chapter-4">
+            <AboutPhotograph name="brittany" />
+            <Vignette name="ipop-au-soleil" width={13} class="about-vignette" />
+          </Fragment>
+        </Prose>
+      )}
       {oilOverview && works.length > 0 && (
         <p class="opener-action"><a class="arrow-link" href={sitePath('/huile/galerie')}>Toutes les peintures à l’huile</a> <span class="opener-count">{count(works)}</span></p>
       )}
@@ -224,9 +242,15 @@ const openerSizes = '(max-width: 62rem) calc(100vw - 2rem), 46vw';
         style={`--ratio: ${ratio(openerWork)}`}
       >
         <ArtworkPicture work={openerWork} sizes={openerSizes} priority decorative />
-        <Cartel work={openerWork} withoutTechnique={!oilOverview} />
+        <Cartel work={openerWork} withoutTechnique />
       </a>
     )}
+    {openerWall.length > 0 && (
+      <div slot="figure" class="opener-wall wall">
+        <Hang works={openerWall} tone="wall" aspect={1.6} narrowAspect={0.8} width="min(50vw, 46rem)" eager />
+      </div>
+    )}
+    {watercolourOverview && <Vignette slot="figure" name="aquarelle" width={24} class="opener-vignette" eager />}
     {isWorkshopPage && (
       <figure slot="figure" class="opener-photograph">
         <Picture
@@ -240,16 +264,26 @@ const openerSizes = '(max-width: 62rem) calc(100vw - 2rem), 46vw';
         />
       </figure>
     )}
-    {about && <AboutPhotos slot="figure" part="first" />}
-
-    {emptyGallery && <p class="lead">Les œuvres arrivent bientôt.</p>}
+    {emptyGallery && (
+      <div class="empty-gallery">
+        <p class="lead">Les œuvres arrivent bientôt.</p>
+        <Vignette name="chariot" width={13} />
+      </div>
+    )}
 
     {series && <Gallery {works} eager={4} />}
 
     {commissionGallery && galleryWorks.length > 0 && (
       <section class="commission-gallery" aria-labelledby="galerie">
         <h2 id="galerie">Œuvres</h2>
-        <Gallery works={galleryWorks} eager={2} />
+        <Hang
+          works={galleryWorks}
+          tone="paper"
+          direction="rows"
+          maxGroup={5}
+          aspect={entry?.id === 'sanguine' ? 4.2 : 2.4}
+          dimensions
+        />
         {entry?.id === 'sanguine' && <SeriesLinks technique="sanguine" {works} />}
       </section>
     )}
@@ -271,10 +305,24 @@ const openerSizes = '(max-width: 62rem) calc(100vw - 2rem), 46vw';
             <Picture {src} {alt} formats={['avif', 'webp']} widths={[320, 480, 800, 1200]} sizes="(min-width: 64rem) min(20vw, 17rem), (min-width: 40rem) 40vw, calc(100vw - 2 * clamp(1rem, 4vw, 3.25rem))" loading="lazy" />
           </figure>
         ))}
+        {isWorkshopPage && <Vignette slot="aside-stimuler-votre-creativite" name="la-douche-de-peinture" width={9} />}
+        {(commissionPage || oilOverview || isWorkshopPage) && <Vignette slot="aside-temoignages" name="une-lampe-botte" width={9} />}
+        {commissionPage && <Vignette slot="aside-tarifs" name="classement-des-dossiers" width={17} />}
+        {about && <Vignette slot="aside-parcours" name="bureau" width={10} />}
       </Prose>
     )}
 
-    {watercolourCards.length > 0 && <Cards cards={watercolourCards} headingLevel={2} eager={3} large paper />}
+    {watercolourBands.map(({ name, title, href, excerpt, works, count: number }, index) => (
+      <section class:list={['series-band', 'band-bleed', { 'band-white': index % 2 === 0 }]} aria-labelledby={name}>
+        <div class="series-band-text">
+          <h2 id={name}><a class="arrow-link" href={href}>{title}</a></h2>
+          {number > 0 && <p class="plate-count">{number} {number > 1 ? 'œuvres' : 'œuvre'}</p>}
+          {excerpt && <p>{excerpt}</p>}
+        </div>
+        <Hang {works} tone="paper" aspect={2.6} width="min(62vw, 58rem)" eager={index === 0} />
+      </section>
+    ))}
+    {watercolourCards.length > 0 && <Cards cards={watercolourCards} headingLevel={2} large paper />}
 
     {chapters.length > 0 && (
       <>
@@ -348,10 +396,12 @@ const openerSizes = '(max-width: 62rem) calc(100vw - 2rem), 46vw';
     {isWorkshopPage && (
       <section class="before-booking" aria-labelledby="avant-de-reserver">
         <h2 id="avant-de-reserver">Avant de réserver</h2>
+        <div class="before-booking-text">
         <p>Les stages d’aquarelle d’un jour et d’huile de trois jours ont lieu à des dates déterminées. Vous ne disposez pas d’un droit de rétractation pour ces stages (article L. 221-28, 12° du Code de la consommation).</p>
         <p>[à compléter&nbsp;: montant et modalités de versement de l’acompte et conditions d’annulation]</p>
         <p>Consultez les <a href={sitePath('/mentions-legales#mediation')}>coordonnées du médiateur de la consommation</a>.</p>
         <p>Le Code du tourisme régit les conditions du <a href={sitePath('/mentions-legales#forfait-touristique')}>séjour à Ouarzazate</a>.</p>
+        </div>
       </section>
     )}
     {contactSubject && <Contact slot="after" subject={contactSubject} workshop={isWorkshopPage} />}

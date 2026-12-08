@@ -4,24 +4,26 @@
  * Fixed: the original logo (public/brand/, from the identite repository) and the brand
  * colour #88a2aa. The brand colour is a wall: the header, the surface behind an oil
  * painting and the contact band. The pages are on white watercolour paper, the paper of
- * the studio drawing of the home page. One accent, the red chalk of the sanguine drawings,
- * marks the callouts, the numbers and the current item.
+ * the studio drawing of the home page. Bands across the page alternate the surfaces: paper,
+ * white, the wall colour and clay, a wash of the red chalk. One accent, the red chalk of
+ * the sanguine drawings, marks the callouts, the numbers and the current item.
  *
  * This file holds the variables, the base styles and the parts that every page uses.
  * home.css, gallery.css, artwork.css and pages.css hold the styles of the pages.
  *
  * WCAG 2.2 contrast ratios of the text and background pairs (AA: 4.5:1 for text,
  * 3:1 for large text and for the focus indicator):
- *   --colour-ink      #152024 on wall 6.17, on paper 15.92, on white 16.61, on wash 14.05
- *   --colour-deep     #354b53 on paper 8.81, on white 9.20, on wash 7.78
- *   --colour-muted    #4a5a60 on paper 6.88, on white 7.19, on wash 6.08
- *   --colour-sanguine #9e3c20 on paper 6.45, on white 6.73, on wash 5.69
+ *   --colour-ink      #152024 on wall 6.17, on paper 15.92, on white 16.61, on wash 14.05,
+ *                     on clay 13.30
+ *   --colour-deep     #354b53 on paper 8.81, on white 9.20, on wash 7.78, on clay 7.37
+ *   --colour-muted    #4a5a60 on paper 6.88, on white 7.19, on wash 6.08, on clay 5.75
+ *   --colour-sanguine #9e3c20 on paper 6.45, on white 6.73, on wash 5.69, on clay 5.39
  *   white             on --colour-sanguine 6.73, on --colour-ink 16.61, on --colour-night 14.39
  *   --colour-footer   #e3eaec on --colour-night 11.81
  *   --colour-footer-label #96b0b8 on --colour-night 6.30
  *   White on --colour-wall is 2.69 and --colour-sanguine on --colour-wall is 2.50: never
  *   use them for text. Only the logo is white on the wall. The text on the wall is --colour-ink.
- * --colour-rule and --colour-rule-wall are decorative only (rules).
+ * --colour-rule, --colour-rule-wall and --colour-rule-clay are decorative only (rules).
  */
 
 @font-face {
@@ -652,6 +654,7 @@ dd {
 .jump-links a {
   display: inline-flex;
   align-items: center;
+  min-width: 2.75rem;
   min-height: 2.75rem;
   color: var(--colour-ink);
   text-decoration-color: var(--colour-rule);
@@ -690,6 +693,19 @@ dd {
 
 .opener-work-wall .cartel {
   align-self: flex-start;
+}
+
+/* The wall beside the title of the page "Huile". */
+.opener-wall {
+  padding: clamp(1rem, 2.5vw, 2rem) clamp(1rem, 2.5vw, 2rem) 0.4rem;
+}
+
+/* A vignette of the studio board beside the title. Below 62 rem it goes up to the level of
+   the title, on the right. */
+.opener-with-figure > .opener-vignette {
+  align-self: flex-end;
+  width: min(58%, var(--vignette-width));
+  margin-block: -5.5rem -0.5rem;
 }
 
 /* A work on paper lies flat on the page: a thin line, no shadow. */
@@ -752,8 +768,14 @@ dd {
   }
 
   .opener-work-paper,
-  .opener-photograph {
+  .opener-photograph,
+  .opener-vignette {
     justify-self: end;
+  }
+
+  .opener-with-figure > .opener-vignette {
+    width: min(100%, var(--vignette-width));
+    margin-block: 0;
   }
 
   .opener-work-paper picture {
@@ -778,21 +800,39 @@ dd {
   padding-block: clamp(3rem, 7vw, 5.5rem);
 }
 
+/* Below 56 rem: the heading and the vignette, the text, then the links. */
 .contact-content {
   display: grid;
-  gap: 2rem clamp(2.5rem, 6vw, 6rem);
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 0 1.25rem;
+}
+
+.contact-text {
+  display: contents;
 }
 
 .contact h2 {
+  align-self: end;
   margin-block-start: 0;
 }
 
 .contact-text p {
+  grid-column: 1 / -1;
   max-width: 36rem;
   margin: 0;
 }
 
+.contact-vignette {
+  grid-column: 2;
+  grid-row: 1;
+  align-self: end;
+  width: min(var(--vignette-width), 28vw);
+  margin-block-end: 1rem;
+}
+
 .contact-links {
+  grid-column: 1 / -1;
+  margin-block-start: 2rem;
   display: flex;
   flex-direction: column;
   align-items: flex-start;
@@ -840,10 +880,44 @@ dd {
   text-decoration-thickness: 2px;
 }
 
+/* From 56 rem: the text on the left, the vignette and the links on the right. From 72 rem
+   the vignette has its own column. */
 @media (min-width: 56rem) {
   .contact-content {
     grid-template-columns: minmax(0, 6fr) minmax(0, 5fr);
     align-items: end;
+    gap: 2rem clamp(2.5rem, 6vw, 6rem);
+  }
+
+  .contact-text {
+    display: block;
+    grid-row: 1 / span 2;
+  }
+
+  .contact-vignette {
+    width: var(--vignette-width);
+    margin: 0;
+    justify-self: start;
+  }
+
+  .contact-links {
+    grid-column: 2;
+    margin: 0;
+  }
+}
+
+@media (min-width: 72rem) {
+  .contact-content {
+    grid-template-columns: minmax(0, 6fr) minmax(0, 5fr) auto;
+  }
+
+  .contact-text {
+    grid-row: auto;
+  }
+
+  .contact-vignette {
+    grid-column: 3;
+    justify-self: end;
   }
 }
 
@@ -875,6 +949,38 @@ dd {
 
 .not-found p {
   margin-block: 1rem 0;
+}
+
+.not-found-content {
+  display: grid;
+  align-items: center;
+  gap: 2.5rem;
+}
+
+.not-found .vignette {
+  width: min(var(--vignette-width), 60%);
+}
+
+@media (min-width: 48rem) {
+  .not-found-content {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+
+  .not-found .vignette {
+    width: var(--vignette-width);
+  }
+}
+
+/* A gallery without works yet. */
+.empty-gallery {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: 1.5rem 3rem;
+}
+
+.empty-gallery .lead {
+  margin: 0;
 }
 
 /* Footer */
@@ -934,6 +1040,7 @@ dd {
   display: flex;
   align-items: center;
   width: fit-content;
+  min-width: 2.75rem;
   min-height: 2.75rem;
   color: var(--colour-footer);
   text-decoration-color: transparent;

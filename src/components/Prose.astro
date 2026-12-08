@@ -13,6 +13,10 @@
 // introduction in its opening and the sections in its body.
 // A slot named `figure-<identifier>` adds a figure beside the text of the block whose
 // third-level heading has this identifier.
+// A slot named `aside-<identifier>` adds an aside, for example a vignette of the studio board,
+// to the section whose second-level heading has this identifier.
+// A slot named `chapter-<n>` starts a chapter at the element number n of the introduction,
+// from 0: the chapter holds the content of the slot, then the elements up to the next chapter.
 // The optional slot `after-introduction` goes between the introduction and the first section.
 import render from 'dom-serializer';
 import { Element, Text, isTag, isText, type ChildNode } from 'domhandler';
@@ -126,11 +130,47 @@ for (const node of document.children) {
   if (isElement(node, 'h2')) groups.push({ identifier: node.attribs.id, nodes: [] });
   groups.at(-1)!.nodes.push(node);
 }
+const asides = new Map<string, ChildNode[]>();
+for (const { identifier } of groups) {
+  const name = `aside-${identifier}`;
+  if (identifier && Astro.slots.has(name)) asides.set(identifier, parseDocument(await Astro.slots.render(name)).children);
+}
+const introductionContent = section(groups[0].nodes, undefined);
+const chapters = new Map<number, ChildNode[]>();
+for (let index = 0; index < introductionContent.length; index += 1) {
+  const name = `chapter-${index}`;
+  if (Astro.slots.has(name)) chapters.set(index, parseDocument(await Astro.slots.render(name)).children);
+}
+
+// Groups the elements of the introduction in chapters. The elements before the first
+// chapter stay as they are.
+function withChapters(content: ChildNode[]) {
+  const output: ChildNode[] = [];
+  let text: ChildNode[] | undefined;
+  content.forEach((node, index) => {
+    const figure = chapters.get(index);
+    if (figure) {
+      text = [];
+      output.push(wrap('div', { class: 'prose-chapter' }, [...figure, wrap('div', { class: 'prose-chapter-text' }, text)]));
+    }
+    (text ?? output).push(node);
+  });
+  return output;
+}
+
 const [introduction, ...sections] = groups.map(({ identifier, nodes }, index) => {
-  const content = section(nodes, identifier);
+  const content = index === 0 ? introductionContent : section(nodes, identifier);
   if (content.length === 0) return '';
-  if (index === 0) return serialize(wrap('div', { class: 'prose-introduction' }, content));
-  return serialize(wrap('section', { class: 'prose-section', ...(identifier && { 'data-section': identifier }) }, content));
+  if (index === 0) {
+    return serialize(chapters.size > 0
+      ? wrap('div', { class: 'prose-introduction prose-chapters' }, withChapters(content))
+      : wrap('div', { class: 'prose-introduction' }, content));
+  }
+  const aside = identifier ? asides.get(identifier) : undefined;
+  return serialize(wrap('section', {
+    class: aside ? 'prose-section prose-section-with-aside' : 'prose-section',
+    ...(identifier && { 'data-section': identifier }),
+  }, aside ? [...content, wrap('div', { class: 'prose-aside' }, aside)] : content));
 });
 ---
 
