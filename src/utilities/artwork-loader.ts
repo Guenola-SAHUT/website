@@ -7,7 +7,9 @@ import { parseDocument } from 'yaml';
 import { preview } from './deployment.mjs';
 
 const techniques = ['huile', 'aquarelle', 'sanguine'] as const;
-export const catalogueIdentifier = z.string().regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/);
+export const catalogueIdentifier = z.string().regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/, {
+  error: ({ input }) => `Invalid catalogue identifier ${JSON.stringify(input)}. Use lowercase letters and digits separated by hyphens.`,
+});
 export const artworkMetadata = z.object({
   title: z.string().min(1),
   technique: z.enum(techniques),
@@ -17,6 +19,22 @@ export const artworkMetadata = z.object({
   // position is in the gallery of the series.
   order: z.number().int().positive().optional(),
 });
+
+export async function readCatalogue(root: string) {
+  const repository = resolve(root, process.env.ARTWORK_CATALOGUE || '../oeuvres');
+  const catalogue = join(repository, 'catalogue');
+  const directory = await stat(catalogue).catch((error: NodeJS.ErrnoException) => {
+    if (error.code !== 'ENOENT' && error.code !== 'ENOTDIR') throw error;
+  });
+  if (!directory?.isDirectory()) {
+    throw new Error(`Catalogue directory not found: ${catalogue}. Set ARTWORK_CATALOGUE to the catalogue repository root.`);
+  }
+  const entries = await readdir(catalogue, { recursive: true, withFileTypes: true });
+  const files = entries
+    .filter((entry) => entry.isFile() && entry.name.endsWith('.yaml') && entry.parentPath !== catalogue)
+    .map((entry) => join(entry.parentPath, entry.name));
+  return { repository, files };
+}
 
 async function isFile(path: string) {
   try {
@@ -39,24 +57,13 @@ export function artworkLoader(): Loader {
     name: 'artwork-catalogue',
     async load({ config, logger, parseData, store }) {
       const root = fileURLToPath(config.root);
-      const repository = resolve(root, process.env.ARTWORK_CATALOGUE || '../oeuvres');
-      const catalogue = join(repository, 'catalogue');
+      const { repository, files } = await readCatalogue(root);
       const reviewImages = preview && import.meta.env.ARTWORK_REVIEW_ENABLED && process.env.ARTWORK_REVIEW_IMAGES
         ? resolve(root, process.env.ARTWORK_REVIEW_IMAGES)
         : undefined;
-      const directory = await stat(catalogue).catch((error: NodeJS.ErrnoException) => {
-        if (error.code !== 'ENOENT' && error.code !== 'ENOTDIR') throw error;
-      });
-      if (!directory?.isDirectory()) {
-        throw new Error(`Catalogue directory not found: ${catalogue}. Set ARTWORK_CATALOGUE to the catalogue repository root.`);
-      }
-      const files = await readdir(catalogue, { recursive: true, withFileTypes: true });
       const works = new Map<string, { data: Record<string, unknown>; filePath: string }>();
 
-      for (const file of files) {
-        if (!file.isFile() || !file.name.endsWith('.yaml') || file.parentPath === catalogue) continue;
-
-        const path = join(file.parentPath, file.name);
+      for (const path of files) {
         try {
           const document = parseDocument(await readFile(path, 'utf8'));
           let documentData: unknown;
@@ -74,7 +81,7 @@ export function artworkLoader(): Loader {
             && 'valide' in documentData
             && documentData.valide === true;
           const entry = artworkMetadata.safeParse(documentData);
-          const identifier = catalogueIdentifier.safeParse(basename(file.name, '.yaml'));
+          const identifier = catalogueIdentifier.safeParse(basename(path, '.yaml'));
           if (!entry.success || !identifier.success) {
             const error = entry.error ?? identifier.error;
             if (published) throw error;

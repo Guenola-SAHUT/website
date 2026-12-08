@@ -156,7 +156,7 @@ const count = (works: Artwork[]) => `${works.length} ${works.length > 1 ? 'œuvr
 const ratio = (work: Artwork) => (work.data.image.width / work.data.image.height).toFixed(4);
 // The wall beside the title of the page "Huile": five oil paintings.
 const openerWall = oilOverview
-  ? pickWorks(works, ['le-bureau-des-annees-40', 'la-lectrice', 'voiture-traversant-la-foret', 'terrasse-aux-stores-rouges', 'enfance'], 5, () => true)
+  ? pickWorks(works, entry.data.wall ?? [], 5, () => true)
   : [];
 // The work beside the title of a commission page: the first work of the series. The gallery
 // of the page shows the other works.

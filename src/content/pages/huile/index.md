@@ -4,6 +4,12 @@ description: "Les séries de peintures à l’huile de Guénola Sahut."
 order: 1
 heading: "Huile"
 contactSubject: "Demande sur une peinture à l’huile"
+wall:
+  - le-bureau-des-annees-40
+  - la-lectrice
+  - voiture-traversant-la-foret
+  - terrasse-aux-stores-rouges
+  - enfance
 ---
 
 > « Ombre, couleur et lumière donnent du souffle à mon inspiration »

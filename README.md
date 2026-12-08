@@ -49,6 +49,15 @@ ARTWORK_REVIEW_IMAGES="$HOME/.cache/guenola-sahut-scratch/revue/images" mise exe
 
 For unvalidated entries, the development server with a preview origin checks the review directory for an AVIF or JPEG before it checks `apercus/`. Restart the development server after changes to the external catalogue. Builds ignore `ARTWORK_REVIEW_IMAGES`, even when it is set.
 
+## Select works for the home page and the oil page
+
+- In [accueil.md](src/content/pages/accueil.md), edit `walls` for the home page walls and `planCardWorks` for the studio plan cards. Both fields use the keys `huile`, `aquarelle` and `sanguine`.
+- In [huile/index.md](src/content/pages/huile/index.md), edit `wall` for the wall on `/huile`.
+
+List the catalogue identifiers in order of preference. Each identifier is the name of the catalogue file without its extension. Each card uses the first available work. Each wall uses the available works in list order, up to 7 oils, 6 watercolours and 6 sanguine drawings on the home page, and 5 oils on `/huile`. The selection uses other available works of the same technique when needed.
+
+Production skips unvalidated works. A preview can use them when a preview image is available. If an identifier is missing from the catalogue, the build fails and names the page file and the identifier.
+
 ## Deployment and indexing
 
 The workflow deploys on a push to `main`, manual dispatch, or on the daily schedule at 04:23 UTC. The daily build hides ended workshop sessions using the Europe/Paris date and picks up artwork approved in the public catalogue. Edit `src/utilities/workshops.ts` to change the workshop dates. The workflow checks out the catalogue next to the website and caches the image derivatives in `node_modules/.astro/assets`. In the GitHub Pages settings, use GitHub Actions as the source.
@@ -65,7 +74,7 @@ The art direction is "the studio of an architect-painter". The pages are on whit
 - Fonts: Newsreader (titles and titles of works; variable font with optical sizes) and Lato (text and labels, and the typeface of the logo). Both are under the SIL Open Font License 1.1. `public/fonts/` holds only the files in use, in WOFF2, with the licence files.
 - Text on the wall uses the ink colour. White on the brand colour has a contrast ratio of 2.69:1, so only the logo uses it.
 - Home page: the watercolour board of the studio is the map of the site. `src/components/Home.astro` holds the list of places. Each place has a position in fractions of the drawing (`x`, `y`), a link and a preview. Each place is one link: the row of the key, the numbered ring on the drawing and the preview card. The links work without JavaScript. The preview cards appear on hover and on keyboard focus, on wide screens only.
-- Walls of works: `src/components/Hang.astro` shows several works on one wall, each one whole. `src/utilities/hang.ts` computes the layout from the proportions of the images. The home page has one wall for each technique: `src/utilities/home.ts` holds the list of the works of each wall. The pages "Huile" and "Aquarelle" and the commission pages use the same component.
+- Walls of works: `src/components/Hang.astro` shows several works on one wall, each one whole. `src/utilities/hang.ts` computes the layout from the proportions of the images. The home page has one wall for each technique. The pages "Huile" and "Aquarelle" and the commission pages use the same component.
 - Vignettes: `sh scripts/make-studio-vignettes.sh <scan of the studio board>` cuts the small drawings of the board, with their handwritten labels, into `src/assets/atelier/plan/vignettes/`. `src/components/Vignette.astro` shows a vignette. The pages use the vignettes as illustrations beside the headings, the prices, the testimonials and the contact band. The script requires ImageMagick 7 and the 8226 pixel scan.
 - `src/assets/atelier/` holds the illustrations of the site. They are not works of the catalogue.
   - `plan-atelier.jpg` is the watercolour board of the studio (3200 pixels, from an 8226 pixel scan that stays out of the repository). `plan/` holds the crops of the board for the key of the plan, and `plan/vignettes/` holds the vignettes.
