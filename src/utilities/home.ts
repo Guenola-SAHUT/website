@@ -5,7 +5,8 @@ import { getArtwork, pickWork, pickWorks, type Artwork } from './artwork';
 // other works of the technique when the catalogue does not hold enough of them.
 export async function homeWorks() {
   const [works, page] = await Promise.all([getArtwork(), getEntry('pages', 'accueil')]);
-  const { walls, planCardWorks } = page?.data ?? {};
+  if (!page) throw new Error('Missing page "accueil" (src/content/pages/accueil.md): the home page reads "walls" and "planCardWorks" from it.');
+  const { walls, planCardWorks } = page.data;
   const technique = (name: Artwork['data']['technique']) => (work: Artwork) => work.data.technique === name;
   return {
     works,

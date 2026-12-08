@@ -43,17 +43,17 @@ export function artworkAlt(work: Artwork) {
   return `${work.data.title}, ${techniqueNames[work.data.technique].toLowerCase()}`;
 }
 
-// Returns the first available work of the preferred list, else the first work that matches.
+// Returns the first available work of the preferred list that matches, else the first work that matches.
 export function pickWork(works: Artwork[], preferred: string[], matches: (work: Artwork) => boolean = () => true) {
-  return preferred.map((id) => works.find((work) => work.id === id)).find((work) => work !== undefined)
+  return preferred.map((id) => works.find((work) => work.id === id)).find((work) => work !== undefined && matches(work))
     ?? works.find(matches);
 }
 
-// Returns `count` works at most: the available works of the preferred list, in its order,
-// then the other works that match, in the order of the catalogue.
+// Returns `count` works at most: the available works of the preferred list that match, in the
+// list order, then the other works that match, in the order of the catalogue.
 export function pickWorks(works: Artwork[], preferred: string[], count: number, matches: (work: Artwork) => boolean) {
   const chosen = preferred
     .map((id) => works.find((work) => work.id === id))
-    .filter((work): work is Artwork => work !== undefined);
+    .filter((work): work is Artwork => work !== undefined && matches(work));
   return [...chosen, ...works.filter((work) => matches(work) && !chosen.includes(work))].slice(0, count);
 }

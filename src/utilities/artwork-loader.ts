@@ -36,6 +36,23 @@ export async function readCatalogue(root: string) {
   return { repository, files };
 }
 
+// Returns the technique of each catalogue entry, by identifier. Entries that cannot be read or
+// parsed are skipped here; the artwork loader reports them.
+export async function catalogueTechniques(files: string[]) {
+  const techniques = new Map<string, string>();
+  for (const file of files) {
+    try {
+      const document = parseDocument(await readFile(file, 'utf8'));
+      if (document.errors.length > 0) continue;
+      const technique = document.get('technique');
+      if (typeof technique === 'string') techniques.set(basename(file, '.yaml'), technique);
+    } catch {
+      // Unreadable entry: the artwork loader reports it.
+    }
+  }
+  return techniques;
+}
+
 async function isFile(path: string) {
   try {
     return (await stat(path)).isFile();
