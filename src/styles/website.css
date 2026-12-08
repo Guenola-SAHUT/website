@@ -17,7 +17,7 @@
  *   wash: ink 14.05:1, muted 6.20:1, sanguine 5.69:1
  *   wall: ink 6.17:1. White on wall is 2.69:1 and is reserved for the logo.
  *   night: wash 12.16:1, wall 5.34:1, paper 14.39:1
- *   ink: paper 16.61:1. Sanguine: paper 6.73:1.
+ *   ink: paper 16.61:1. Wash: night 12.16:1. Sanguine: paper 6.73:1.
  * Rules are decorative. Text, focus and control borders use the surface colours.
  */
 
@@ -75,7 +75,13 @@
   /* Padding of a band: a surface across the page. */
   --space-band: clamp(2.5rem, 5vw, 4.25rem);
   /* An oil painting on a wall: a contact shadow and a soft shadow below. */
-  --shadow-canvas: 0 1px 1px rgb(21 32 36 / 0.22), 0 12px 20px -10px rgb(21 32 36 / 0.32), 0 34px 48px -30px rgb(21 32 36 / 0.4);
+  --shadow-canvas:
+    0 1px 1px var(--colour-rule-wall),
+    0 12px 20px -10px color-mix(in srgb, var(--colour-ink) 32%, transparent),
+    0 34px 48px -30px color-mix(in srgb, var(--colour-ink) 40%, transparent);
+  --shadow-popover:
+    0 1px 2px color-mix(in srgb, var(--colour-ink) 16%, transparent),
+    0 12px 24px -10px color-mix(in srgb, var(--colour-ink) 28%, transparent);
   --text-display: clamp(2.4rem, 1.7rem + 2.5vw, 3.6rem);
   --text-h2: clamp(1.85rem, 1.45rem + 1.5vw, 2.6rem);
   --text-h3: clamp(1.5rem, 1.3rem + 0.9vw, 2.05rem);
@@ -138,7 +144,7 @@ picture {
 a {
   color: var(--surface-text);
   text-decoration-thickness: 1px;
-  text-underline-offset: 0.22em;
+  text-underline-offset: 0.25em;
   transition: color 0.2s var(--ease-out), text-decoration-color 0.2s var(--ease-out);
 }
 
@@ -147,7 +153,7 @@ a:hover {
 }
 
 :focus-visible {
-  outline: 2px solid var(--colour-ink);
+  outline: 2px solid var(--surface-text);
   outline-offset: 3px;
 }
 
@@ -212,6 +218,7 @@ main:focus {
   --surface-text: var(--colour-ink);
   --surface-muted: var(--colour-muted);
   --surface-accent: var(--colour-sanguine);
+  --surface-inverse: var(--colour-paper);
   --surface-rule: var(--colour-rule);
 }
 
@@ -220,6 +227,7 @@ main:focus {
   --surface-text: var(--colour-wash);
   --surface-muted: var(--colour-wall);
   --surface-accent: var(--colour-paper);
+  --surface-inverse: var(--colour-night);
   --surface-rule: color-mix(in srgb, var(--colour-wash) 20%, transparent);
   background: var(--colour-night);
   color: var(--surface-text);
@@ -247,11 +255,10 @@ main:focus {
 }
 
 .vignette-sheet {
-  padding: 0.5rem;
+  padding: 0.6rem;
+  border: 1px solid var(--surface-rule);
   background: var(--colour-paper);
-  box-shadow: 0 1px 2px rgb(21 32 36 / 0.28), 0 12px 18px -12px rgb(21 32 36 / 0.42);
   aspect-ratio: auto;
-  rotate: -1.5deg;
 }
 
 .vignette-sheet img {
@@ -346,14 +353,11 @@ dd {
   text-decoration: underline;
   text-decoration-color: var(--surface-accent);
   text-decoration-thickness: 1px;
-  text-underline-offset: 0.4em;
+  text-underline-offset: 0.35em;
 }
 
-.wall .arrow-link {
-  text-decoration-color: currentColor;
-}
-
-.arrow-link::after {
+.arrow-link::after,
+.agenda-list a::after {
   content: '';
   flex: none;
   width: 1.1em;
@@ -363,12 +367,15 @@ dd {
   transition: translate 0.2s var(--ease-out);
 }
 
-.arrow-link:hover::after {
+.arrow-link:hover::after,
+.agenda-list a:hover::after {
   translate: 0.25em 0;
 }
 
 /* A callout ring, like the key number of an architect's drawing. */
-.ring {
+.plan-number,
+.plan-pin::before,
+[data-section="etapes-de-creation"] .prose-block h3::before {
   display: inline-grid;
   place-items: center;
   flex: none;
@@ -377,7 +384,7 @@ dd {
   border: 1px solid var(--colour-sanguine);
   border-radius: 50%;
   background: var(--colour-paper);
-  color: var(--surface-accent);
+  color: var(--colour-sanguine);
   font-family: var(--font-text);
   font-size: var(--text-micro);
   font-style: normal;
@@ -500,31 +507,36 @@ dd {
   scale: 1 1;
 }
 
-.navigation-count,
-.menu-toggle {
+.navigation-count {
   display: none;
 }
 
-.menu-toggle {
-  align-items: center;
-  min-width: 4.75rem;
+:is(.menu-toggle, .work-zoom, .work-viewer button, .view-toggle button) {
   min-height: 2.75rem;
-  padding: 0 0.9rem;
-  border: 1px solid var(--colour-ink);
+  border: 1px solid var(--surface-text);
   border-radius: 0;
-  background: none;
+  background: transparent;
   color: var(--surface-text);
   font: inherit;
   font-size: var(--text-ui);
-  line-height: 1.4;
   letter-spacing: 0.015em;
-  justify-content: center;
+  line-height: 1.4;
   cursor: pointer;
 }
 
-.menu-toggle[aria-expanded="true"] {
-  background: var(--colour-ink);
-  color: var(--colour-paper);
+:is(.menu-toggle, .work-zoom, .work-viewer button, .view-toggle button):hover,
+.menu-toggle[aria-expanded="true"],
+.work-viewer button[aria-pressed="true"] {
+  background: var(--surface-text);
+  color: var(--surface-inverse);
+}
+
+.menu-toggle {
+  display: none;
+  align-items: center;
+  justify-content: center;
+  min-width: 4.75rem;
+  padding: 0 0.9rem;
 }
 
 /* Small screens: one row with the logo and the Menu button. The button opens an index of
@@ -562,7 +574,7 @@ dd {
     border-block: 1px solid var(--surface-rule);
     background-color: var(--colour-wall);
     background-image: var(--wall-texture);
-    box-shadow: 0 24px 32px -24px rgb(21 32 36 / 0.45);
+    box-shadow: var(--shadow-popover);
   }
 
   .js .site-navigation[data-open] {
@@ -589,11 +601,8 @@ dd {
   }
 
   .js .site-navigation a::after {
-    content: none;
-  }
-
-  .js .site-navigation a[aria-current="page"] {
-    font-style: normal;
+    height: 2px;
+    inset-block-end: 0;
   }
 
   .js .navigation-count {
@@ -685,7 +694,7 @@ dd {
   min-height: 2.75rem;
   color: var(--surface-text);
   text-decoration-color: var(--surface-rule);
-  text-underline-offset: 0.4em;
+  text-underline-offset: 0.25em;
 }
 
 .jump-links a:hover {
@@ -737,7 +746,7 @@ dd {
 
 /* A work on paper lies flat on the page: a thin line, no shadow. */
 .opener-work-paper img {
-  box-shadow: 0 0 0 1px var(--surface-rule);
+  outline: 1px solid var(--surface-rule);
 }
 
 .opener-work:hover .cartel-title {
@@ -924,11 +933,6 @@ dd {
   min-height: 2.75rem;
 }
 
-.contact-follow a:hover {
-  color: var(--surface-text);
-  text-decoration-thickness: 2px;
-}
-
 /* From 56 rem: the text on the left, the vignette and the links on the right. From 72 rem
    the vignette has its own column. */
 @media (min-width: 56rem) {
@@ -1044,10 +1048,6 @@ dd {
   font-size: var(--text-ui);
   letter-spacing: 0.015em;
   line-height: 1.4;
-}
-
-.site-footer :focus-visible {
-  outline-color: var(--surface-text);
 }
 
 .footer-content {

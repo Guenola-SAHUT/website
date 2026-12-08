@@ -30,15 +30,11 @@
   display: inline-flex;
   align-items: center;
   min-height: 2.75rem;
-  text-decoration-color: transparent;
+  text-decoration-color: var(--surface-rule);
 }
 
 .breadcrumb a:hover {
-  text-decoration-color: currentColor;
-}
-
-.wall .breadcrumb a:hover {
-  color: var(--surface-text);
+  text-decoration-color: var(--surface-accent);
 }
 
 .work-figure {
@@ -56,7 +52,8 @@
 }
 
 .work-stage-paper .work-figure img {
-  box-shadow: 0 0 0 1px var(--surface-rule);
+  outline: 1px solid var(--surface-rule);
+  box-shadow: none;
 }
 
 /* The label has the width of the work: the title starts at its left edge. */
@@ -94,11 +91,11 @@
 }
 
 .work-facts a {
-  color: inherit;
+  color: var(--surface-text);
 }
 
-.wall .work-facts a:hover {
-  text-decoration-thickness: 2px;
+.work-facts a:hover {
+  color: var(--surface-accent);
 }
 
 .work-actions {
@@ -113,23 +110,7 @@
   display: inline-flex;
   align-items: center;
   gap: 0.5rem;
-  min-height: 2.75rem;
   padding: 0 1rem;
-  border: 1px solid var(--colour-ink);
-  border-radius: 0;
-  background: none;
-  color: var(--surface-text);
-  font: inherit;
-  font-size: var(--text-ui);
-  letter-spacing: 0.015em;
-  line-height: 1.4;
-  cursor: pointer;
-  transition: background-color 0.2s var(--ease-out), color 0.2s var(--ease-out);
-}
-
-.work-zoom:hover {
-  background: var(--colour-ink);
-  color: var(--colour-paper);
 }
 
 /* The enlarged view: the whole work on a dark ground. "Voir le détail" shows the image
@@ -197,19 +178,7 @@
 }
 
 .work-viewer button {
-  border-color: var(--surface-text);
   background: var(--colour-night);
-  color: var(--surface-text);
-}
-
-.work-viewer button:hover,
-.work-viewer button[aria-pressed="true"] {
-  background: var(--surface-text);
-  color: var(--colour-night);
-}
-
-.work-viewer :focus-visible {
-  outline-color: var(--surface-text);
 }
 
 /* The previous and next works */

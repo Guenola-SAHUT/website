@@ -78,18 +78,7 @@
   content: counter(step);
   counter-increment: step;
   display: grid;
-  place-items: center;
-  width: 1.75rem;
-  height: 1.75rem;
   margin-block-end: 0.9rem;
-  border: 1px solid var(--colour-sanguine);
-  border-radius: 50%;
-  color: var(--surface-accent);
-  font-family: var(--font-text);
-  font-size: var(--text-micro);
-  font-variant-numeric: tabular-nums;
-  font-weight: 700;
-  line-height: 1;
 }
 
 /* Testimonials: a band of stone across the page. Several testimonials fill columns of even
@@ -398,22 +387,8 @@
   text-decoration: none;
 }
 
-.agenda-list a::after {
-  content: '';
-  flex: none;
-  width: 1.1rem;
-  height: 0.7rem;
-  background: var(--colour-sanguine);
-  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 22 14'%3E%3Cpath d='M0 7h20M14.5 1.5 20 7l-5.500 5.500' fill='none' stroke='%23000' stroke-width='1.4'/%3E%3C/svg%3E") center / contain no-repeat;
-  transition: translate 0.2s var(--ease-out);
-}
-
 .agenda-list a:hover {
   color: var(--surface-accent);
-}
-
-.agenda-list a:hover::after {
-  translate: 0.25em 0;
 }
 
 .workshops {
@@ -424,7 +399,7 @@
   display: grid;
   gap: 1.75rem clamp(2.5rem, 5vw, 5rem);
   padding-block: clamp(2rem, 4vw, 3rem);
-  border-block-start: 1px solid var(--colour-ink);
+  border-block-start: 1px solid var(--surface-rule);
   scroll-margin-block-start: 1rem;
 }
 
@@ -492,7 +467,7 @@
 .before-booking {
   margin-block-start: var(--space-section);
   padding-block-start: clamp(1.5rem, 3vw, 2.25rem);
-  border-block-start: 1px solid var(--colour-ink);
+  border-block-start: 1px solid var(--surface-rule);
 }
 
 .before-booking h2 {
@@ -547,11 +522,12 @@
   }
 }
 
-/* The promises of a workshop, each with a photograph of the studio, on a white band. */
+/* The promises of a workshop, each with a photograph of the studio. */
 .page-workshops [data-section="stimuler-votre-creativite"] {
   margin-block-start: var(--space-section);
   margin-inline: calc(50% - 50vw);
   padding: var(--space-band) calc(50vw - 50%);
+  border-block-start: 1px solid var(--surface-rule);
 }
 
 .page-workshops [data-section="stimuler-votre-creativite"] h2 {
@@ -601,11 +577,6 @@
 @media (min-width: 64rem) {
   .page-workshops [data-section="stimuler-votre-creativite"] .prose-blocks {
     grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-
-  /* The paint shower hangs from the top edge of the band. It does not move the heading. */
-  .page-workshops [data-section="stimuler-votre-creativite"] > .prose-aside {
-    margin-block: -7rem -1.25rem;
   }
 
   .page-workshops [data-section="stimuler-votre-creativite"] .vignette {

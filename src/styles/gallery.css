@@ -41,16 +41,8 @@
   translate: 0 -4px;
 }
 
-.plates-paper .plate-image {
-  width: 100%;
-  padding: clamp(0.6rem, 1.5vw, 1.1rem);
-  border: 1px solid var(--surface-rule);
-  background: var(--colour-paper);
-}
-
 .plates-paper .plate-image img {
-  width: min(100%, calc(24rem * var(--ratio, 1)));
-  margin-inline: auto;
+  outline: 1px solid var(--surface-rule);
   box-shadow: none;
 }
 
@@ -154,7 +146,8 @@
 
 /* A work on paper lies flat on the page: a thin line, no shadow. */
 .gallery-paper img {
-  box-shadow: 0 0 0 1px var(--surface-rule);
+  outline: 1px solid var(--surface-rule);
+  box-shadow: none;
 }
 
 .gallery a:hover img {
@@ -332,7 +325,8 @@
 
 /* A work on paper lies flat: a thin line, no shadow. */
 .hang-paper .hang-image img {
-  box-shadow: 0 0 0 1px var(--surface-rule);
+  outline: 1px solid var(--surface-rule);
+  box-shadow: none;
 }
 
 .hang-work:hover {
@@ -351,18 +345,13 @@
   text-underline-offset: 0.2em;
 }
 
-.wall .hang-work:hover .hang-title,
-.wall .hang-work:focus-visible .hang-title {
-  text-decoration-color: currentColor;
-}
-
 /* The focus ring is around the work. */
 .hang-work:focus-visible {
   outline: none;
 }
 
 .hang-work:focus-visible .hang-image {
-  outline: 2px solid var(--colour-ink);
+  outline: 2px solid var(--surface-text);
   outline-offset: 3px;
 }
 
@@ -409,27 +398,21 @@
 
 .view-toggle button {
   min-width: 6.5rem;
-  min-height: 2.75rem;
   padding: 0 1rem;
-  border: 0;
-  border-radius: 0;
-  background: none;
+  border-color: transparent;
   color: var(--surface-muted);
-  font: inherit;
-  font-size: var(--text-ui);
-  letter-spacing: 0.015em;
-  line-height: 1.4;
-  cursor: pointer;
 }
 
 .view-toggle button[aria-pressed="true"] {
+  border-color: var(--surface-text);
   background: var(--colour-paper);
-  box-shadow: 0 0 0 1px var(--surface-rule);
   color: var(--surface-text);
 }
 
-.view-toggle button:hover {
-  color: var(--surface-text);
+.view-toggle button[aria-pressed="false"]:hover {
+  border-color: var(--surface-text);
+  background: var(--surface-text);
+  color: var(--surface-inverse);
 }
 
 @media (min-width: 48rem) {
@@ -476,12 +459,11 @@
   display: flex;
   gap: clamp(1.25rem, 2.5vw, 2.25rem);
   margin: 0;
-  padding: 0 2.5rem 0 0;
+  padding: 0;
   overflow-x: auto;
   list-style: none;
-  scrollbar-width: none;
-  /* The list fades at the right edge when it is wider than the screen. */
-  mask-image: linear-gradient(to right, var(--colour-ink) calc(100% - 2.5rem), transparent);
+  scrollbar-width: thin;
+  scrollbar-color: var(--surface-muted) transparent;
 }
 
 .chapter-navigation a {
@@ -499,7 +481,7 @@
 }
 
 .chapter-navigation a:focus-visible {
-  outline-offset: -3px;
+  outline-offset: -2px;
 }
 
 .chapter-navigation a:hover,

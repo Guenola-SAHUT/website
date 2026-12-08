@@ -86,26 +86,6 @@
   text-decoration: none;
 }
 
-.plan-number,
-.plan-pin::before {
-  transition: background-color 0.2s var(--ease-out), color 0.2s var(--ease-out), scale 0.2s var(--ease-out);
-}
-
-.plan-number {
-  display: inline-grid;
-  place-items: center;
-  width: 1.75rem;
-  height: 1.75rem;
-  border: 1px solid var(--colour-sanguine);
-  border-radius: 50%;
-  background: var(--colour-paper);
-  color: var(--surface-accent);
-  font-size: var(--text-micro);
-  font-variant-numeric: tabular-nums;
-  font-weight: 700;
-  line-height: 1;
-}
-
 .plan-entry {
   display: grid;
   gap: 0.1rem;
@@ -122,11 +102,12 @@
 .plan-detail {
   color: var(--surface-muted);
   font-size: var(--text-meta);
+  font-variant-numeric: tabular-nums;
   letter-spacing: 0.01em;
   line-height: 1.4;
 }
 
-/* The callout on the drawing: a touch target of 44 px around a ring of 26 px. */
+/* The callout on the drawing: a touch target of 44 px around a ring of 28 px. */
 .plan-pin {
   position: absolute;
   z-index: 1;
@@ -137,7 +118,7 @@
   width: 2.75rem;
   height: 2.75rem;
   translate: -50% -50%;
-  color: var(--surface-accent);
+  color: var(--colour-sanguine);
   font-size: var(--text-micro);
   font-variant-numeric: tabular-nums;
   font-weight: 700;
@@ -149,11 +130,10 @@
   content: '';
   position: absolute;
   z-index: -1;
-  inset: 0.5625rem;
-  border: 1px solid var(--colour-sanguine);
-  border-radius: 50%;
-  background: var(--colour-paper);
-  box-shadow: 0 1px 3px rgb(21 32 36 / 0.25);
+  inset: 0;
+  margin: auto;
+  box-shadow: var(--shadow-popover);
+  transition: scale 0.2s var(--ease-out);
 }
 
 .plan-key a:hover :is(.plan-number, .plan-pin),
@@ -180,13 +160,9 @@
   text-underline-offset: 0.2em;
 }
 
-.plan-key a:focus-visible {
-  outline-offset: 0;
-}
-
 .plan-key a:focus-visible .plan-pin::before {
-  outline: 2px solid var(--colour-ink);
-  outline-offset: 2px;
+  outline: 2px solid var(--surface-text);
+  outline-offset: 3px;
 }
 
 .plan-card {
@@ -297,7 +273,7 @@
     width: 13rem;
     padding: 0.6rem 0.6rem 0.7rem;
     background: var(--colour-paper);
-    box-shadow: 0 0 0 1px var(--surface-rule), 0 14px 28px -12px rgb(21 32 36 / 0.35);
+    box-shadow: var(--shadow-popover);
     opacity: 0;
     visibility: hidden;
     pointer-events: none;
@@ -366,6 +342,7 @@
   .plan-card-detail {
     color: var(--surface-muted);
     font-size: var(--text-meta);
+    font-variant-numeric: tabular-nums;
     letter-spacing: 0.01em;
     line-height: 1.4;
   }
@@ -535,7 +512,7 @@
   min-height: 2.75rem;
   color: var(--surface-text);
   text-decoration-color: var(--surface-rule);
-  text-underline-offset: 0.3em;
+  text-underline-offset: 0.25em;
 }
 
 .creation-links a:hover {
