@@ -208,9 +208,6 @@ const openerSizes = '(max-width: 62rem) calc(100vw - 2rem), 46vw';
           </Fragment>
         </Prose>
       )}
-      {oilOverview && works.length > 0 && (
-        <p class="opener-action"><a class="arrow-link" href={sitePath('/huile/galerie')}>Toutes les peintures à l’huile</a> <span class="opener-count">{count(works)}</span></p>
-      )}
       {commissionPage && (
         <ul class="jump-links" role="list">
           {commissionGallery && <li><a href="#galerie">Œuvres</a></li>}
@@ -249,6 +246,9 @@ const openerSizes = '(max-width: 62rem) calc(100vw - 2rem), 46vw';
       <div slot="figure" class="opener-wall wall">
         <Hang works={openerWall} tone="wall" aspect={1.6} narrowAspect={0.8} width="min(50vw, 46rem)" eager />
       </div>
+    )}
+    {oilOverview && works.length > 0 && (
+      <p slot="opener-action" class="opener-action"><a class="arrow-link" href={sitePath('/huile/galerie')}>Toutes les peintures à l’huile</a> <span class="opener-count">{count(works)}</span></p>
     )}
     {watercolourOverview && <Vignette slot="figure" name="aquarelle" width={24} class="opener-vignette" eager />}
     {isWorkshopPage && (

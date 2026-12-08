@@ -136,13 +136,13 @@ The studio is full, and the site is full. A page shows several works together, a
 - The page is 88 rem wide at most, with a gutter of 1 rem to 3.25 rem.
 - A band is a surface across the whole width of the window. Its content keeps the page width. `.band-white`, `.band-clay` and `.wall` set the surface. `.band-bleed` extends a block inside the page container to the edges of the window. `--space-band` is the padding of a band and `--space-section` is the space between two parts.
 - No row is half empty. A block of text has a wall of works, a photograph or a vignette beside it.
-- A salon hang (`Hang.astro`) shows several works on one wall. `src/utilities/hang.ts` computes it from the proportions of the images: columns of one or two works from 48 rem, rows below. The hang is a full rectangle and no work is cropped. The titles are below the wall. One link holds a work and its title. With `direction="rows"` the works are in rows that fill the width: the commission pages use it.
+- A salon hang (`Hang.astro`) shows several works on one wall. `src/utilities/hang.ts` computes it from the proportions of the images: columns of one or two works from 48 rem, rows below. No work is cropped. One link holds a work and its title. From 48 rem the titles share a line below the wall. Below 48 rem each title sits under its work. From 48 rem a wall with one or two works limits the height of the images to the smaller of 85% of the viewport height and 44 rem. With `direction="rows"` the works are in rows that fill the width: the commission pages use it.
 - An inner page opens with its title, its introduction and, when there is one, a work, a wall of works, a photograph or a vignette beside them. From 62 rem they are in two columns. Below, the order is: title, image, text.
 - The page "À propos" has three chapters. Each chapter has a photograph of the artist beside its text. The side of the photograph alternates from 62 rem.
 - From 56 rem the testimonials and the career have two columns: the heading and a vignette, then the content. Several testimonials use two or three columns of text. One testimonial alone is large.
 - Galleries use rows of equal height (16 rem, then 24 rem from 64 rem). Below 40 rem they use two columns. No image is cropped.
 - A work with a known width of 110 cm or more takes a full row on the wall.
-- The home plan keeps its square ratio. Its callouts use positions in percent of the drawing. Below 62 rem the key of the plan is a list below the drawing. From 62 rem the key has the height of the drawing. Each row of the key shows the crop of its place when the window is 50 rem high or more.
+- The home plan keeps its square ratio. Its callouts use positions in percent of the drawing. Below 62 rem the key of the plan is a list below the drawing. From 62 rem the key has the height of the drawing. Each row of the key shows the crop of its place from 72 rem wide and 50 rem high.
 - Breakpoints in use: 30, 36, 40, 48 (menu), 52, 56, 60, 62, 64, 68 and 72 rem.
 
 ## Elevation & Depth

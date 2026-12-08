@@ -154,6 +154,7 @@ const headingMain = (heading ?? title).includes(' - ') ? (heading ?? title).spli
               <slot name="lead" />
             </div>
             <slot name="figure" />
+            <slot name="opener-action" />
           </div>
           <div class:list={['container', 'page-body', { 'container-text': layout === 'text' }]}>
             <slot />

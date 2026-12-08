@@ -92,7 +92,7 @@ const places = [
 const ratio = (work: Artwork) => (work.data.image.width / work.data.image.height).toFixed(4);
 // The plan is square. From 62 rem it takes the height of the viewport below the header,
 // and the space beside the key at most (see --plate in home.css).
-const planSizes = '(min-width: 62rem) min(100svh - 10rem, 100vw - 32rem, 58rem), calc(100vw - 2 * clamp(1rem, 4vw, 3.25rem))';
+const planSizes = '(min-width: 72rem) min(max(37rem, 100svh - 10rem), 100vw - 32rem, 58rem), (min-width: 62rem) min(max(35rem, 100svh - 10rem), 100vw - 27rem, 58rem), calc(100vw - 2 * clamp(1rem, 4vw, 3.25rem))';
 ---
 
 <section class="plan" aria-labelledby="titre">
@@ -194,7 +194,7 @@ const planSizes = '(min-width: 62rem) min(100svh - 10rem, 100vw - 32rem, 58rem),
     {oilWall.length > 0 && (
       <div class="creation-wall wall">
         <div class="container">
-          <Hang works={oilWall} tone="wall" aspect={2.5} />
+          <Hang works={oilWall} tone="wall" aspect={2.5} dimensions />
         </div>
       </div>
     )}
