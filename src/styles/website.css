@@ -5,25 +5,20 @@
  * colour #88a2aa. The brand colour is a wall: the header, the surface behind an oil
  * painting and the contact band. The pages are on white watercolour paper, the paper of
  * the studio drawing of the home page. Bands across the page alternate the surfaces: paper,
- * white, the wall colour and clay, a wash of the red chalk. One accent, the red chalk of
+ * white, the wall colour and stone, a wash of the red chalk. One accent, the red chalk of
  * the sanguine drawings, marks the callouts, the numbers and the current item.
  *
  * This file holds the variables, the base styles and the parts that every page uses.
  * home.css, gallery.css, artwork.css and pages.css hold the styles of the pages.
  *
- * WCAG 2.2 contrast ratios of the text and background pairs (AA: 4.5:1 for text,
- * 3:1 for large text and for the focus indicator):
- *   --colour-ink      #152024 on wall 6.17, on paper 15.92, on white 16.61, on wash 14.05,
- *                     on clay 13.30
- *   --colour-deep     #354b53 on paper 8.81, on white 9.20, on wash 7.78, on clay 7.37
- *   --colour-muted    #4a5a60 on paper 6.88, on white 7.19, on wash 6.08, on clay 5.75
- *   --colour-sanguine #9e3c20 on paper 6.45, on white 6.73, on wash 5.69, on clay 5.39
- *   white             on --colour-sanguine 6.73, on --colour-ink 16.61, on --colour-night 14.39
- *   --colour-footer   #e3eaec on --colour-night 11.81
- *   --colour-footer-label #96b0b8 on --colour-night 6.30
- *   White on --colour-wall is 2.69 and --colour-sanguine on --colour-wall is 2.50: never
- *   use them for text. Only the logo is white on the wall. The text on the wall is --colour-ink.
- * --colour-rule, --colour-rule-wall and --colour-rule-clay are decorative only (rules).
+ * Text and control contrast (WCAG 2.2 ratios, on solid backgrounds):
+ *   paper: ink 16.61:1, muted 7.33:1, sanguine 6.73:1
+ *   stone: ink 13.97:1, muted 6.16:1, sanguine 5.66:1
+ *   wash: ink 14.05:1, muted 6.20:1, sanguine 5.69:1
+ *   wall: ink 6.17:1. White on wall is 2.69:1 and is reserved for the logo.
+ *   night: wash 12.16:1, wall 5.34:1, paper 14.39:1
+ *   ink: paper 16.61:1. Sanguine: paper 6.73:1.
+ * Rules are decorative. Text, focus and control borders use the surface colours.
  */
 
 @font-face {
@@ -60,21 +55,17 @@
 }
 
 :root {
-  --colour-wall: #88a2aa;
-  --colour-ink: #152024;
-  --colour-night: #1e2c31;
-  --colour-deep: #354b53;
-  --colour-muted: #4a5a60;
-  --colour-white: #fff;
-  --colour-paper: #fbfaf7;
+  --colour-paper: #ffffff;
+  --colour-stone: #efebe2;
   --colour-wash: #e7edef;
-  --colour-rule: #d3dadc;
-  --colour-rule-wall: rgb(21 32 36 / 0.22);
-  --colour-rule-clay: rgb(158 60 32 / 0.22);
+  --colour-wall: #88a2aa;
+  --colour-night: #1e2c31;
+  --colour-ink: #152024;
+  --colour-muted: #4d585c;
   --colour-sanguine: #9e3c20;
-  --colour-clay: #f4e3d7;
-  --colour-footer: #e3eaec;
-  --colour-footer-label: #96b0b8;
+  --colour-rule: #d1ccc2;
+  --colour-rule-wall: color-mix(in srgb, var(--colour-ink) 22%, transparent);
+
   --font-text: 'Lato', 'Helvetica Neue', Arial, sans-serif;
   --font-display: 'Newsreader', 'Iowan Old Style', Georgia, serif;
   --gutter: clamp(1rem, 4vw, 3.25rem);
@@ -107,7 +98,7 @@ html {
 body {
   margin: 0;
   background: var(--colour-paper);
-  color: var(--colour-ink);
+  color: var(--surface-text);
   font-family: var(--font-text);
   font-size: 1.03125rem;
   line-height: 1.65;
@@ -135,14 +126,14 @@ picture {
 }
 
 a {
-  color: var(--colour-deep);
+  color: var(--surface-text);
   text-decoration-thickness: 1px;
   text-underline-offset: 0.22em;
   transition: color 0.2s var(--ease-out), text-decoration-color 0.2s var(--ease-out);
 }
 
 a:hover {
-  color: var(--colour-sanguine);
+  color: var(--surface-accent);
 }
 
 :focus-visible {
@@ -168,8 +159,8 @@ main:focus {
   z-index: 10;
   inset: 0.75rem auto auto 0.75rem;
   padding: 0.6rem 1rem;
-  background: var(--colour-white);
-  color: var(--colour-ink);
+  background: var(--colour-paper);
+  color: var(--surface-text);
   transform: translateY(-300%);
 }
 
@@ -189,25 +180,39 @@ main:focus {
 /* The wall: the brand colour, with the light of a window from the upper right and the
    grain of a painted surface. */
 .wall {
-  background-color: var(--colour-wall);
-  background-image:
-    radial-gradient(ellipse 90% 75% at 72% 10%, rgb(255 255 255 / 0.1) 0%, transparent 62%),
+  --surface-text: var(--colour-ink);
+  --surface-muted: var(--colour-ink);
+  --surface-accent: var(--colour-ink);
+  --surface-rule: var(--colour-rule-wall);
+  --wall-texture:
+    radial-gradient(ellipse 90% 75% at 72% 10%, color-mix(in srgb, var(--colour-paper) 10%, transparent) 0%, transparent 62%),
     url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .07 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
-  color: var(--colour-ink);
+  background-color: var(--colour-wall);
+  background-image: var(--wall-texture);
+  color: var(--surface-text);
 }
 
-.wall a {
-  color: var(--colour-ink);
+.band-stone {
+  background: var(--colour-stone);
 }
 
-/* Bands: surfaces across the page. White is a sheet of paper. Clay is a wash of the red
-   chalk: the ground of the sanguine drawings and of the words of the clients. */
-.band-white {
-  background: var(--colour-white);
+:root,
+.band-stone,
+.working-version {
+  --surface-text: var(--colour-ink);
+  --surface-muted: var(--colour-muted);
+  --surface-accent: var(--colour-sanguine);
+  --surface-rule: var(--colour-rule);
 }
 
-.band-clay {
-  background: var(--colour-clay);
+.site-footer,
+.work-viewer {
+  --surface-text: var(--colour-wash);
+  --surface-muted: var(--colour-wall);
+  --surface-accent: var(--colour-paper);
+  --surface-rule: color-mix(in srgb, var(--colour-wash) 20%, transparent);
+  background: var(--colour-night);
+  color: var(--surface-text);
 }
 
 /* A band inside the page body extends to the viewport edges. */
@@ -233,7 +238,7 @@ main:focus {
 
 .vignette-sheet {
   padding: 0.5rem;
-  background: var(--colour-white);
+  background: var(--colour-paper);
   box-shadow: 0 1px 2px rgb(21 32 36 / 0.28), 0 12px 18px -12px rgb(21 32 36 / 0.42);
   aspect-ratio: auto;
   rotate: -1.5deg;
@@ -250,7 +255,7 @@ h1,
 h2,
 h3 {
   margin-block: 0 0.75rem;
-  color: var(--colour-ink);
+  color: var(--surface-text);
   font-family: var(--font-display);
   font-weight: 300;
   line-height: 1.1;
@@ -310,15 +315,11 @@ dd {
 .work-facts,
 .navigation-count,
 .chapter-navigation-count {
-  color: var(--colour-muted);
+  color: var(--surface-muted);
   font-size: 0.875rem;
   font-variant-numeric: tabular-nums;
   letter-spacing: 0.01em;
   line-height: 1.4;
-}
-
-.wall :is(.cartel-facts, .creation-count, .work-facts, .navigation-count) {
-  color: var(--colour-ink);
 }
 
 /* A link to the next step, with an arrow drawn in the colour of the text. */
@@ -327,9 +328,9 @@ dd {
   align-items: center;
   gap: 0.6em;
   min-height: 2.75rem;
-  color: var(--colour-ink);
+  color: var(--surface-text);
   text-decoration: underline;
-  text-decoration-color: var(--colour-sanguine);
+  text-decoration-color: var(--surface-accent);
   text-decoration-thickness: 1px;
   text-underline-offset: 0.4em;
 }
@@ -361,8 +362,8 @@ dd {
   height: 1.75rem;
   border: 1px solid var(--colour-sanguine);
   border-radius: 50%;
-  background: var(--colour-white);
-  color: var(--colour-sanguine);
+  background: var(--colour-paper);
+  color: var(--surface-accent);
   font-family: var(--font-text);
   font-size: 0.8125rem;
   font-style: normal;
@@ -378,7 +379,7 @@ dd {
   flex-wrap: wrap;
   align-items: baseline;
   gap: 0.1rem 0.9rem;
-  color: var(--colour-ink);
+  color: var(--surface-text);
   text-align: start;
 }
 
@@ -406,7 +407,7 @@ dd {
 
 .working-version strong {
   margin-inline-end: 0.5rem;
-  color: var(--colour-sanguine);
+  color: var(--surface-accent);
 }
 
 @media (max-width: 30rem) {
@@ -420,7 +421,7 @@ dd {
 .site-header {
   position: relative;
   z-index: 5;
-  border-block-end: 1px solid var(--colour-rule-wall);
+  border-block-end: 1px solid var(--surface-rule);
 }
 
 .site-header-content {
@@ -495,7 +496,7 @@ dd {
   border: 1px solid var(--colour-ink);
   border-radius: 0;
   background: none;
-  color: var(--colour-ink);
+  color: var(--surface-text);
   font: inherit;
   font-size: 0.9375rem;
   letter-spacing: 0.02em;
@@ -505,7 +506,7 @@ dd {
 
 .menu-toggle[aria-expanded="true"] {
   background: var(--colour-ink);
-  color: var(--colour-white);
+  color: var(--colour-paper);
 }
 
 /* Small screens: one row with the logo and the Menu button. The button opens an index of
@@ -540,8 +541,9 @@ dd {
     inset: 100% 0 auto;
     display: none;
     padding: 0.25rem var(--gutter) 1.25rem;
-    border-block: 1px solid var(--colour-rule-wall);
-    background: var(--colour-wall);
+    border-block: 1px solid var(--surface-rule);
+    background-color: var(--colour-wall);
+    background-image: var(--wall-texture);
     box-shadow: 0 24px 32px -24px rgb(21 32 36 / 0.45);
   }
 
@@ -555,7 +557,7 @@ dd {
   }
 
   .js .site-navigation li + li {
-    border-block-start: 1px solid var(--colour-rule-wall);
+    border-block-start: 1px solid var(--surface-rule);
   }
 
   .js .site-navigation a {
@@ -597,11 +599,11 @@ dd {
   display: inline-flex;
   align-items: center;
   min-height: 2.75rem;
-  color: var(--colour-muted);
+  color: var(--surface-muted);
 }
 
 .opener-parent a:hover {
-  color: var(--colour-sanguine);
+  color: var(--surface-accent);
 }
 
 .opener-note {
@@ -656,13 +658,13 @@ dd {
   align-items: center;
   min-width: 2.75rem;
   min-height: 2.75rem;
-  color: var(--colour-ink);
-  text-decoration-color: var(--colour-rule);
+  color: var(--surface-text);
+  text-decoration-color: var(--surface-rule);
   text-underline-offset: 0.4em;
 }
 
 .jump-links a:hover {
-  text-decoration-color: var(--colour-sanguine);
+  text-decoration-color: var(--surface-accent);
 }
 
 /* The image of the opening: a whole work or a photograph, never cropped. */
@@ -710,12 +712,12 @@ dd {
 
 /* A work on paper lies flat on the page: a thin line, no shadow. */
 .opener-work-paper img {
-  box-shadow: 0 0 0 1px var(--colour-rule);
+  box-shadow: 0 0 0 1px var(--surface-rule);
 }
 
 .opener-work:hover .cartel-title {
   text-decoration: underline;
-  text-decoration-color: var(--colour-sanguine);
+  text-decoration-color: var(--surface-accent);
   text-decoration-thickness: 1px;
   text-underline-offset: 0.2em;
 }
@@ -869,12 +871,12 @@ dd {
   font-weight: 300;
   letter-spacing: -0.01em;
   line-height: 1.2;
-  text-decoration-color: var(--colour-rule-wall);
+  text-decoration-color: var(--surface-rule);
   text-underline-offset: 0.25em;
 }
 
 .contact-links > a:hover {
-  color: var(--colour-ink);
+  color: var(--surface-text);
   text-decoration-color: currentColor;
 }
 
@@ -885,7 +887,7 @@ dd {
   gap: 0 1.25rem;
   margin-block-start: 1rem;
   padding-block-start: 0.75rem;
-  border-block-start: 1px solid var(--colour-rule-wall);
+  border-block-start: 1px solid var(--surface-rule);
   font-size: 0.9375rem;
 }
 
@@ -896,7 +898,7 @@ dd {
 }
 
 .contact-follow a:hover {
-  color: var(--colour-ink);
+  color: var(--surface-text);
   text-decoration-thickness: 2px;
 }
 
@@ -1007,13 +1009,11 @@ dd {
 
 .site-footer {
   padding-block: clamp(3rem, 6vw, 4.5rem);
-  background: var(--colour-night);
-  color: var(--colour-footer);
   font-size: 0.9375rem;
 }
 
 .site-footer :focus-visible {
-  outline-color: var(--colour-footer);
+  outline-color: var(--surface-text);
 }
 
 .footer-content {
@@ -1042,7 +1042,7 @@ dd {
 .footer-label {
   display: block;
   margin-block-end: 0.4rem;
-  color: var(--colour-footer-label);
+  color: var(--surface-muted);
   font-size: 0.75rem;
   font-weight: 700;
   letter-spacing: 0.12em;
@@ -1062,13 +1062,13 @@ dd {
   width: fit-content;
   min-width: 2.75rem;
   min-height: 2.75rem;
-  color: var(--colour-footer);
+  color: var(--surface-text);
   text-decoration-color: transparent;
 }
 
 .site-footer address a:hover,
 .site-footer li a:hover {
-  color: var(--colour-white);
+  color: var(--surface-accent);
   text-decoration-color: currentColor;
 }
 

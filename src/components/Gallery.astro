@@ -46,7 +46,7 @@ function sizes(ratio: number, wide: boolean) {
           style={`--ratio: ${ratio.toFixed(4)}`}
         >
           <a href={sitePath(`/oeuvres/${work.id}`)}>
-            <span class="gallery-image">
+            <span class:list={['gallery-image', { wall: large[index] && work.data.technique === 'huile' }]}>
               <ArtworkPicture work={work} sizes={sizes(ratio, large[index])} maxWidth={large[index] ? 1920 : 1280} eager={index < eager} decorative />
             </span>
             <span class="gallery-caption">

@@ -167,8 +167,12 @@ const [introduction, ...sections] = groups.map(({ identifier, nodes }, index) =>
       : wrap('div', { class: 'prose-introduction' }, content));
   }
   const aside = identifier ? asides.get(identifier) : undefined;
+  const classes = ['prose-section'];
+  if (aside) classes.push('prose-section-with-aside');
+  if (identifier === 'temoignages' || identifier === 'parcours') classes.push('band-stone');
+
   return serialize(wrap('section', {
-    class: aside ? 'prose-section prose-section-with-aside' : 'prose-section',
+    class: classes.join(' '),
     ...(identifier && { 'data-section': identifier }),
   }, aside ? [...content, wrap('div', { class: 'prose-aside' }, aside)] : content));
 });

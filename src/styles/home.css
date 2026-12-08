@@ -54,8 +54,8 @@
    The drawing starts at 5 % of each side, so the fade does not touch it. */
 .plan-plate img {
   mask-image:
-    linear-gradient(to right, transparent, #000 3%, #000 97%, transparent),
-    linear-gradient(to bottom, transparent, #000 3%, #000 97%, transparent);
+    linear-gradient(to right, transparent, var(--colour-ink) 3%, var(--colour-ink) 97%, transparent),
+    linear-gradient(to bottom, transparent, var(--colour-ink) 3%, var(--colour-ink) 97%, transparent);
   mask-composite: intersect;
 }
 
@@ -68,11 +68,11 @@
 }
 
 .plan-key li {
-  border-block-start: 1px solid var(--colour-rule);
+  border-block-start: 1px solid var(--surface-rule);
 }
 
 .plan-key li:last-child {
-  border-block-end: 1px solid var(--colour-rule);
+  border-block-end: 1px solid var(--surface-rule);
 }
 
 .plan-key a {
@@ -82,7 +82,7 @@
   gap: 0 0.9rem;
   min-height: 3.5rem;
   padding-block: 0.6rem;
-  color: var(--colour-ink);
+  color: var(--surface-text);
   text-decoration: none;
 }
 
@@ -98,8 +98,8 @@
   height: 1.75rem;
   border: 1px solid var(--colour-sanguine);
   border-radius: 50%;
-  background: var(--colour-white);
-  color: var(--colour-sanguine);
+  background: var(--colour-paper);
+  color: var(--surface-accent);
   font-size: 0.8125rem;
   font-variant-numeric: tabular-nums;
   font-weight: 700;
@@ -120,7 +120,7 @@
 }
 
 .plan-detail {
-  color: var(--colour-muted);
+  color: var(--surface-muted);
   font-size: 0.875rem;
   line-height: 1.4;
 }
@@ -136,7 +136,7 @@
   width: 2.75rem;
   height: 2.75rem;
   translate: -50% -50%;
-  color: var(--colour-sanguine);
+  color: var(--surface-accent);
   font-size: 0.8125rem;
   font-variant-numeric: tabular-nums;
   font-weight: 700;
@@ -151,13 +151,13 @@
   inset: 0.5625rem;
   border: 1px solid var(--colour-sanguine);
   border-radius: 50%;
-  background: var(--colour-white);
+  background: var(--colour-paper);
   box-shadow: 0 1px 3px rgb(21 32 36 / 0.25);
 }
 
 .plan-key a:hover :is(.plan-number, .plan-pin),
 .plan-key a:focus-visible :is(.plan-number, .plan-pin) {
-  color: var(--colour-white);
+  color: var(--colour-paper);
 }
 
 .plan-key a:hover .plan-number,
@@ -174,7 +174,7 @@
 
 .plan-key a:hover .plan-place {
   text-decoration: underline;
-  text-decoration-color: var(--colour-sanguine);
+  text-decoration-color: var(--surface-accent);
   text-decoration-thickness: 1px;
   text-underline-offset: 0.2em;
 }
@@ -303,8 +303,8 @@
     gap: 0.15rem;
     width: 13rem;
     padding: 0.6rem 0.6rem 0.7rem;
-    background: var(--colour-white);
-    box-shadow: 0 0 0 1px var(--colour-rule), 0 14px 28px -12px rgb(21 32 36 / 0.35);
+    background: var(--colour-paper);
+    box-shadow: 0 0 0 1px var(--surface-rule), 0 14px 28px -12px rgb(21 32 36 / 0.35);
     opacity: 0;
     visibility: hidden;
     pointer-events: none;
@@ -371,7 +371,7 @@
   }
 
   .plan-card-detail {
-    color: var(--colour-muted);
+    color: var(--surface-muted);
     font-size: 0.8125rem;
     line-height: 1.4;
   }
@@ -396,7 +396,6 @@
 
 .studio {
   padding-block: clamp(2rem, 5vw, 4rem) 0;
-  background: var(--colour-white);
 }
 
 .studio-text h2 {
@@ -415,11 +414,12 @@
 
 .studio-figure img {
   width: 100%;
+  mix-blend-mode: multiply;
 }
 
 .studio-figure figcaption {
   padding-block: 0.75rem clamp(2rem, 5vw, 4rem);
-  color: var(--colour-muted);
+  color: var(--surface-muted);
   font-family: var(--font-display);
   font-size: 1.05rem;
   font-style: italic;
@@ -461,7 +461,7 @@
 }
 
 /* The selection of works: one wall for each technique, then the workshops. The oil paintings
-   hang on the wall colour, the watercolours on white, the sanguine drawings on clay. */
+   hang on the wall colour, the watercolours on white, the sanguine drawings on stone. */
 
 .creations-title {
   margin-block: var(--space-section) 0;
@@ -507,13 +507,13 @@
   display: inline-flex;
   align-items: center;
   min-height: 2.75rem;
-  color: var(--colour-ink);
+  color: var(--surface-text);
   text-decoration: none;
 }
 
 .creation-text h3 a:hover {
   text-decoration: underline;
-  text-decoration-color: var(--colour-sanguine);
+  text-decoration-color: var(--surface-accent);
   text-decoration-thickness: 1px;
   text-underline-offset: 0.18em;
 }
@@ -538,13 +538,13 @@
   display: inline-flex;
   align-items: center;
   min-height: 2.75rem;
-  color: var(--colour-ink);
-  text-decoration-color: var(--colour-rule);
+  color: var(--surface-text);
+  text-decoration-color: var(--surface-rule);
   text-underline-offset: 0.3em;
 }
 
 .creation-links a:hover {
-  text-decoration-color: var(--colour-sanguine);
+  text-decoration-color: var(--surface-accent);
 }
 
 .creation-wall {
@@ -552,7 +552,7 @@
 }
 
 .creation.band-white,
-.creation.band-clay {
+.creation.band-stone {
   padding-block: clamp(0.5rem, 2vw, 1.5rem) clamp(1.5rem, 3vw, 2.5rem);
 }
 

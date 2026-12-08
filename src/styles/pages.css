@@ -50,7 +50,7 @@
 
 .prose-block {
   padding-block-start: 1.25rem;
-  border-block-start: 1px solid var(--colour-rule);
+  border-block-start: 1px solid var(--surface-rule);
 }
 
 .prose-block h3 {
@@ -66,7 +66,7 @@
 }
 
 .prose-block li::marker {
-  color: var(--colour-sanguine);
+  color: var(--surface-accent);
 }
 
 /* The steps of an order: the number of each step in a callout ring. */
@@ -84,8 +84,7 @@
   margin-block-end: 0.9rem;
   border: 1px solid var(--colour-sanguine);
   border-radius: 50%;
-  background: var(--colour-white);
-  color: var(--colour-sanguine);
+  color: var(--surface-accent);
   font-family: var(--font-text);
   font-size: 0.8125rem;
   font-variant-numeric: tabular-nums;
@@ -93,13 +92,12 @@
   line-height: 1;
 }
 
-/* Testimonials: a band of clay across the page. Several testimonials fill columns of even
+/* Testimonials: a band of stone across the page. Several testimonials fill columns of even
    height. One testimonial alone is large, with the vignette beside it. */
 [data-section="temoignages"] {
   margin-block-start: var(--space-section);
   margin-inline: calc(50% - 50vw);
   padding: var(--space-band) calc(50vw - 50%);
-  background: var(--colour-clay);
 }
 
 [data-section="temoignages"] > h2 {
@@ -118,7 +116,7 @@
 .testimonial {
   margin: 0 0 2rem;
   padding-block-start: 1.25rem;
-  border-block-start: 1px solid var(--colour-rule-clay);
+  border-block-start: 1px solid var(--colour-rule-stone);
   break-inside: avoid;
 }
 
@@ -139,7 +137,7 @@
 }
 
 .testimonial figcaption {
-  color: var(--colour-muted);
+  color: var(--surface-muted);
   font-size: 0.875rem;
 }
 
@@ -222,12 +220,12 @@
   justify-content: space-between;
   gap: 0 1rem;
   padding-block: 0.7rem;
-  border-block-start: 1px solid var(--colour-rule);
+  border-block-start: 1px solid var(--surface-rule);
   font-variant-numeric: tabular-nums;
 }
 
 [data-section="tarifs"] .term-list li:last-child {
-  border-block-end: 1px solid var(--colour-rule);
+  border-block-end: 1px solid var(--surface-rule);
 }
 
 [data-section="tarifs"] .term {
@@ -288,7 +286,6 @@
   margin-block-start: var(--space-section);
   margin-inline: calc(50% - 50vw);
   padding: var(--space-band) calc(50vw - 50%);
-  background: var(--colour-white);
 }
 
 [data-section="parcours"] > h2 {
@@ -309,7 +306,7 @@
   grid-template-columns: 8.5rem 1fr;
   gap: 0 1rem;
   padding-block: 0.8rem;
-  border-block-start: 1px solid var(--colour-rule);
+  border-block-start: 1px solid var(--surface-rule);
 }
 
 [data-section="parcours"] .term-list > li > :not(.term):not(p:first-child) {
@@ -326,7 +323,7 @@
 }
 
 [data-section="parcours"] .term {
-  color: var(--colour-sanguine);
+  color: var(--surface-accent);
   font-variant-numeric: tabular-nums;
   font-weight: 700;
 }
@@ -376,11 +373,11 @@
 }
 
 .agenda-list li {
-  border-block-start: 1px solid var(--colour-rule);
+  border-block-start: 1px solid var(--surface-rule);
 }
 
 .agenda-list li:last-child {
-  border-block-end: 1px solid var(--colour-rule);
+  border-block-end: 1px solid var(--surface-rule);
 }
 
 .agenda-list a {
@@ -390,7 +387,7 @@
   gap: 1rem;
   min-height: 3.25rem;
   padding-block: 0.5rem;
-  color: var(--colour-ink);
+  color: var(--surface-text);
   font-family: var(--font-display);
   font-size: 1.25rem;
   font-variant-numeric: lining-nums;
@@ -409,7 +406,7 @@
 }
 
 .agenda-list a:hover {
-  color: var(--colour-sanguine);
+  color: var(--surface-accent);
 }
 
 .agenda-list a:hover::after {
@@ -445,11 +442,11 @@
   display: grid;
   gap: 0.15rem 1.5rem;
   padding-block: 0.8rem;
-  border-block-start: 1px solid var(--colour-rule);
+  border-block-start: 1px solid var(--surface-rule);
 }
 
 .workshop-facts dt {
-  color: var(--colour-muted);
+  color: var(--surface-muted);
   font-size: 0.875rem;
   font-weight: 700;
 }
@@ -545,7 +542,6 @@
   margin-block-start: var(--space-section);
   margin-inline: calc(50% - 50vw);
   padding: var(--space-band) calc(50vw - 50%);
-  background: var(--colour-white);
 }
 
 .page-workshops [data-section="stimuler-votre-creativite"] h2 {

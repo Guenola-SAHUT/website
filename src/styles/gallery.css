@@ -21,7 +21,7 @@
 .plate-link {
   display: grid;
   gap: 0.9rem;
-  color: var(--colour-ink);
+  color: var(--surface-text);
   text-decoration: none;
 }
 
@@ -44,8 +44,8 @@
 .plates-paper .plate-image {
   width: 100%;
   padding: clamp(0.6rem, 1.5vw, 1.1rem);
-  border: 1px solid var(--colour-rule);
-  background: var(--colour-white);
+  border: 1px solid var(--surface-rule);
+  background: var(--colour-paper);
 }
 
 .plates-paper .plate-image img {
@@ -71,14 +71,14 @@
 .plate-excerpt {
   flex-basis: 100%;
   margin-block-start: 0.5rem;
-  color: var(--colour-muted);
+  color: var(--surface-muted);
   font-size: 0.9375rem;
   line-height: 1.5;
 }
 
 .plate-link:hover .plate-title {
   text-decoration: underline;
-  text-decoration-color: var(--colour-sanguine);
+  text-decoration-color: var(--surface-accent);
   text-decoration-thickness: 1px;
   text-underline-offset: 0.18em;
 }
@@ -89,7 +89,7 @@
 
 .plates-text .plate {
   padding-block-start: 0.75rem;
-  border-block-start: 1px solid var(--colour-rule);
+  border-block-start: 1px solid var(--surface-rule);
 }
 
 .plates-large {
@@ -137,7 +137,7 @@
 
 .gallery a {
   display: block;
-  color: var(--colour-ink);
+  color: var(--surface-text);
   text-decoration: none;
 }
 
@@ -153,7 +153,7 @@
 
 /* A work on paper lies flat on the page: a thin line, no shadow. */
 .gallery-paper img {
-  box-shadow: 0 0 0 1px var(--colour-rule);
+  box-shadow: 0 0 0 1px var(--surface-rule);
 }
 
 .gallery a:hover img {
@@ -178,7 +178,7 @@
 
 .gallery a:hover .gallery-title {
   text-decoration: underline;
-  text-decoration-color: var(--colour-sanguine);
+  text-decoration-color: var(--surface-accent);
   text-decoration-thickness: 1px;
   text-underline-offset: 0.2em;
 }
@@ -191,7 +191,6 @@
 
 .gallery-large .gallery-image {
   padding: clamp(1.25rem, 5vw, 4rem);
-  background-color: var(--colour-wall);
 }
 
 .gallery-large img {
@@ -293,7 +292,7 @@
   width: calc(var(--narrow-w) * 100%);
   min-width: 0;
   min-height: 2.75rem;
-  color: var(--colour-ink);
+  color: var(--surface-text);
   font-family: var(--font-display);
   font-size: 1.1rem;
   font-style: italic;
@@ -307,7 +306,7 @@
 
 .hang-size {
   margin-inline-start: 0.5rem;
-  color: var(--colour-muted);
+  color: var(--surface-muted);
   font-family: var(--font-text);
   font-size: 0.8125rem;
   font-style: normal;
@@ -329,15 +328,11 @@
 
 /* A work on paper lies flat: a thin line, no shadow. */
 .hang-paper .hang-image img {
-  box-shadow: 0 0 0 1px var(--colour-rule);
-}
-
-.band-clay .hang-paper .hang-image img {
-  box-shadow: 0 0 0 1px var(--colour-rule-clay);
+  box-shadow: 0 0 0 1px var(--surface-rule);
 }
 
 .hang-work:hover {
-  color: var(--colour-ink);
+  color: var(--surface-text);
 }
 
 .hang-work:hover .hang-image {
@@ -347,7 +342,7 @@
 .hang-work:hover .hang-title,
 .hang-work:focus-visible .hang-title {
   text-decoration: underline;
-  text-decoration-color: var(--colour-sanguine);
+  text-decoration-color: var(--surface-accent);
   text-decoration-thickness: 1px;
   text-underline-offset: 0.2em;
 }
@@ -404,8 +399,8 @@
 .view-toggle {
   display: inline-flex;
   margin-block-start: 1.25rem;
-  border: 1px solid var(--colour-rule);
-  background: var(--colour-wash);
+  border: 1px solid var(--surface-rule);
+  background: var(--colour-stone);
 }
 
 .view-toggle button {
@@ -415,20 +410,20 @@
   border: 0;
   border-radius: 0;
   background: none;
-  color: var(--colour-muted);
+  color: var(--surface-muted);
   font: inherit;
   font-size: 0.9375rem;
   cursor: pointer;
 }
 
 .view-toggle button[aria-pressed="true"] {
-  background: var(--colour-white);
-  box-shadow: 0 0 0 1px var(--colour-rule);
-  color: var(--colour-ink);
+  background: var(--colour-paper);
+  box-shadow: 0 0 0 1px var(--surface-rule);
+  color: var(--surface-text);
 }
 
 .view-toggle button:hover {
-  color: var(--colour-ink);
+  color: var(--surface-text);
 }
 
 @media (min-width: 48rem) {
@@ -466,8 +461,8 @@
   /* The band extends to the viewport edges. */
   margin-inline: calc(50% - 50vw);
   padding-inline: calc(50vw - 50%);
-  border-block: 1px solid var(--colour-rule);
-  background: rgb(251 250 247 / 0.9);
+  border-block: 1px solid var(--surface-rule);
+  background: color-mix(in srgb, var(--colour-paper) 90%, transparent);
   backdrop-filter: blur(8px);
 }
 
@@ -480,7 +475,7 @@
   list-style: none;
   scrollbar-width: none;
   /* The list fades at the right edge when it is wider than the screen. */
-  mask-image: linear-gradient(to right, #000 calc(100% - 2.5rem), transparent);
+  mask-image: linear-gradient(to right, var(--colour-ink) calc(100% - 2.5rem), transparent);
 }
 
 .chapter-navigation a {
@@ -489,7 +484,7 @@
   gap: 0.45rem;
   min-height: 3rem;
   border-block-end: 2px solid transparent;
-  color: var(--colour-muted);
+  color: var(--surface-muted);
   font-size: 0.9375rem;
   text-decoration: none;
   white-space: nowrap;
@@ -501,11 +496,11 @@
 
 .chapter-navigation a:hover,
 .chapter-navigation a[aria-current] {
-  color: var(--colour-ink);
+  color: var(--surface-text);
 }
 
 .chapter-navigation a[aria-current] {
-  border-block-end-color: var(--colour-sanguine);
+  border-block-end-color: var(--surface-accent);
 }
 
 .chapter-navigation-count {
@@ -545,7 +540,7 @@
 }
 
 .series-links-label {
-  color: var(--colour-muted);
+  color: var(--surface-muted);
 }
 
 .series-links a {

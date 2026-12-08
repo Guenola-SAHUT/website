@@ -313,7 +313,7 @@ const openerSizes = '(max-width: 62rem) calc(100vw - 2rem), 46vw';
     )}
 
     {watercolourBands.map(({ name, title, href, excerpt, works, count: number }, index) => (
-      <section class:list={['series-band', 'band-bleed', { 'band-white': index % 2 === 0 }]} aria-labelledby={name}>
+      <section class:list={['series-band', 'band-bleed', { 'band-stone': index % 2 === 0 }]} aria-labelledby={name}>
         <div class="series-band-text">
           <h2 id={name}><a class="arrow-link" href={href}>{title}</a></h2>
           {number > 0 && <p class="plate-count">{number} {number > 1 ? 'œuvres' : 'œuvre'}</p>}

@@ -21,11 +21,7 @@
 .breadcrumb li + li::before {
   content: '/';
   margin-inline: 0.6rem;
-  color: var(--colour-muted);
-}
-
-.wall .breadcrumb li + li::before {
-  color: var(--colour-ink);
+  color: var(--surface-muted);
 }
 
 .breadcrumb a {
@@ -40,7 +36,7 @@
 }
 
 .wall .breadcrumb a:hover {
-  color: var(--colour-ink);
+  color: var(--surface-text);
 }
 
 .work-figure {
@@ -58,7 +54,7 @@
 }
 
 .work-stage-paper .work-figure img {
-  box-shadow: 0 0 0 1px var(--colour-rule);
+  box-shadow: 0 0 0 1px var(--surface-rule);
 }
 
 /* The label has the width of the work: the title starts at its left edge. */
@@ -118,7 +114,7 @@
   border: 1px solid var(--colour-ink);
   border-radius: 0;
   background: none;
-  color: var(--colour-ink);
+  color: var(--surface-text);
   font: inherit;
   font-size: 0.9375rem;
   cursor: pointer;
@@ -127,7 +123,7 @@
 
 .work-zoom:hover {
   background: var(--colour-ink);
-  color: var(--colour-white);
+  color: var(--colour-paper);
 }
 
 /* The enlarged view: the whole work on a dark ground. "Voir le détail" shows the image
@@ -140,7 +136,6 @@
   margin: 0;
   padding: 0;
   border: 0;
-  background: var(--colour-night);
 }
 
 .work-viewer::backdrop {
@@ -196,19 +191,19 @@
 }
 
 .work-viewer button {
-  border-color: var(--colour-footer);
+  border-color: var(--surface-text);
   background: var(--colour-night);
-  color: var(--colour-footer);
+  color: var(--surface-text);
 }
 
 .work-viewer button:hover,
 .work-viewer button[aria-pressed="true"] {
-  background: var(--colour-footer);
-  color: var(--colour-ink);
+  background: var(--surface-text);
+  color: var(--colour-night);
 }
 
 .work-viewer :focus-visible {
-  outline-color: var(--colour-footer);
+  outline-color: var(--surface-text);
 }
 
 /* The previous and next works */
@@ -221,7 +216,7 @@
   display: grid;
   gap: 0.75rem 1.5rem;
   padding-block-start: 1.5rem;
-  border-block-start: 1px solid var(--colour-rule);
+  border-block-start: 1px solid var(--surface-rule);
 }
 
 .work-stage-paper + .work-pagination {
@@ -233,7 +228,7 @@
   align-items: center;
   gap: 1rem;
   min-height: 2.75rem;
-  color: var(--colour-ink);
+  color: var(--surface-text);
   text-decoration: none;
 }
 
@@ -249,7 +244,7 @@
 
 .work-pagination-label {
   display: block;
-  color: var(--colour-muted);
+  color: var(--surface-muted);
   font-size: 0.875rem;
 }
 
@@ -263,7 +258,7 @@
 
 .work-pagination a:hover .work-pagination-title {
   text-decoration: underline;
-  text-decoration-color: var(--colour-sanguine);
+  text-decoration-color: var(--surface-accent);
   text-decoration-thickness: 1px;
   text-underline-offset: 0.2em;
 }
