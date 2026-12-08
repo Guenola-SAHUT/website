@@ -35,11 +35,15 @@ Website of Guénola SAHUT (guenola-sahut.fr), a French painter: static Astro sit
 | `src/components/`, `src/layouts/` | Shared gallery components and page layout. |
 | `src/styles/website.css` | Colour, font and spacing variables, their contrast ratios, and the styles that every page uses. |
 | `src/styles/home.css`, `gallery.css`, `artwork.css`, `pages.css` | Styles of the home page, the galleries, the artwork page and the text pages. |
-| `src/components/Prose.astro` | Groups the HTML of the Markdown pages into sections, blocks, testimonials and term lists for the layout. |
-| `src/components/Home.astro` | Home page: the studio plan with its numbered places, then the selection of works. |
+| `src/components/Prose.astro` | Groups the HTML of the Markdown pages into sections, blocks, testimonials, term lists and chapters for the layout. Slots add a figure, an aside or a chapter image. |
+| `src/components/Home.astro` | Home page: the studio plan with its numbered places, then one wall of works for each technique. |
+| `src/utilities/home.ts` | Works of the walls of the home page. |
+| `src/components/Hang.astro`, `src/utilities/hang.ts` | Salon hang: several works on one wall, each one whole. The layout comes from the proportions of the images. |
+| `src/components/Vignette.astro` | Small drawing of the studio board, used as an illustration. |
+| `scripts/make-studio-vignettes.sh` | Cuts the vignettes out of the scan of the studio board. |
 | `public/brand/`, `public/favicon*`, `public/apple-touch-icon.png` | Original logo and icon (from `identite/originale`), favicon and default sharing image, made by `scripts/make-brand-images.sh`. |
 | `public/fonts/` | Newsreader and Lato (SIL OFL 1.1), WOFF2, with their licence files. |
-| `src/assets/atelier/` | Studio plan and its crops (`plan-atelier.jpg`, `plan/`), studio perspective, photographs of the artist and workshop photographs (`stages/`): illustrations of the site, not works of the catalogue. |
+| `src/assets/atelier/` | Studio plan, its crops and its vignettes (`plan-atelier.jpg`, `plan/`, `plan/vignettes/`), studio perspective, photographs of the artist and workshop photographs (`stages/`): illustrations of the site, not works of the catalogue. |
 | `PRODUCT.md`, `DESIGN.md` | Product facts and design rules that the design work must keep. |
 | `.github/workflows/deploy-website.yml` | Build and deployment workflow for GitHub Pages. |
 | `mise.toml` | Node.js version for local work and deployment. |

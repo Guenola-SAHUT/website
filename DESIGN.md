@@ -1,6 +1,6 @@
 ---
 name: Guénola SAHUT website
-description: The studio of an architect-painter, on white watercolour paper.
+description: The studio of an architect-painter, full of her works and of her own drawings.
 colors:
   wall: "#88a2aa"
   ink: "#152024"
@@ -12,6 +12,7 @@ colors:
   wash: "#e7edef"
   rule: "#d3dadc"
   sanguine: "#9e3c20"
+  clay: "#f4e3d7"
   footer-text: "#e3eaec"
   footer-label: "#96b0b8"
 typography:
@@ -56,7 +57,8 @@ rounded:
   ring: "50%"
 spacing:
   gutter: "clamp(1rem, 4vw, 3.25rem)"
-  section: "clamp(4rem, 8vw, 7rem)"
+  section: "clamp(3rem, 6vw, 5rem)"
+  band: "clamp(2.5rem, 5vw, 4.25rem)"
   page-width: "88rem"
   text-width: "35rem"
 components:
@@ -91,6 +93,8 @@ The site is the studio of a painter who studied architecture. The pages are shee
 
 The works and the drawings of the artist carry the colour. The interface uses thin rules, numbered rings and one accent. It has no ornament of its own.
 
+The studio is full, and the site is full. A page shows several works together, as on the walls of the studio. The small drawings of the studio board, with the handwriting of the artist, illustrate the parts of a page that have text only. Bands of colour across the page separate the parts.
+
 ## Colors
 
 ### Primary
@@ -100,10 +104,11 @@ The works and the drawings of the artist carry the colour. The interface uses th
 ### Secondary
 
 - **sanguine** is the red chalk of the sanguine drawings. It marks the callout rings, the numbers, the current item of a navigation, the list markers and the underline of a link on hover. Do not use it for backgrounds or for text on the wall (contrast ratio 2.50:1).
+- **clay** is a wash of the red chalk. It is the surface of a band: the testimonials and the sanguine wall of the home page. A rule on clay uses `--colour-rule-clay`.
 
 ### Neutral
 
-- **paper** is the page. **white** is the surface of the studio text of the home page and of the mat around a work on paper.
+- **paper** is the page. **white** is the surface of a band (the studio text and the watercolour wall of the home page, a series of the watercolour page, the career) and of the mat around a work on paper.
 - **wash** is a pale tint of the wall: the "Version de travail" strip and the active side of the view switch of a gallery.
 - **ink** is the text. **deep** and **muted** are for secondary text. **rule** is for 1 px rules only.
 - **night** is the footer, with **footer-text** and **footer-label**.
@@ -111,6 +116,7 @@ The works and the drawings of the artist carry the colour. The interface uses th
 ### Named Rules
 
 - **Wall rule.** Never put white or sanguine text on the wall.
+- **Band rule.** Two bands that touch have different surfaces: paper, white, wall, clay, then the night footer. Clay is for a band only. It is never the ground of a whole page.
 - **Contrast rule.** The header comment of `src/styles/website.css` lists the contrast ratio of each text and background pair. Add each new pair to it. The minimum is WCAG 2.2 level AA.
 
 ## Typography
@@ -128,16 +134,22 @@ The works and the drawings of the artist carry the colour. The interface uses th
 ## Layout
 
 - The page is 88 rem wide at most, with a gutter of 1 rem to 3.25 rem.
-- An inner page opens with its title, its introduction and, when there is one, a work or a photograph beside them. From 62 rem they are in two columns. Below, the order is: title, image, text.
+- A band is a surface across the whole width of the window. Its content keeps the page width. `.band-white`, `.band-clay` and `.wall` set the surface. `.band-bleed` extends a block inside the page container to the edges of the window. `--space-band` is the padding of a band and `--space-section` is the space between two parts.
+- No row is half empty. A block of text has a wall of works, a photograph or a vignette beside it.
+- A salon hang (`Hang.astro`) shows several works on one wall. `src/utilities/hang.ts` computes it from the proportions of the images: columns of one or two works from 48 rem, rows below. The hang is a full rectangle and no work is cropped. The titles are below the wall. One link holds a work and its title. With `direction="rows"` the works are in rows that fill the width: the commission pages use it.
+- An inner page opens with its title, its introduction and, when there is one, a work, a wall of works, a photograph or a vignette beside them. From 62 rem they are in two columns. Below, the order is: title, image, text.
+- The page "À propos" has three chapters. Each chapter has a photograph of the artist beside its text. The side of the photograph alternates from 62 rem.
+- From 56 rem the testimonials and the career have two columns: the heading and a vignette, then the content. Several testimonials use two or three columns of text. One testimonial alone is large.
 - Galleries use rows of equal height (16 rem, then 24 rem from 64 rem). Below 40 rem they use two columns. No image is cropped.
 - A work with a known width of 110 cm or more takes a full row on the wall.
-- The home plan keeps its square ratio. Its callouts use positions in percent of the drawing. Below 62 rem the key of the plan is a list below the drawing.
-- Breakpoints in use: 30, 36, 40, 48 (menu), 52, 56, 60, 62 and 64 rem.
+- The home plan keeps its square ratio. Its callouts use positions in percent of the drawing. Below 62 rem the key of the plan is a list below the drawing. From 62 rem the key has the height of the drawing. Each row of the key shows the crop of its place when the window is 50 rem high or more.
+- Breakpoints in use: 30, 36, 40, 48 (menu), 52, 56, 60, 62, 64, 68 and 72 rem.
 
 ## Elevation & Depth
 
 - One shadow, `--shadow-canvas`, is for an oil painting on the wall: a canvas has a thickness.
 - A work on paper has no shadow. It has a 1 px rule and a white mat.
+- A vignette on the wall is a sheet of white paper (`sheet`): it has a small shadow and a rotation of 1.5 degrees.
 - No other surface has a shadow. Rules of 1 px separate the parts of a page.
 
 ## Shapes
@@ -165,6 +177,19 @@ The works and the drawings of the artist carry the colour. The interface uses th
 - The words of the key are the words of the drawing ("Peintures à l’huile", "Grande table centrale").
 - On load the rings appear one after the other. With reduced motion they are present at once.
 
+### Vignette
+
+- A vignette (`Vignette.astro`) is a small drawing of the studio board with its handwritten label. `scripts/make-studio-vignettes.sh` cuts the vignettes out of the scan of the board into `src/assets/atelier/plan/vignettes/`.
+- The paper of a vignette is white, and the image uses `mix-blend-mode: multiply`: the paper takes the colour of the surface. Do not put an element that isolates the blending (a transform, a filter, `container-type`) between a vignette and its surface.
+- On the wall the multiply mode makes the drawing too dark. Use the `sheet` option there.
+- A vignette is decorative: its `alt` is empty. Give it an `alt` only when it is the only content that carries a meaning.
+- Use a vignette where the subject of the drawing agrees with the text: the oil paints for the oil wall, the watercolour box for the watercolours, the file shelf for the prices, the outdoor easel for a workshop without a photograph, the studio sign for the page that is not found.
+
+### Home walls
+
+- "Mes créations" has one wall for each technique: oil paintings on the wall colour, watercolours on white, sanguines on clay. `src/utilities/home.ts` holds the list of the works of each wall. A work that is not in the build is replaced by the next work of the same technique. A technique without works shows its heading and its link only.
+- The workshop block shows the next dates from the workshop data.
+
 ### Cartel
 
 - The label of a work: its title in italic Newsreader, then the technique and the dimensions in Lato. It has no box.
@@ -191,6 +216,8 @@ The works and the drawings of the artist carry the colour. The interface uses th
 
 - Do not redraw or recolour the logo.
 - Do not use `object-fit: cover` or a fixed frame on a work.
-- Do not add a cream or beige ground: the paper of the studio drawing is white.
+- Do not change the ground of the page: the paper of the studio drawing is white. Colour comes from the bands, the works and the vignettes.
+- Do not leave a block of text alone on a wide row.
+- Do not draw new decoration. A vignette is always a part of the studio board.
 - Do not state a number of works in the text: the build counts them.
 - Do not write facts that the content, the catalogue or an image does not show.
