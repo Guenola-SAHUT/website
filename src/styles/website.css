@@ -68,7 +68,9 @@
   --colour-wash: #e7edef;
   --colour-rule: #d3dadc;
   --colour-rule-wall: rgb(21 32 36 / 0.22);
+  --colour-rule-clay: rgb(158 60 32 / 0.22);
   --colour-sanguine: #9e3c20;
+  --colour-clay: #f4e3d7;
   --colour-footer: #e3eaec;
   --colour-footer-label: #96b0b8;
   --font-text: 'Lato', 'Helvetica Neue', Arial, sans-serif;
@@ -76,7 +78,9 @@
   --gutter: clamp(1rem, 4vw, 3.25rem);
   --page-width: 88rem;
   --text-width: 35rem;
-  --space-section: clamp(4rem, 8vw, 7rem);
+  --space-section: clamp(3rem, 6vw, 5rem);
+  /* Padding of a band: a surface across the page. */
+  --space-band: clamp(2.5rem, 5vw, 4.25rem);
   /* An oil painting on a wall: a contact shadow and a soft shadow below. */
   --shadow-canvas: 0 1px 1px rgb(21 32 36 / 0.22), 0 12px 20px -10px rgb(21 32 36 / 0.32), 0 34px 48px -30px rgb(21 32 36 / 0.4);
   --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
@@ -192,6 +196,49 @@ main:focus {
 
 .wall a {
   color: var(--colour-ink);
+}
+
+/* Bands: surfaces across the page. White is a sheet of paper. Clay is a wash of the red
+   chalk: the ground of the sanguine drawings and of the words of the clients. */
+.band-white {
+  background: var(--colour-white);
+}
+
+.band-clay {
+  background: var(--colour-clay);
+}
+
+/* A band inside the page body extends to the viewport edges. */
+.band-bleed {
+  margin-inline: calc(50% - 50vw);
+  padding-inline: calc(50vw - 50%);
+}
+
+/* A vignette: a small drawing cut out of the studio board, with the handwritten label of the
+   artist. Its paper is white: it takes the colour of the surface below it. On the wall
+   colour a vignette is a white sheet. */
+.vignette {
+  display: block;
+  flex: none;
+  width: min(100%, var(--vignette-width));
+  aspect-ratio: var(--vignette-ratio);
+}
+
+.vignette img {
+  width: 100%;
+  mix-blend-mode: multiply;
+}
+
+.vignette-sheet {
+  padding: 0.5rem;
+  background: var(--colour-white);
+  box-shadow: 0 1px 2px rgb(21 32 36 / 0.28), 0 12px 18px -12px rgb(21 32 36 / 0.42);
+  aspect-ratio: auto;
+  rotate: -1.5deg;
+}
+
+.vignette-sheet img {
+  mix-blend-mode: normal;
 }
 
 /* Type: upright light headings. Italic is only for the titles of works and for the words

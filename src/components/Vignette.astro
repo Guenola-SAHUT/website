@@ -1,0 +1,69 @@
+---
+// A small drawing cut out of the studio board of the artist, with her handwritten label.
+// It is an illustration of the site, not a work of the catalogue.
+// scripts/make-studio-vignettes.sh makes the files.
+import { Picture } from 'astro:assets';
+import watercolour from '../assets/atelier/plan/vignettes/aquarelle.jpg';
+import desk from '../assets/atelier/plan/vignettes/bureau.jpg';
+import cart from '../assets/atelier/plan/vignettes/chariot.jpg';
+import easel from '../assets/atelier/plan/vignettes/chevalet-de-plein-air.jpg';
+import files from '../assets/atelier/plan/vignettes/classement-des-dossiers.jpg';
+import computer from '../assets/atelier/plan/vignettes/coin-ordinateur.jpg';
+import sign from '../assets/atelier/plan/vignettes/enseigne-atelier.jpg';
+import table from '../assets/atelier/plan/vignettes/grande-table-centrale.jpg';
+import dog from '../assets/atelier/plan/vignettes/ipop-au-soleil.jpg';
+import shower from '../assets/atelier/plan/vignettes/la-douche-de-peinture.jpg';
+import oil from '../assets/atelier/plan/vignettes/peintures-a-l-huile.jpg';
+import colours from '../assets/atelier/plan/vignettes/rangement-des-couleurs.jpg';
+import compass from '../assets/atelier/plan/vignettes/rose-des-vents.jpg';
+import lamp from '../assets/atelier/plan/vignettes/une-lampe-botte.jpg';
+
+const vignettes = {
+  aquarelle: watercolour,
+  bureau: desk,
+  chariot: cart,
+  'chevalet-de-plein-air': easel,
+  'classement-des-dossiers': files,
+  'coin-ordinateur': computer,
+  'enseigne-atelier': sign,
+  'grande-table-centrale': table,
+  'ipop-au-soleil': dog,
+  'la-douche-de-peinture': shower,
+  'peintures-a-l-huile': oil,
+  'rangement-des-couleurs': colours,
+  'rose-des-vents': compass,
+  'une-lampe-botte': lamp,
+};
+
+interface Props {
+  name: keyof typeof vignettes;
+  // Largest displayed width, in rem. The height follows the proportions of the drawing.
+  width?: number;
+  // `sheet`: a white sheet, for a vignette on the wall colour. By default the paper of the
+  // drawing takes the colour of the surface below it.
+  sheet?: boolean;
+  // The vignettes are decorative. Give a text alternative only when the drawing carries
+  // information that the text beside it does not.
+  alt?: string;
+  eager?: boolean;
+  class?: string;
+}
+
+const { name, width = 14, sheet = false, alt = '', eager = false, class: className } = Astro.props;
+const source = vignettes[name];
+const pixels = width * 16;
+---
+
+<span
+  class:list={['vignette', { 'vignette-sheet': sheet }, className]}
+  style={`--vignette-width: ${width}rem; --vignette-ratio: ${(source.width / source.height).toFixed(4)}`}
+>
+  <Picture
+    src={source}
+    formats={['avif', 'webp']}
+    widths={[pixels, pixels * 2].map((value) => Math.min(Math.round(value), source.width))}
+    sizes={`${width}rem`}
+    {alt}
+    loading={eager ? 'eager' : 'lazy'}
+  />
+</span>
