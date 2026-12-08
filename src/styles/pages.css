@@ -86,7 +86,7 @@
   border-radius: 50%;
   color: var(--surface-accent);
   font-family: var(--font-text);
-  font-size: 0.8125rem;
+  font-size: var(--text-micro);
   font-variant-numeric: tabular-nums;
   font-weight: 700;
   line-height: 1;
@@ -116,7 +116,7 @@
 .testimonial {
   margin: 0 0 2rem;
   padding-block-start: 1.25rem;
-  border-block-start: 1px solid var(--colour-rule-stone);
+  border-block-start: 1px solid var(--surface-rule);
   break-inside: avoid;
 }
 
@@ -128,8 +128,8 @@
   max-width: 36rem;
   margin: 0 0 0.75rem;
   font-family: var(--font-display);
-  font-size: 1.1875rem;
-  line-height: 1.5;
+  font-size: var(--text-title);
+  line-height: 1.3;
 }
 
 .testimonial blockquote p {
@@ -138,7 +138,9 @@
 
 .testimonial figcaption {
   color: var(--surface-muted);
-  font-size: 0.875rem;
+  font-size: var(--text-meta);
+  letter-spacing: 0.01em;
+  line-height: 1.4;
 }
 
 .testimonials:not(:has(.testimonial + .testimonial)) .testimonial {
@@ -148,9 +150,9 @@
 
 .testimonials:not(:has(.testimonial + .testimonial)) blockquote {
   max-width: 46rem;
-  font-size: clamp(1.35rem, 1.1rem + 1vw, 1.8rem);
-  font-weight: 300;
-  line-height: 1.35;
+  font-size: var(--text-sub);
+  letter-spacing: -0.005em;
+  line-height: 1.25;
   text-wrap: balance;
 }
 
@@ -230,7 +232,8 @@
 
 [data-section="tarifs"] .term {
   font-family: var(--font-display);
-  font-size: 1.3rem;
+  font-size: var(--text-title);
+  line-height: 1.3;
 }
 
 /* The prices: the text on the left, the list on the right. The vignette is below the text,
@@ -389,9 +392,9 @@
   padding-block: 0.5rem;
   color: var(--surface-text);
   font-family: var(--font-display);
-  font-size: 1.25rem;
-  font-variant-numeric: lining-nums;
-  line-height: 1.25;
+  font-size: var(--text-title);
+  font-variant-numeric: lining-nums tabular-nums;
+  line-height: 1.3;
   text-decoration: none;
 }
 
@@ -427,7 +430,9 @@
 
 .workshop h2 {
   margin-block: 0 1.25rem;
-  font-size: clamp(1.75rem, 1.4rem + 1.4vw, 2.4rem);
+  font-size: var(--text-h3);
+  letter-spacing: -0.01em;
+  line-height: 1.15;
 }
 
 .workshop-text {
@@ -447,12 +452,15 @@
 
 .workshop-facts dt {
   color: var(--surface-muted);
-  font-size: 0.875rem;
+  font-size: var(--text-meta);
+  letter-spacing: 0.01em;
+  line-height: 1.4;
   font-weight: 700;
 }
 
 .workshop-facts dd {
   margin: 0;
+  font-variant-numeric: tabular-nums;
 }
 
 .workshop-facts ul {
@@ -463,7 +471,6 @@
 .workshop-facts .workshop-dates {
   padding: 0;
   list-style: none;
-  font-variant-numeric: tabular-nums;
 }
 
 .workshop-photograph {
@@ -489,8 +496,11 @@
 }
 
 .before-booking h2 {
+  font-weight: 400;
   margin-block-start: 0;
-  font-size: clamp(1.5rem, 1.3rem + 0.8vw, 1.9rem);
+  font-size: var(--text-sub);
+  letter-spacing: -0.005em;
+  line-height: 1.25;
 }
 
 .before-booking p {
