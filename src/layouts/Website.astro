@@ -122,9 +122,9 @@ const headingMain = (heading ?? title).includes(' - ') ? (heading ?? title).spli
           : 'Vous consultez une version de test du site.'}</span>
       </p>
     )}
-    <header class="site-header wall">
+    <header class="site-header">
       <div class="container site-header-content">
-        <a class="brand" href={home} aria-current={pathname === home ? 'page' : undefined}>
+        <a class="brand wall" href={home} aria-current={pathname === home ? 'page' : undefined}>
           <img class="brand-icon" src={sitePath('/brand/icone.svg')} alt="" width="181" height="181" />
           <img class="brand-name" src={sitePath('/brand/logo.svg')} alt="Guénola SAHUT, artiste peintre, accueil" width="354" height="47" />
         </a>

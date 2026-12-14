@@ -131,22 +131,9 @@
   }
 }
 
-/* The home page header can keep its Menu beside the signature on a narrow phone. */
-@media (max-width: 22rem) {
-  .site-header:has(+ main > .threshold) .site-header-content {
-    column-gap: 0.5rem;
-  }
-}
-
-/* Only on this page: when text is enlarged, keep the full studio view
-   and contact addresses inside the viewport. */
-.site-header:has(+ main > .threshold) .brand-name {
-  min-width: 0;
-}
-
+/* When text is enlarged, keep the full studio and contact links in view. */
 .threshold-page,
-main:has(> .threshold) .contact-links,
-main:has(> .threshold) + .site-footer {
+main:has(> .threshold) .contact-links {
   overflow-wrap: anywhere;
 }
 
