@@ -1,6 +1,182 @@
 /*
- * Home page: the studio plan, the studio text, the selection of works.
+ * Home page: the studio perspective, the plan, the artist and the works.
  */
+
+/* The studio perspective opens the visit, without a frame or text on the image.
+   The two direct links work independently of the illustrated plan below. */
+.threshold {
+  padding-block: clamp(2rem, 5vw, 5rem) clamp(2rem, 4vw, 4rem);
+}
+
+.threshold-page {
+  display: grid;
+  align-items: center;
+  gap: 1.5rem;
+  text-align: center;
+}
+
+.threshold-title {
+  margin: 0;
+  font-size: clamp(2.85rem, 8vw, 4.5rem);
+  line-height: 1;
+  letter-spacing: -0.035em;
+}
+
+.threshold-title em {
+  display: block;
+  color: var(--surface-accent);
+  font-size: 0.8em;
+  letter-spacing: -0.025em;
+}
+
+.threshold-view {
+  margin: 0;
+}
+
+.threshold-view img {
+  width: 100%;
+}
+
+.threshold-view figcaption {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: baseline;
+  gap: 0.125rem 0.875rem;
+  margin-block-start: 0.875rem;
+  color: var(--surface-muted);
+  font-size: var(--text-meta);
+  line-height: 1.4;
+}
+
+.threshold-view em {
+  color: var(--surface-text);
+  font: italic 400 1.125rem/1.3 var(--font-display);
+}
+
+.threshold-invitation blockquote {
+  max-width: 32ch;
+  margin: 0 auto;
+  font: 400 var(--text-sub)/1.35 var(--font-display);
+  text-wrap: balance;
+}
+
+.threshold-invitation p {
+  margin: 0;
+}
+
+.threshold-invitation nav {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem clamp(1.25rem, 3vw, 2rem);
+  margin-block-start: 1.25rem;
+  font-size: var(--text-ui);
+}
+
+.threshold-invitation .arrow-link:first-child {
+  border: 1px solid var(--surface-text);
+  padding: 0.5rem 1rem;
+  background: var(--surface-text);
+  color: var(--surface-inverse);
+  text-decoration: none;
+  transition: background-color 0.2s var(--ease-out);
+}
+
+.threshold-invitation .arrow-link:first-child:hover {
+  background: var(--surface-accent);
+  border-color: var(--surface-accent);
+}
+
+@media (max-width: 47.99rem) {
+  .threshold-view picture {
+    margin-inline: calc(-1 * var(--gutter));
+  }
+}
+
+@media (min-width: 62rem) {
+  .threshold-page {
+    grid-template-columns: minmax(0, 30fr) minmax(0, 70fr);
+    gap: clamp(1.5rem, 3vw, 3rem);
+    text-align: start;
+  }
+
+  .threshold-title {
+    align-self: end;
+    font-size: clamp(3rem, 4.75vw, 4.5rem);
+  }
+
+  .threshold-view {
+    grid-column: 2;
+    grid-row: 1 / span 2;
+  }
+
+  .threshold-view figcaption {
+    justify-content: end;
+  }
+
+  .threshold-invitation {
+    align-self: start;
+    padding-block-end: 2rem;
+  }
+
+  .threshold-invitation blockquote {
+    margin-inline: 0;
+  }
+
+  .threshold-invitation nav {
+    justify-content: start;
+    margin-block-start: 2rem;
+  }
+}
+
+/* The home page header can keep its Menu beside the signature on a narrow phone. */
+@media (max-width: 22rem) {
+  .site-header:has(+ main > .threshold) .site-header-content {
+    column-gap: 0.5rem;
+  }
+}
+
+/* Only on this page: when text is enlarged, keep the full studio view
+   and contact addresses inside the viewport. */
+.site-header:has(+ main > .threshold) .brand-name {
+  min-width: 0;
+}
+
+.threshold-page,
+main:has(> .threshold) .contact-links,
+main:has(> .threshold) + .site-footer {
+  overflow-wrap: anywhere;
+}
+
+/* On short phones keep the two entrances close to the drawing, without
+   shrinking the tap targets or clipping the watercolour. */
+@media (max-width: 47.99rem) and (max-height: 41rem) {
+  .threshold {
+    padding-block: 1.125rem 1.5rem;
+  }
+
+  .threshold-page {
+    gap: 0.75rem;
+  }
+
+  .threshold-title {
+    font-size: clamp(2.15rem, 11vw, 2.65rem);
+  }
+
+  .threshold-view figcaption {
+    margin-block-start: 0.5rem;
+  }
+
+  .threshold-invitation blockquote {
+    font-size: 1.125rem;
+  }
+
+  .threshold-invitation nav {
+    margin-block-start: 0.75rem;
+  }
+}
 
 /* The studio plan.
  *
@@ -12,6 +188,7 @@
  */
 
 .plan {
+  border-block-start: 1px solid var(--surface-rule);
   padding-block: clamp(1.25rem, 2.5vw, 1.75rem) clamp(2.5rem, 5vw, 4rem);
 }
 
@@ -28,7 +205,7 @@
 
 .plan-title {
   margin: 0;
-  font-size: var(--text-display);
+  font-size: var(--text-h2);
   letter-spacing: -0.022em;
   line-height: 1.04;
 }
@@ -85,6 +262,18 @@
   padding-block: 0.6rem;
   color: var(--surface-text);
   text-decoration: none;
+}
+
+/* When the key gets narrow, keep the full drawing and give its labels
+   the space otherwise used by the decorative thumbnails. */
+@container (width < 18rem) {
+  .plan-key a {
+    grid-template-columns: auto minmax(0, 1fr);
+  }
+
+  .plan-vignette {
+    display: none;
+  }
 }
 
 .plan-entry {
@@ -178,9 +367,9 @@
     --plan-gap: clamp(2rem, 4cqw, 4.5rem);
     position: relative;
     grid-template-columns: minmax(0, 1fr) var(--plate);
-    grid-template-rows: auto minmax(0, 1fr);
+    grid-template-rows: auto minmax(min-content, 1fr);
     gap: clamp(0.75rem, 2svh, 2rem) var(--plan-gap);
-    height: var(--plate);
+    min-height: var(--plate);
   }
 
   .plan-head {
@@ -364,10 +553,10 @@
   }
 }
 
-/* The studio: the words of the artist, then her perspective drawing, whole. */
+/* The words of the artist, with her drawing of the paint storage. */
 
 .studio {
-  padding-block: clamp(2rem, 5vw, 4rem) 0;
+  padding-block: clamp(2rem, 5vw, 4rem);
 }
 
 .studio-text h2 {
@@ -377,24 +566,6 @@
 
 .studio-text p {
   max-width: 34rem;
-}
-
-.studio-figure {
-  max-width: 100rem;
-  margin: clamp(1.5rem, 4vw, 3rem) auto 0;
-}
-
-.studio-figure img {
-  width: 100%;
-  mix-blend-mode: multiply;
-}
-
-.studio-figure figcaption {
-  padding-block: 0.75rem clamp(2rem, 5vw, 4rem);
-  color: var(--surface-muted);
-  font-size: var(--text-meta);
-  letter-spacing: 0.01em;
-  line-height: 1.4;
 }
 
 .studio-vignette {

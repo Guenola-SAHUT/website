@@ -26,6 +26,7 @@ interface Props {
 }
 
 const { heading } = Astro.props;
+const [welcome, ...invitation] = heading.split(' ');
 const { works, oil, watercolour, sanguine, oilWall, watercolourWall, sanguineWall } = await homeWorks();
 const count = (technique: string) => works.filter((work) => work.data.technique === technique).length;
 const countLabel = (number: number) => `${number} ${number > 1 ? 'œuvres' : 'œuvre'}`;
@@ -95,11 +96,41 @@ const ratio = (work: Artwork) => (work.data.image.width / work.data.image.height
 const planSizes = '(min-width: 72rem) min(max(37rem, 100svh - 10rem), 100vw - 32rem, 58rem), (min-width: 62rem) min(max(35rem, 100svh - 10rem), 100vw - 27rem, 58rem), calc(100vw - 2 * clamp(1rem, 4vw, 3.25rem))';
 ---
 
-<section class="plan" aria-labelledby="titre">
+<section class="threshold" aria-labelledby="titre">
+  <div class="container threshold-page">
+    <h1 id="titre" class="threshold-title">{welcome} <em>{invitation.join(' ')}</em></h1>
+    <figure class="threshold-view">
+      <Picture
+        src={studio}
+        formats={['avif', 'webp']}
+        widths={[640, 960, 1280, 1600, 2400]}
+        sizes="(min-width: 62rem) min(63vw, 61rem), 100vw"
+        alt="L’atelier de Guénola Sahut, dessiné à l’aquarelle : la bibliothèque, les chevalets, la table de travail et les verrières ouvertes sur le jardin."
+        loading="eager"
+        fetchpriority="high"
+      />
+      <figcaption>
+        <em>Perspective sur le jardin</em>
+        <span>Aquarelle de Guénola Sahut</span>
+      </figcaption>
+    </figure>
+    <div class="threshold-invitation">
+      <blockquote>
+        <p>« Mon atelier est ouvert aux enfants, aux amis, à vous aussi… »</p>
+      </blockquote>
+      <nav aria-label="Découvrir le travail de Guénola">
+        <a class="arrow-link" href="#mes-creations">Voir les œuvres</a>
+        <a class="arrow-link" href={sitePath('/stages')}>Les stages</a>
+      </nav>
+    </div>
+  </div>
+</section>
+
+<section class="plan" aria-labelledby="plan-title">
   <div class="container plan-frame">
     <div class="plan-stage">
       <div class="plan-head">
-        <h1 id="titre" class="plan-title">{heading}</h1>
+        <h2 id="plan-title" class="plan-title">Le plan de l’atelier</h2>
         <p class="plan-introduction">J’ai dessiné mon atelier à l’aquarelle. Chaque numéro du dessin ouvre une partie du site.</p>
       </div>
       <figure class="plan-plate">
@@ -109,8 +140,7 @@ const planSizes = '(min-width: 72rem) min(max(37rem, 100svh - 10rem), 100vw - 32
           widths={[480, 720, 960, 1280, 1600, 2400, 3200]}
           sizes={planSizes}
           alt="Planche à l’aquarelle de l’atelier de Guénola Sahut : le plan de l’atelier au centre, entouré de vues de l’entrée, de la grande table centrale, du coin ordinateur, des peintures à l’huile, du rangement des couleurs, du jardin, des bibliothèques, d’une lampe-botte, d’une boîte d’aquarelle et d’une perspective sur le jardin, avec des légendes écrites à la main."
-          loading="eager"
-          fetchpriority="high"
+          loading="lazy"
         />
       </figure>
       <nav class="plan-key" aria-label="Plan de l’atelier">
@@ -164,22 +194,11 @@ const planSizes = '(min-width: 72rem) min(max(37rem, 100svh - 10rem), 100vw - 32
     <slot />
     <Vignette name="rangement-des-couleurs" width={15} class="studio-vignette" />
   </div>
-  <figure class="studio-figure">
-    <Picture
-      src={studio}
-      formats={['avif', 'webp']}
-      widths={[640, 960, 1280, 1600, 2400]}
-      sizes="(max-width: 100rem) 100vw, 100rem"
-      alt="L’atelier de Guénola Sahut, dessiné à l’aquarelle : la bibliothèque, les chevalets, la table de travail et les verrières ouvertes sur le jardin."
-      loading="lazy"
-    />
-    <figcaption class="container">Perspective sur le jardin, aquarelle.</figcaption>
-  </figure>
 </section>
 
 <section class="creations" aria-labelledby="mes-creations">
   <div class="container">
-    <h2 id="mes-creations" class="creations-title">Mes créations</h2>
+    <h2 id="mes-creations" class="creations-title" tabindex="-1">Mes créations</h2>
   </div>
 
   <article class="creation creation-oil">
