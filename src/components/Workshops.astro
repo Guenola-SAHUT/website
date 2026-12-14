@@ -32,15 +32,15 @@ const sizes = '(min-width: 56rem) min(38vw, 34rem), calc(100vw - 2 * clamp(1rem,
   <h2 id="agenda-des-stages">Agenda des stages</h2>
   {agenda.length > 0 && (
     <div id="prochaines-sessions" class="agenda-content" data-session-group>
-      <div class="agenda-text">
-        <p>Vous souhaitez rejoindre une session&nbsp;?</p>
-        <p>Découvrez les prochaines dates pour mes ateliers d’aquarelle et de peinture à l’huile. Trouvez le créneau qui vous inspire et réservez votre moment d’évasion.</p>
-      </div>
       <ul class="agenda-list" role="list">
         {agenda.map(({ identifier, label, endDate }) => (
           <li data-session-end={endDate}><a href={`#${identifier}`}>{label}</a></li>
         ))}
       </ul>
+      <div class="agenda-text">
+        <p>Vous souhaitez rejoindre une session&nbsp;?</p>
+        <p>Découvrez les prochaines dates pour mes ateliers d’aquarelle et de peinture à l’huile. Trouvez le créneau qui vous inspire et réservez votre moment d’évasion.</p>
+      </div>
     </div>
   )}
   <p id="aucune-session" data-session-empty hidden={agenda.length > 0}>Aucune session prévue pour le moment.</p>

@@ -344,9 +344,68 @@
 
 /* Workshops: the agenda, then one sheet for each workshop */
 
-.agenda h2,
-.page-workshops .page-body > :first-child {
-  margin-block-start: clamp(1rem, 3vw, 2rem);
+.page-workshops .opener {
+  padding-block-end: 0;
+}
+
+.page-workshops .page-body {
+  padding-block-start: clamp(2rem, 4vw, 3rem);
+}
+
+.page-workshops .contact-links {
+  overflow-wrap: anywhere;
+}
+
+/* Leave room for the focus outline when tabbing at the viewport edge. */
+.page-workshops .jump-links a,
+.page-workshops .agenda-list a,
+.page-workshops .contact-links > a {
+  scroll-margin-block-end: 0.5rem;
+}
+
+/* The chapter links have less room beside the photograph than below it. */
+.page-workshops .jump-links {
+  container: workshop-links / inline-size;
+  width: 100%;
+  max-width: 34rem;
+  margin-block-start: 1rem;
+  border-block: 1px solid var(--surface-rule);
+  gap: 0;
+}
+
+.page-workshops .jump-links li {
+  flex: 1 0 auto;
+  max-width: 100%;
+}
+
+.page-workshops .jump-links a {
+  display: flex;
+  justify-content: center;
+  min-height: max(44px, 2.75rem);
+  padding-inline: 0.25rem;
+  overflow-wrap: anywhere;
+}
+
+.page-workshops .jump-links li:first-child a {
+  font-weight: 700;
+  text-decoration-color: var(--surface-accent);
+}
+
+/* Keep Contact with its neighbours, also when a workshop leaves the programme. */
+@container workshop-links (width < 22rem) {
+  .page-workshops .jump-links li {
+    flex-basis: max(50%, 6.5rem);
+  }
+
+  .page-workshops .jump-links li:first-child:nth-last-child(odd) {
+    flex-basis: 100%;
+  }
+}
+
+@container workshop-links (17rem <= width < 22rem) {
+  .page-workshops .jump-links:has(> :last-child:nth-child(odd)) li:nth-child(-n+3) {
+    flex-basis: 33.333%;
+  }
 }
 
 .agenda-content {
@@ -512,7 +571,7 @@
   }
 
   .agenda-content {
-    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
     align-items: start;
   }
 
