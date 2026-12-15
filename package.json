@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "astro dev",
-    "check": "astro check",
+    "check": "node scripts/check-workshops.mjs && astro check",
     "build": "astro build",
     "preview": "astro preview"
   },
