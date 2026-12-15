@@ -27,6 +27,8 @@ interface Props {
 
 const { heading } = Astro.props;
 const [welcome, ...invitation] = heading.split(' ');
+// Keep a French word break available when enlarged text is wider than the paper.
+const greeting = welcome === 'Bienvenue' ? 'Bien\u00advenue' : welcome;
 const { works, oil, watercolour, sanguine, oilWall, watercolourWall, sanguineWall } = await homeWorks();
 const count = (technique: string) => works.filter((work) => work.data.technique === technique).length;
 const countLabel = (number: number) => `${number} ${number > 1 ? 'œuvres' : 'œuvre'}`;
@@ -98,7 +100,7 @@ const planSizes = '(min-width: 72rem) min(max(37rem, 100svh - 10rem), 100vw - 32
 
 <section class="threshold" aria-labelledby="titre">
   <div class="container threshold-page">
-    <h1 id="titre" class="threshold-title">{welcome} <em>{invitation.join(' ')}</em></h1>
+    <h1 id="titre" class="threshold-title" aria-label={heading}><span>{greeting}</span> <em>{invitation.join(' ')}</em></h1>
     <figure class="threshold-view">
       <Picture
         src={studio}

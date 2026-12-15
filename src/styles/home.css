@@ -46,6 +46,7 @@
 
 .threshold-page {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   align-content: space-evenly;
   align-items: center;
   gap: 1.5rem;
@@ -139,7 +140,7 @@
 @media (min-width: 62rem) {
   .threshold-page {
     align-content: center;
-    grid-template-columns: minmax(0, 30fr) minmax(0, 70fr);
+    grid-template-columns: minmax(min-content, 30fr) minmax(0, 70fr);
     gap: clamp(1.5rem, 3vw, 3rem);
     text-align: start;
   }
@@ -147,6 +148,10 @@
   .threshold-title {
     align-self: end;
     font-size: clamp(3rem, 4.75vw, 4.5rem);
+  }
+
+  .threshold-title > span {
+    white-space: nowrap;
   }
 
   .threshold-view {
