@@ -2,14 +2,51 @@
  * Home page: the studio perspective, the plan, the artist and the works.
  */
 
+/* This invisible grid item reserves just one screen for the real preview
+   notice, the masthead and the studio. Only the studio receives spare space.
+   Long text, an open menu or a short screen can grow the rows as usual.
+   Without subgrid, keep the same natural flow as the rest of the site. */
+@supports (grid-template-rows: subgrid) {
+  body:has(> main > .threshold) {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: max-content max-content 1fr auto;
+
+    &::before {
+      content: '';
+      grid-area: 1 / 1 / 4;
+      min-height: 100svh;
+      visibility: hidden;
+    }
+
+    & > .working-version {
+      grid-area: 1 / 1;
+    }
+
+    & > .site-header {
+      grid-area: 2 / 1;
+    }
+
+    & > main {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      grid-template-rows: subgrid;
+      grid-area: 3 / 1 / 5;
+    }
+  }
+}
+
 /* The studio perspective opens the visit, without a frame or text on the image.
    The two direct links work independently of the illustrated plan below. */
 .threshold {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
   padding-block: clamp(2rem, 5vw, 5rem) clamp(2rem, 4vw, 4rem);
 }
 
 .threshold-page {
   display: grid;
+  align-content: space-evenly;
   align-items: center;
   gap: 1.5rem;
   text-align: center;
@@ -101,6 +138,7 @@
 
 @media (min-width: 62rem) {
   .threshold-page {
+    align-content: center;
     grid-template-columns: minmax(0, 30fr) minmax(0, 70fr);
     gap: clamp(1.5rem, 3vw, 3rem);
     text-align: start;

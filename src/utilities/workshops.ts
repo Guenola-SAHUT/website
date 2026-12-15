@@ -1,3 +1,4 @@
+import { contactEmail } from './contact.ts';
 import { parisDate } from './paris-date.ts';
 
 interface Session {
@@ -9,6 +10,7 @@ interface Workshop {
   identifier: string;
   name: string;
   agendaName?: string;
+  inStudio?: boolean;
   description: string;
   materials?: string[];
   practicalInformation: string;
@@ -55,6 +57,7 @@ const workshops: Workshop[] = [
     identifier: 'stage-daquarelle-1-jour',
     name: 'Stage d’aquarelle (1 jour)',
     agendaName: 'Aquarelle',
+    inStudio: true,
     description: 'Une journée intensive pour découvrir ou progresser : je vous explique comment débuter, je vous guide individuellement tout au long de votre création, et je vous aide à choisir le meilleur cadrage pour l’encadrement.',
     materials: ['Boîte d’aquarelle', 'Papier Arches', 'Pinceaux d’aquarelle'],
     practicalInformation: 'De 9 h à 18 h avec le déjeuner partagé offert. Le tarif est de 90 € TTC la journée.',
@@ -68,6 +71,7 @@ const workshops: Workshop[] = [
     identifier: 'stage-dhuile-3-jours',
     name: 'Stage d’huile (3 jours)',
     agendaName: 'Huile',
+    inStudio: true,
     description: 'Trois jours pour peindre trois natures mortes : je vous accompagne pas à pas pour maîtriser la méthode « ombre et lumière » et réaliser trois œuvres complètes.',
     materials: ['Chevalet pliant avec tiroir', 'Peintures Rembrandt', 'Brosses plates (5 à 30 mm)', 'Tablier et chiffon'],
     practicalInformation: 'De 9 h à 18 h avec le déjeuner partagé offert. Le tarif est de 250 € TTC pour les 3 jours de stage.',
@@ -87,16 +91,27 @@ const workshops: Workshop[] = [
   },
 ];
 
+export function workshopSession(
+  { name, agendaName, inStudio }: Pick<Workshop, 'name' | 'agendaName' | 'inStudio'>,
+  session: Session,
+) {
+  const dateLabel = sessionLabel(session);
+  const subject = `Disponibilités : ${name.toLowerCase()}, ${dateLabel.toLowerCase()}`;
+  return {
+    dates: session.dates,
+    dateLabel,
+    emailLink: inStudio ? `mailto:${contactEmail}?subject=${encodeURIComponent(subject)}` : undefined,
+    label: `${dateLabel} - ${agendaName ?? name}`,
+    startDate: session.dates[0],
+    endDate: session.endDate ?? session.dates.at(-1)!,
+  };
+}
+
 export const upcomingWorkshops = workshops
   .map((workshop) => ({
     ...workshop,
     sessions: workshop.sessions
-      .map((session) => ({
-        dates: session.dates,
-        label: `${sessionLabel(session)} - ${workshop.agendaName ?? workshop.name}`,
-        startDate: session.dates[0],
-        endDate: session.endDate ?? session.dates.at(-1)!,
-      }))
+      .map((session) => workshopSession(workshop, session))
       .filter(({ endDate }) => endDate >= today),
   }))
   .filter(({ sessions, materials }) => sessions.length > 0 || materials !== undefined);

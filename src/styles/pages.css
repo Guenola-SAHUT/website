@@ -359,6 +359,7 @@
 /* Leave room for the focus outline when tabbing at the viewport edge. */
 .page-workshops .jump-links a,
 .page-workshops .agenda-list a,
+.page-workshops .workshop-dates a,
 .page-workshops .contact-links > a {
   scroll-margin-block-end: 0.5rem;
 }
@@ -505,6 +506,17 @@
 .workshop-facts .workshop-dates {
   padding: 0;
   list-style: none;
+}
+
+.workshop-dates:has(a) {
+  margin-block-start: 0.375rem;
+}
+
+.workshop-dates a {
+  display: flex;
+  align-items: center;
+  width: fit-content;
+  min-height: max(44px, 2.75rem);
 }
 
 .workshop-photograph {

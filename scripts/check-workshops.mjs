@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
-import { courseInstances } from '../src/utilities/workshops.ts';
+import { contactEmail } from '../src/utilities/contact.ts';
+import { courseInstances, workshopSession } from '../src/utilities/workshops.ts';
 
 const july = { dates: ['2027-07-06', '2027-07-08', '2027-07-09'] };
 assert.equal(courseInstances([july]), undefined);
@@ -16,3 +17,12 @@ assert.deepEqual(mixed.map(({ startDate, endDate }) => [startDate, endDate]), [
   ['2027-03-29', '2027-04-05'],
   ['2028-02-28', '2028-03-01'],
 ]);
+
+// A studio enquiry keeps every day of a split session in a single draft.
+const oil = workshopSession({ name: 'Stage d’huile (3 jours)', agendaName: 'Huile', inStudio: true }, july);
+assert.equal(oil.dateLabel, 'Les 6, 8 et 9 juillet 2027');
+assert.equal(oil.label, 'Les 6, 8 et 9 juillet 2027 - Huile');
+assert.equal(oil.emailLink, `mailto:${contactEmail}?subject=${encodeURIComponent(
+  'Disponibilités : stage d’huile (3 jours), les 6, 8 et 9 juillet 2027',
+)}`);
+assert.equal(workshopSession({ name: 'Voyage' }, { dates: ['2027-03-29'], endDate: '2027-04-05' }).emailLink, undefined);

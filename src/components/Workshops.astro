@@ -36,7 +36,7 @@ const sizes = '(min-width: 56rem) min(38vw, 34rem), calc(100vw - 2 * clamp(1rem,
       </ul>
       <div class="agenda-text">
         <p>Une date vous convient&nbsp;?</p>
-        <p>Écrivez-moi ou appelez-moi en précisant la date et le stage qui vous intéressent pour savoir s’il reste une place.</p>
+        <p>Écrivez-moi ou appelez-moi pour savoir s’il reste une place.</p>
       </div>
     </div>
   )}
@@ -44,7 +44,7 @@ const sizes = '(min-width: 56rem) min(38vw, 34rem), calc(100vw - 2 * clamp(1rem,
 </section>
 
 <div class="workshops">
-{workshops.map(({ identifier, name, description, materials, practicalInformation, sessions, photograph }) => (
+{workshops.map(({ identifier, name, inStudio, description, materials, practicalInformation, sessions, photograph }) => (
   <section
     class="workshop"
     aria-labelledby={identifier}
@@ -71,8 +71,17 @@ const sizes = '(min-width: 56rem) min(38vw, 34rem), calc(100vw - 2 * clamp(1rem,
           <div data-session-group>
             <dt>Prochaines dates</dt>
             <dd>
+              {inStudio && 'Choisissez une date pour me demander par e-mail s’il reste une place.'}
               <ul class="workshop-dates" role="list">
-                {sessions.map(({ label, endDate }) => <li data-session-end={endDate}>{label.split(' - ')[0]}</li>)}
+                {sessions.map(({ dateLabel, emailLink, endDate }) => (
+                  <li data-session-end={endDate}>
+                    {emailLink ? (
+                      <a href={emailLink} aria-label={`${dateLabel} : demander par e-mail s’il reste une place au ${name.toLowerCase()}`}>
+                        {dateLabel}
+                      </a>
+                    ) : dateLabel}
+                  </li>
+                ))}
               </ul>
             </dd>
           </div>
