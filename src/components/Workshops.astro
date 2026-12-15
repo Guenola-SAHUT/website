@@ -4,11 +4,8 @@ import WorkshopDates from './WorkshopDates.astro';
 import Vignette from './Vignette.astro';
 import watercolourTable from '../assets/atelier/stages/table-aquarelle.jpg';
 import stillLife from '../assets/atelier/stages/nature-morte.jpg';
-import { upcomingWorkshops } from '../utilities/workshops';
+import { upcomingWorkshops, workshopAgenda as agenda } from '../utilities/workshops';
 
-const agenda = upcomingWorkshops.flatMap(({ identifier, sessions }) =>
-  sessions.map((session) => ({ ...session, identifier })),
-).sort((first, second) => first.startDate.localeCompare(second.startDate));
 // Photographs of the workshops in the studio.
 const photographs: Partial<Record<string, { src: ImageMetadata; alt: string }>> = {
   'stage-daquarelle-1-jour': {
@@ -38,8 +35,8 @@ const sizes = '(min-width: 56rem) min(38vw, 34rem), calc(100vw - 2 * clamp(1rem,
         ))}
       </ul>
       <div class="agenda-text">
-        <p>Vous souhaitez rejoindre une session&nbsp;?</p>
-        <p>Découvrez les prochaines dates pour mes ateliers d’aquarelle et de peinture à l’huile. Trouvez le créneau qui vous inspire et réservez votre moment d’évasion.</p>
+        <p>Une date vous convient&nbsp;?</p>
+        <p>Écrivez-moi ou appelez-moi en précisant la date et le stage qui vous intéressent pour savoir s’il reste une place.</p>
       </div>
     </div>
   )}

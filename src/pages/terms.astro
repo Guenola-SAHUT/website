@@ -1,10 +1,19 @@
 ---
 import Website from '../layouts/Website.astro';
+import { contactEmail, contactTelephoneLink } from '../utilities/contact';
 import { sitePath } from '../utilities/deployment.mjs';
-
-const legalNotice = sitePath('/mentions-legales');
 ---
 
-<Website title="Mentions légales" description="Accéder aux mentions légales du site." noIndex refreshTo={legalNotice} layout="text">
-  <p><a href={legalNotice}>Consulter les mentions légales</a></p>
+<Website
+  title="Commandes et stages"
+  description="Contacter Guénola Sahut au sujet d’une commande ou d’une inscription à un stage de peinture."
+  noIndex
+  layout="text"
+>
+  <p>Vous souhaitez commander une œuvre ou participer à un stage&nbsp;? Contactez-moi pour connaître les conditions actuelles.</p>
+  <ul class="jump-links" role="list">
+    <li><a href={`mailto:${contactEmail}`}>M’écrire</a></li>
+    <li><a href={contactTelephoneLink}>M’appeler</a></li>
+    <li><a href={sitePath('/mentions-legales')}>Mentions légales</a></li>
+  </ul>
 </Website>

@@ -461,13 +461,10 @@ dd {
   }
 }
 
-/* Header */
+/* One uninterrupted band of the original brand colour, without the texture of the paintings' wall. */
 
 .site-header {
-  position: relative;
-  z-index: 5;
-  border-block-end: 1px solid var(--surface-rule);
-  background: var(--colour-paper);
+  background-image: none;
 }
 
 .site-header-content {
@@ -486,11 +483,10 @@ dd {
   gap: 0.625rem;
   min-width: 0;
   min-height: 2.75rem;
-  padding-inline: 0.625rem;
 }
 
 .brand:hover {
-  box-shadow: 0 2px var(--colour-sanguine);
+  box-shadow: 0 1px currentColor;
 }
 
 .brand-icon {
@@ -516,7 +512,10 @@ dd {
   position: relative;
   display: flex;
   align-items: center;
-  min-height: 2.75rem;
+  justify-content: center;
+  min-width: 44px;
+  min-height: max(44px, 2.75rem);
+  scroll-margin-block-end: 0.5rem;
   font-size: var(--text-ui);
   line-height: 1.4;
   letter-spacing: 0.015em;
@@ -556,48 +555,72 @@ dd {
   cursor: pointer;
 }
 
-:is(.menu-toggle, .work-zoom, .work-viewer button, .view-toggle button):hover,
-.menu-toggle[aria-expanded="true"],
+:is(.work-zoom, .work-viewer button, .view-toggle button):hover,
 .work-viewer button[aria-pressed="true"] {
   background: var(--surface-text);
   color: var(--surface-inverse);
 }
 
-.menu-toggle {
+.site-header .menu-toggle {
   display: none;
+  border: 0;
+  padding: 0;
+  min-height: max(44px, 2.75rem);
   align-items: center;
-  justify-content: center;
-  gap: 0.5em;
-  min-width: 4.5rem;
-  padding-inline: 0.625rem;
+  /* Reserve "Fermer" even when closed so the signature and the two strokes stay put. */
+  grid-template-columns: minmax(3.5em, auto) min(1.2em, 5vw);
+  gap: min(0.6em, 2vw);
+  text-align: end;
+}
+
+.menu-toggle:hover {
+  text-decoration: underline;
+  text-underline-offset: 0.25em;
+}
+
+.menu-toggle::before,
+.menu-toggle::after {
+  content: '';
+  grid-area: 1 / 2;
+  border-block-start: 1.5px solid currentColor;
 }
 
 .menu-toggle::before {
-  content: '';
-  flex: none;
-  width: 0.8em;
-  height: 0.35em;
-  border-block: 1px solid currentColor;
+  transform: translateY(-0.2em);
 }
 
-/* Small screens: one row with the logo and the Menu button. The button opens an index of
-   the pages below the header. Without JavaScript the navigation stays visible. */
+.menu-toggle::after {
+  transform: translateY(0.2em);
+}
+
+.menu-toggle[aria-expanded="true"]::before {
+  transform: rotate(45deg);
+}
+
+.menu-toggle[aria-expanded="true"]::after {
+  transform: rotate(-45deg);
+}
+
+/* The mobile index extends the band in normal flow. Tab can reach the page below
+   without an overlay hiding the target. Without JavaScript the links stay visible. */
 @media (max-width: 47.99rem) {
   .site-header-content {
     min-height: 3.5rem;
   }
 
-  .brand-icon {
-    width: 1.75rem;
+  .brand {
+    gap: min(0.5rem, 2vw);
+    /* With very large text, wrap the button rather than shrink the signature to a sliver. */
+    flex: 1 1 7rem;
+    max-width: clamp(11rem, 56vw, 15rem);
   }
 
-  .brand {
-    gap: 0.4rem;
-    padding-inline: 0.45rem;
+  .brand-icon {
+    width: min(1.875rem, 16%);
   }
 
   .brand-name {
-    width: clamp(7rem, 37vw, 9.75rem);
+    width: 100%;
   }
 
   .site-navigation {
@@ -606,46 +629,34 @@ dd {
 
   .site-navigation ul {
     padding-block-end: 0.5rem;
+    justify-content: space-between;
+    column-gap: 0.875rem;
   }
 
   .js .menu-toggle:not([hidden]) {
-    display: inline-flex;
+    display: inline-grid;
+    margin-inline-start: auto;
   }
 
-  .js .site-navigation {
-    position: absolute;
-    inset: 100% 0 auto;
+  .js .site-navigation:not([data-open]) {
     display: none;
-    max-block-size: 70vh;
-    max-block-size: 70dvh;
-    overflow-y: auto;
-    overscroll-behavior: contain;
-    padding: 0.25rem var(--gutter) 0.75rem;
-    border-block-end: 1px solid var(--surface-rule);
-    background: var(--colour-paper);
-    box-shadow: var(--shadow-popover);
-  }
-
-  .js .site-navigation[data-open] {
-    display: block;
   }
 
   .js .site-navigation ul {
     display: block;
-    padding: 0;
   }
 
-  .js .site-navigation li + li {
+  .js .site-navigation li {
     border-block-start: 1px solid var(--surface-rule);
   }
 
   .js .site-navigation a {
     justify-content: space-between;
-    min-height: 3.5rem;
+    min-height: max(44px, 3.5rem);
     font-family: var(--font-display);
     font-size: var(--text-h3);
     line-height: 1.15;
-    font-weight: 300;
+    font-weight: 400;
     letter-spacing: -0.01em;
   }
 

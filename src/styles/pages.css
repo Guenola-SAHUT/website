@@ -352,7 +352,7 @@
   padding-block-start: clamp(2rem, 4vw, 3rem);
 }
 
-.page-workshops .contact-links {
+.contact-links {
   overflow-wrap: anywhere;
 }
 

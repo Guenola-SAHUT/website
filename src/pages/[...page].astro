@@ -24,7 +24,7 @@ import guidance from '../assets/atelier/stages/accompagnement.jpg';
 import pride from '../assets/atelier/stages/fierte.jpg';
 import explanations from '../assets/atelier/stages/explications.jpg';
 import lunch from '../assets/atelier/stages/dejeuner.jpg';
-import { upcomingWorkshops } from '../utilities/workshops';
+import { courseInstances, upcomingWorkshops, workshopAgenda } from '../utilities/workshops';
 
 type Series = { technique: Technique; name: string };
 type Props = { entry: CollectionEntry<'pages'> | null; series: Series | null; works: Artwork[] };
@@ -62,6 +62,8 @@ const { title, heading, description, contactSubject } = entry?.data ?? {
   description: `Les œuvres de la série « ${seriesName(series!.name)} » de Guénola Sahut.`,
 };
 const isWorkshopPage = entry?.id === 'stages';
+const nextSession = isWorkshopPage ? workshopAgenda[0] : undefined;
+const contactLabel = entry?.data.contactLabel ?? 'Contact';
 const workshopUrl = new URL(sitePath('/stages'), Astro.site).href;
 const structuredData = isWorkshopPage ? upcomingWorkshops.map(({ identifier, name, description, sessions }) => ({
   '@type': 'Course',
@@ -70,14 +72,7 @@ const structuredData = isWorkshopPage ? upcomingWorkshops.map(({ identifier, nam
   name,
   description,
   provider: { '@id': new URL(sitePath('/moi#guenola-sahut'), Astro.site).href },
-  ...(sessions.length > 0 && {
-    hasCourseInstance: sessions.map(({ startDate, endDate }) => ({
-      '@type': 'CourseInstance',
-      courseMode: 'onsite',
-      startDate,
-      endDate,
-    })),
-  }),
+  hasCourseInstance: courseInstances(sessions),
 })) : undefined;
 const oilOverview = entry?.id === 'huile/index';
 const galleryGroups = oilOverview
@@ -163,7 +158,9 @@ const ratio = (work: Artwork) => (work.data.image.width / work.data.image.height
 const openerWork = commissionGallery ? works[0] : undefined;
 const galleryWorks = commissionGallery ? works.slice(1) : works;
 const about = entry?.id === 'moi';
-const note = (series || chapters.length > 0 || watercolourOverview) && works.length > 0 ? count(works) : undefined;
+const note = (series || chapters.length > 0 || watercolourOverview) && works.length > 0
+  ? count(works)
+  : entry?.data.openerNote;
 // The technique above the title of a series or of a watercolour commission page.
 const parent = series
   ? { label: techniqueNames[series.technique], href: sitePath(series.technique === 'huile' ? '/huile/galerie' : `/${series.technique}`) }
@@ -189,13 +186,19 @@ const openerSizes = '(max-width: 62rem) calc(100vw - 2rem), 46vw';
   </Website>
 ) : (
   <Website
-    {title} {heading} {description} {structuredData} {note} {parent}
+    title={entry?.data.seoTitle ?? title} {heading} {description} {structuredData} {note} {parent}
     noIndex={emptyGallery}
     workingVersion={showsWorkingVersion}
     figure={openerWork !== undefined || openerWall.length > 0 || isWorkshopPage || watercolourOverview}
     pageClass={[commissionPage && 'page-commission', about && 'page-about', isWorkshopPage && 'page-workshops', chapters.length > 0 && 'page-gallery'].filter(Boolean).join(' ') || undefined}
   >
     <Fragment slot="lead">
+      {nextSession && (
+        <p class="opener-note" data-session-end={nextSession.endDate}>
+          <strong>{nextSession.label}</strong><br />
+          {nextSession.practicalInformation}
+        </p>
+      )}
       {Content && (commissionPage || oilOverview || isWorkshopPage) && <Prose part="introduction"><Content /></Prose>}
       {watercolourOverview && openerWall.length > 0 && (
         <Vignette name="aquarelle" width={13} class="opener-watercolour-vignette" eager />
@@ -217,14 +220,14 @@ const openerSizes = '(max-width: 62rem) calc(100vw - 2rem), 46vw';
           <li><a href="#etapes-de-creation">Étapes</a></li>
           <li><a href="#temoignages">Témoignages</a></li>
           <li><a href="#tarifs">Tarifs</a></li>
-          <li><a href="#contact">Contact</a></li>
+          <li><a href="#contact">{contactLabel}</a></li>
         </ul>
       )}
       {isWorkshopPage && (
         <ul class="jump-links" role="list">
           <li><a href="#agenda-des-stages">Agenda</a></li>
           {upcomingWorkshops.map(({ identifier, agendaName, name }) => <li><a href={`#${identifier}`}>{agendaName ?? name.split(' à ').at(-1)!.replace(/ \(.*\)$/, '')}</a></li>)}
-          <li><a href="#contact">Contact</a></li>
+          <li><a href="#contact">{contactLabel}</a></li>
         </ul>
       )}
       {chapters.length > 0 && (

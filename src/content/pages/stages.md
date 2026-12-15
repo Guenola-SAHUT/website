@@ -1,12 +1,14 @@
 ---
 title: "Stages"
-description: "Le programme, les dates et les tarifs des stages d’aquarelle et de peinture à l’huile de Guénola Sahut."
+seoTitle: "Stages d’aquarelle et de peinture près de Rouen"
+description: "À Montigny, près de Rouen, je vous accueille pour une journée d’aquarelle ou trois jours de peinture à l’huile. Consultez les dates, le matériel et les tarifs."
 order: 4
 heading: "Stages"
 contactSubject: "Demande de stage"
+contactLabel: "Demander une place"
 ---
 
-Un stage est une parenthèse enchantée où le regard et la main s’unissent pour capturer les couleurs.
+Dans mon atelier à Montigny, près de Rouen, je vous accueille pour une journée d’aquarelle ou trois jours de peinture à l’huile.
 
 <h2 id="stimuler-votre-creativite">« Venez stimuler votre créativité »</h2>
 

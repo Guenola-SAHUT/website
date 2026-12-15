@@ -1,4 +1,4 @@
-import { parisDate } from './paris-date';
+import { parisDate } from './paris-date.ts';
 
 interface Session {
   dates: [string, ...string[]];
@@ -19,6 +19,21 @@ const today = parisDate();
 const frenchDate = new Intl.DateTimeFormat('fr-FR', { timeZone: 'UTC', dateStyle: 'long' });
 const frenchList = new Intl.ListFormat('fr-FR');
 const frenchMonthAndYear = new Intl.DateTimeFormat('fr-FR', { timeZone: 'UTC', month: 'long', year: 'numeric' });
+
+export function courseInstances(sessions: Session[]) {
+  // A single start/end range would advertise the days off in a split session.
+  // ISO calendar dates parse at midnight UTC, independent of daylight saving.
+  const instances = sessions
+    .filter(({ dates }) => dates.every((day, i) =>
+      i === 0 || Date.parse(day) - Date.parse(dates[i - 1]) === 86_400_000))
+    .map(({ dates, endDate }) => ({
+      '@type': 'CourseInstance',
+      courseMode: 'onsite',
+      startDate: dates[0],
+      endDate: endDate ?? dates.at(-1)!,
+    }));
+  return instances.length > 0 ? instances : undefined;
+}
 
 function sessionLabel({ dates, endDate }: Session) {
   const [first, ...others] = dates;
@@ -77,6 +92,7 @@ export const upcomingWorkshops = workshops
     ...workshop,
     sessions: workshop.sessions
       .map((session) => ({
+        dates: session.dates,
         label: `${sessionLabel(session)} - ${workshop.agendaName ?? workshop.name}`,
         startDate: session.dates[0],
         endDate: session.endDate ?? session.dates.at(-1)!,
@@ -84,3 +100,7 @@ export const upcomingWorkshops = workshops
       .filter(({ endDate }) => endDate >= today),
   }))
   .filter(({ sessions, materials }) => sessions.length > 0 || materials !== undefined);
+
+export const workshopAgenda = upcomingWorkshops.flatMap(({ identifier, sessions, practicalInformation }) =>
+  sessions.map((session) => ({ ...session, identifier, practicalInformation })),
+).sort((first, second) => first.startDate.localeCompare(second.startDate));

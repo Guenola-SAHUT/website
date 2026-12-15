@@ -24,7 +24,7 @@
 
 .threshold-title em {
   display: block;
-  color: var(--surface-accent);
+  color: var(--surface-text);
   font-size: 0.8em;
   letter-spacing: -0.025em;
 }
@@ -73,6 +73,10 @@
   gap: 0.5rem clamp(1.25rem, 3vw, 2rem);
   margin-block-start: 1.25rem;
   font-size: var(--text-ui);
+}
+
+.threshold-invitation a {
+  scroll-margin-block-end: 0.5rem;
 }
 
 .threshold-invitation .arrow-link:first-child {

@@ -74,7 +74,9 @@ const pages = defineCollection({
   },
   schema: selectedWorks.extend({
     title: z.string(),
+    seoTitle: z.string().optional(),
     heading: z.string().optional(),
+    openerNote: z.string().optional(),
     description: z.string(),
     order: z.number().int(),
     galleryGroups: z.array(z.object({
@@ -84,6 +86,7 @@ const pages = defineCollection({
       cover: catalogueIdentifier.optional(),
     })).optional(),
     contactSubject: z.string().optional(),
+    contactLabel: z.string().optional(),
   }),
 });
 

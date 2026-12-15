@@ -75,8 +75,7 @@ spacing:
   text-width: "35rem"
 components:
   header:
-    backgroundColor: "{colors.paper}"
-    signatureBackgroundColor: "{colors.wall}"
+    backgroundColor: "{colors.wall}"
     textColor: "{colors.ink}"
   callout-ring:
     backgroundColor: "{colors.paper}"
@@ -146,7 +145,7 @@ On wall, paper gives 2.69:1, muted gives 2.72:1 and sanguine gives 2.50:1. These
 
 ### Surface map
 
-Every page has a paper header with the original signature on a wall-colour plaque, and a night footer. Preview builds add a wash notice above the header.
+Every page has a solid wall-colour header with the original signature, and a night footer. Preview builds add a wash notice above the header.
 
 | Page | Surfaces between header and footer |
 | --- | --- |
@@ -178,7 +177,7 @@ Newsreader is the serif face. Use weight 300 for display headings and 400 for re
 | `--text-micro` | `0.75rem` | 1.30 | 0.12 em for caps | Footer labels, chapter tab counts, mobile preview notice and ring numbers |
 
 - Italic Newsreader is for artwork titles and the artist's words in quotations and studio labels.
-- Full uppercase is for footer labels. The active mobile navigation item stays upright and carries a sanguine underline.
+- Full uppercase is for footer labels. The active mobile navigation item stays upright and carries an ink underline.
 - Use tabular numerals for counts, dimensions, dates, prices and ring numbers.
 - Limit running text to 35 rem where the page layout sets a text column.
 
@@ -199,7 +198,7 @@ Newsreader is the serif face. Use weight 300 for display headings and 400 for re
 ## Elevation & Depth
 
 - `--shadow-canvas` shows the thickness of an oil canvas. The compact gallery index removes this shadow.
-- `--shadow-popover` lifts the plan pins, hover cards and open mobile menu.
+- `--shadow-popover` lifts the plan pins and hover cards.
 - A work on paper has one 1 px rule at its edge.
 - A vignette on the wall has a straight white mat with 0.6 rem padding and a 1 px wall rule.
 - Decorative 1 px rules separate sections. They inherit `--surface-rule`.
@@ -221,8 +220,8 @@ Newsreader is the serif face. Use weight 300 for display headings and 400 for re
 
 ### Navigation
 
-- The shared header is on paper, with the original logo and emblem on a compact wall-colour plaque. The five section labels and the counts sit in ink on paper.
-- The active desktop header link has a 1.5 px sanguine bar. Below 48 rem a "Menu" button opens a paper index. The active mobile link has a 2 px sanguine bar. The index scrolls on short screens. Without JavaScript the list stays visible.
+- The original logo and emblem sit directly on a single band of solid wall colour. The five section labels, counts and focus indicators use ink.
+- The current link has an ink underline (1.5 px on desktop, 2 px in the mobile index). Below 48 rem a borderless "Menu" button opens the index in the same blue band. The index scrolls with the page without covering it. Without JavaScript the links stay visible.
 - The oil gallery has a chapter navigation that stays in view. The right edge fades when the tabs extend past it. The current chapter has a 2 px sanguine underline.
 
 ### Studio plan (home page)

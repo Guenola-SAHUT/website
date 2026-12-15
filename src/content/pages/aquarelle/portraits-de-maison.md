@@ -1,16 +1,17 @@
 ---
 title: "Aquarelle - Portraits de maison"
-description: "Les portraits de maison à l’aquarelle, les étapes de commande et les tarifs de Guénola Sahut."
+seoTitle: "Portrait de maison à l’aquarelle sur commande"
+description: "Je peins le portrait de votre maison à l’aquarelle d’après vos photos. Découvrez les formats, les tarifs indicatifs et les étapes de la commande."
 order: 1
 heading: "Aquarelle - portraits de maison"
+openerNote: "Sur commande. Tarif indicatif pour 50 × 40 cm : 250 € TTC."
 contactSubject: "Demande de portrait de maison"
+contactLabel: "Demander un devis"
 ---
 
-Depuis de nombreuses années, j’essaie de transcrire par mes croquis, les souvenirs et toute la poésie de votre vie.
+Je peins le portrait de votre maison à l’aquarelle, d’après vos photos et vos souvenirs.
 
-Pour moi un tableau, c’est avant tout une rencontre. Vos récits, vos photos sont les sources d’inspiration qui guideront mon pinceau.
-
-Nous réfléchirons ensemble à la composition, puis je peindrai votre aquarelle, une œuvre unique …
+Quelle vue de la maison aimez-vous le plus ? Envoyez-moi quelques photos et racontez-moi ce qui vous tient à cœur. Nous choisirons ensemble la composition et le format.
 
 <h2 id="etapes-de-creation">Les étapes de création</h2>
 
