@@ -5,13 +5,13 @@ heading: "Oil paintings"
 contactSubject: "Question about an oil painting"
 ---
 
-Light, warmth, intense colour: that is what I discovered at the École d’Étampes: painting reality with spontaneity, but without saying too much.
+Light, warmth and intense colour: that is what I discovered at the École d’Étampes. I learned to paint what I see with spontaneity, without saying too much.
 
 <h2 id="ma-facon-de-peindre">From shadow to light</h2>
 
 I start with thin washes, to block in the main shapes quickly on the canvas. Then I take my time to prepare a palette with every tone of the subject, and I paint with broad brushes.
 
-I save the details and the white paint for the finishing touches.
+I save the details and the white paint for the finishing touches. This is how I go “from shadow to light”.
 
 <h2 id="temoignages">What clients say</h2>
 
@@ -23,7 +23,7 @@ Florence G., Oil painting - 2025
 
 Catherine H., Oil painting - 2024
 
-> “I find the reds again, and I feel the warmth of Morocco in your painting.”
+> “I recognise the reds, and I can feel the warmth of Morocco in your painting.”
 
 Marie-Christine D., Oil painting - 2017
 

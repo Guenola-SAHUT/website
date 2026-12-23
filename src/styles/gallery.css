@@ -72,6 +72,11 @@
   width: min(100%, clamp(11rem, 24vw, 21rem) * var(--ratio));
 }
 
+/* In the gallery, a white interval separates two rooms: the eye rests between two deep walls. */
+.room:not([hidden]) ~ .room {
+  margin-block-start: clamp(2.5rem, 6vw, 6rem);
+}
+
 /* The series: the rooms of an exhibition, wall to wall */
 
 .rooms {

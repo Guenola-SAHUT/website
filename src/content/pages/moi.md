@@ -28,6 +28,8 @@ Mon atelier est ouvert aux enfants, aux amis, à vous aussi…
 
   Spécialisation urbanisme
 - 1994 : Année Erasmus en Irlande
+- 1996-2000 : Voyages en Inde, en Égypte et au Maroc
+- 1996-2018 : Collaboration avec des décorateurs : palais du Bahreïn, palais de Kuala Lumpur, projet d’hôtel particulier
 - 1998 : Premier atelier à Paris
 - Depuis 1999 : Expositions dans des galeries
 
@@ -40,8 +42,8 @@ Mon atelier est ouvert aux enfants, aux amis, à vous aussi…
 - Depuis 2000 : Perspectives
 - Depuis 2000 : Stages pour adultes
 - 2003 : Nouvel atelier à Rouen
+- 2004 : Étude de la sanguine et début du portrait
 - 2005 : Aquarelle pour l’ambassade des États-Unis
 - 2008 - 2015 : Atelier pour enfants
 - 2018 : Cours de peinture à l’huile avec André Jude
 - Depuis 2018 : Cours de nus aux Beaux-Arts de Rouen
-- 2019 : Nouveau site web

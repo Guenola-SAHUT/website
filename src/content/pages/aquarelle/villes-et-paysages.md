@@ -17,7 +17,7 @@ Nous en parlons par téléphone ou par e-mail. Vous m’envoyez vos photos, et n
 
 ### Qu’en pensez-vous ?
 
-Je peins votre aquarelle et je vous la montre. S’il le faut, je la corrige.
+Je peins votre aquarelle et je vous la montre. Si un détail ne va pas, je le reprends.
 
 <h3 id="votre-colis-est-il-bien-arrive">Votre colis est-il bien arrivé ?</h3>
 

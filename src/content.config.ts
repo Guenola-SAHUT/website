@@ -39,6 +39,8 @@ const galleryGroups = z.array(z.object({
   series: z.array(catalogueIdentifier),
   // Work of the card of the group. The room of the group takes its colour.
   cover: catalogueIdentifier.optional(),
+  // Works that close the room, for example the boards on white paper.
+  last: identifierList('last').optional(),
 }));
 
 const pages = defineCollection({
@@ -58,10 +60,12 @@ const pages = defineCollection({
       for (const { id, filePath, data } of context.store.values()) {
         const { wall, stripes, opener } = selectedWorks.parse(data);
         const page = filePath ?? id;
-        // The cover of a room is a work of this room. The directory of a work is its series.
-        for (const { cover, series } of galleryGroups.parse(data.galleryGroups ?? [])) {
-          if (cover && !files.some((file) => basename(file, '.yaml') === cover && series.includes(basename(dirname(file))))) {
-            throw new Error(`Unknown artwork identifier "${cover}" for "cover" in ${page}: expected a work of the series ${series.join(', ')}.`);
+        // The cover and the last works of a room are works of this room. The directory of a work is its series.
+        for (const { cover, last = [], series } of galleryGroups.parse(data.galleryGroups ?? [])) {
+          for (const [key, identifier] of [...(cover ? [['cover', cover]] : []), ...last.map((identifier) => ['last', identifier])]) {
+            if (!files.some((file) => basename(file, '.yaml') === identifier && series.includes(basename(dirname(file))))) {
+              throw new Error(`Unknown artwork identifier "${identifier}" for "${key}" in ${page}: expected a work of the series ${series.join(', ')}.`);
+            }
           }
         }
         // The home page shows oil paintings.

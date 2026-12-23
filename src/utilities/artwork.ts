@@ -94,3 +94,12 @@ export function pickWorks(works: Artwork[], preferred: string[], count: number, 
     .filter((work): work is Artwork => work !== undefined && matches(work));
   return [...chosen, ...works.filter((work) => matches(work) && !chosen.includes(work))].slice(0, count);
 }
+
+// The works of a room of the gallery. The works of `last` come at the end, in the order of this list.
+export function roomWorks(works: Artwork[], { series, last = [] }: { series: string[]; last?: string[] }) {
+  const room = works.filter((work) => series.includes(work.data.series));
+  return [
+    ...room.filter((work) => !last.includes(work.id)),
+    ...last.map((id) => room.find((work) => work.id === id)).filter((work) => work !== undefined),
+  ];
+}

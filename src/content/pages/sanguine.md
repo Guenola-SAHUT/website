@@ -9,7 +9,9 @@ opener: chloe
 
 > « Un enfant est beau lorsqu’il est naturel. »
 
-Avant tout, je cherche à comprendre mon jeune modèle : quels sont ses bonheurs, ses chagrins ? Est-il songeur, rieur ? Puis, trait par trait, patiemment, j’essaie de saisir la sensibilité de l’enfant.
+Avant tout, je cherche à comprendre mon jeune modèle : quels sont ses bonheurs, ses chagrins ? Est-il songeur, rieur ? Puis mon crayon glisse sur la feuille, essayant, trait par trait, patiemment, de capter la sensibilité et la vérité de l’enfant.
+
+Ce portrait sera pour toujours le témoignage fidèle d’un instant de sa vie.
 
 <h2 id="etapes-de-creation">Les étapes de création</h2>
 
@@ -19,7 +21,7 @@ Nous en parlons par téléphone ou par e-mail. Vous m’envoyez vos photos, et n
 
 ### Qu’en pensez-vous ?
 
-Je dessine le portrait et je vous le montre. S’il le faut, je le corrige.
+Je dessine le portrait et je vous le montre. Si un détail ne va pas, je le reprends.
 
 <h3 id="votre-colis-est-il-bien-arrive">Votre colis est-il bien arrivé ?</h3>
 

@@ -12,7 +12,7 @@ const { works } = Astro.props;
 const language = languageOf(Astro.currentLocale);
 ---
 
-<div class="stripes" role="group" aria-label={language === 'fr' ? 'Choisir un tableau par sa couleur' : 'Choose a painting by its colour'}>
+<div class="stripes" role="group" aria-labelledby="choisir-une-couleur">
   <ul role="list">
     {works.map((work, index) => (
       <li style={`--stripe: ${work.data.colours.accent}; --order: ${index}`}>
@@ -22,4 +22,5 @@ const language = languageOf(Astro.currentLocale);
       </li>
     ))}
   </ul>
+  <p id="choisir-une-couleur" class="stripes-hint">{language === 'fr' ? 'Choisissez une couleur, le tableau change.' : 'Pick a colour to change the painting.'}</p>
 </div>

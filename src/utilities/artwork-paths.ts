@@ -1,5 +1,5 @@
 import { getCollection } from 'astro:content';
-import { getArtwork, type Artwork } from './artwork';
+import { getArtwork, roomWorks, type Artwork } from './artwork';
 import { colourDifference } from './colour';
 
 // One page for each work, with its neighbours in the gallery and the works of near colours.
@@ -10,7 +10,7 @@ export async function artworkPaths() {
   // then the other series. The other works follow the gallery of their series page.
   const oils = works.filter((work) => work.data.technique === 'huile');
   const oilOrder = [
-    ...groups.flatMap((group) => oils.filter((work) => group.series.includes(work.data.series))),
+    ...groups.flatMap((group) => roomWorks(oils, group)),
     ...oils.filter((work) => !groups.some((group) => group.series.includes(work.data.series))),
   ];
   return works.map((work) => {

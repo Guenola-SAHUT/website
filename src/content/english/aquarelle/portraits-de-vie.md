@@ -15,28 +15,28 @@ We talk about it by telephone or by email. You send me your photographs, and we 
 
 ### What do you think of it?
 
-I paint your watercolour and show it to you. If need be, I correct it.
+I paint your watercolour and show it to you. If a detail is not right, I rework it.
 
 <h3 id="votre-colis-est-il-bien-arrive">Has your parcel arrived safely?</h3>
 
-I send the watercolour by Colissimo or Mondial Relay, and I check with you that it has arrived safely.
+I post the watercolour from France, by Colissimo or Mondial Relay, and I check with you that it has arrived safely.
 
-As an artist, I pay close attention to how you respond to my work. You are only charged for a watercolour that meets your expectations.
+As an artist, I pay close attention to how you respond to my work. You only pay if you are happy with the finished watercolour.
 
 <h2 id="tarifs">Prices</h2>
 
-These prices are a guide. A quote confirms the price of your commission.
+These prices are a guide and include all taxes. A quote confirms the price of your commission.
 
-- 50 x 40 cm : €340 tax included
-- 50 x 50 cm : €420 tax included
-- 70 x 50 cm : €500 tax included
-- 80 x 60 cm : €560 tax included
-- 70 x 70 cm : €680 tax included
-- 100 x 80 cm : €850 tax included
+- 50 x 40 cm : €340
+- 50 x 50 cm : €420
+- 70 x 50 cm : €500
+- 80 x 60 cm : €560
+- 70 x 70 cm : €680
+- 100 x 80 cm : €850
 
 <h2 id="temoignages">What clients say</h2>
 
-> “When we left Rouen, we were sad to go. As a leaving present, our friends gave us a colourful composition of watercolours showing all the places we had loved: Guénola managed to tell the story of our ten years of family life in Normandy. A wonderful souvenir!”
+> “When we left Rouen, we were sad to go. As a leaving present, our friends gave us a colourful composition of watercolours showing all the places we had loved: Guénola managed to tell the story of our ten years of family life in Normandy. A wonderful keepsake!”
 
 Anne G., Life portrait - 2022
 

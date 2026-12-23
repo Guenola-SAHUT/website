@@ -687,7 +687,7 @@ a:hover .cartel-title {
 /* The band of the whole catalogue: one stripe for each work */
 
 .spectrum {
-  height: clamp(1.75rem, 4vw, 3.5rem);
+  height: 0.75rem;
 }
 
 /* Footer. The contact part above it already gives the address and the telephone number. */

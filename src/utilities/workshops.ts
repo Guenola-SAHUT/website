@@ -80,7 +80,7 @@ const workshops: Workshop[] = [
       duration: '1 day',
       price: '€90',
       description: 'Whether you are a beginner or already paint, I explain how to start and give each of you individual guidance. At the end, I help you decide how to frame your watercolour.',
-      materials: ['Watercolour box', 'Arches paper', 'Watercolour brushes'],
+      materials: ['Watercolour paint set', 'Arches paper', 'Watercolour brushes'],
     },
     sessions: [
       { dates: ['2027-01-13'] },

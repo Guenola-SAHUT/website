@@ -1,13 +1,18 @@
 ---
 import { Picture } from 'astro:assets';
+import ArtworkPicture from './ArtworkPicture.astro';
+import Cartel from './Cartel.astro';
 import Vignette from './Vignette.astro';
 import watercolourTable from '../assets/atelier/stages/table-aquarelle.jpg';
 import stillLife from '../assets/atelier/stages/nature-morte.jpg';
-import { languageOf } from '../utilities/language';
+import { getArtwork, pickWork } from '../utilities/artwork';
+import { languageOf, localPath } from '../utilities/language';
 import { upcomingWorkshops } from '../utilities/workshops';
 
 const language = languageOf(Astro.currentLocale);
 const french = language === 'fr';
+// The trip has no photograph: a painting of Morocco shows where it goes.
+const morocco = pickWork(await getArtwork(), ['place-du-marche', 'maroc-rouge'], (work) => work.data.series === 'maroc');
 
 // Photographs of the workshops in the studio.
 const photographs: Partial<Record<string, { src: ImageMetadata; alt: string }>> = {
@@ -50,6 +55,11 @@ const sizes = '(min-width: 60rem) 42vw, 100vw';
         </div>
         {photograph ? (
           <Picture {...photograph} formats={['avif', 'webp']} widths={[480, 800, 1200, 1920]} {sizes} loading="lazy" />
+        ) : morocco ? (
+          <a class="workshop-work" href={localPath(`/oeuvres/${morocco.id}`, language)}>
+            <ArtworkPicture work={morocco} {sizes} decorative />
+            <Cartel work={morocco} />
+          </a>
         ) : (
           <Vignette name="chevalet-de-plein-air" width={20} class="workshop-vignette" />
         )}

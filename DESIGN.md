@@ -76,7 +76,7 @@ A surface sets `--text`, `--quiet`, `--line`, `--action` and `--on-action`. Comp
 - The page is 88 rem wide at most.
 - An opening (`Opener.astro`, and the hero of the home page) has the text on the left and one whole work on the right. The work touches the right edge of the window. Below 60 rem the image comes first.
 - The works are in full rows of equal height (`Hang.astro`). Each work has its own label below it. No work is cropped. A work alone in a row is lower than the window.
-- The series are rooms: panels side by side, without a space between them, each on the wall of its cover.
+- On `/huile` the series are rooms: panels side by side, without a space between them, each on the wall of its cover. In the gallery a white interval separates the rooms. The boards on white paper close their room (`last` in `galerie.md`).
 - Breakpoints: 48 rem (rows) and 60 rem (columns, navigation).
 
 ## Shapes and depth
@@ -86,8 +86,10 @@ All corners are square. There is no shadow. A work on paper has a line of 1 px a
 ## Components
 
 - Button: filled, at least 3.25 rem high, one for each part. The second action is an underlined link.
-- Stripes: the current stripe hangs lower. The stripes unroll once when the page opens.
+- Stripes: the current stripe hangs lower. A short text invites the visitor to choose a colour. The stripes unroll once when the page opens.
+- Band above the footer: one thin line with a stripe for each work. It does not compete with the stripes of the home page.
 - Agenda: one row for each date, with its duration, its price and its own enquiry.
+- Header: the techniques, the workshops and the page about the artist. `/commander` and `/contact` are in the footer only: the pages lead to them with their buttons.
 - Language link: beside the menu, on every page. It opens the same page in the other language.
 - Contact: the button opens a message with the subject and, for a commission, the questions that the artist needs answered. The address and the telephone number stay visible as text. The footer shows them only on the pages without this part.
 - Vignette: a small drawing of the studio board. Use it only where the subject of the drawing agrees with the text.

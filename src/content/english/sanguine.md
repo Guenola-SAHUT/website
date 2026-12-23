@@ -7,7 +7,9 @@ contactSubject: "Sanguine portrait commission"
 
 > “Children are beautiful when they are natural.”
 
-First of all, I try to understand my young models: what makes them happy, what makes them sad? Are they dreamers? Are they quick to laugh? Then, line by line, patiently, I try to capture the child’s sensitivity.
+First of all, I try to understand my young sitters: what makes them happy, what makes them sad? Are they dreamers? Are they quick to laugh? Then my pencil moves over the paper, line by line, patiently, trying to catch the sensitivity and the truth of the child.
+
+The portrait will always be a faithful record of a moment in their life.
 
 <h2 id="etapes-de-creation">How it works</h2>
 
@@ -17,20 +19,20 @@ We talk about it by telephone or by email. You send me your photographs, and we 
 
 ### What do you think of it?
 
-I draw the portrait and show it to you. If need be, I correct it.
+I draw the portrait and show it to you. If a detail is not right, I rework it.
 
 <h3 id="votre-colis-est-il-bien-arrive">Has your parcel arrived safely?</h3>
 
-I send the portrait by Colissimo or Mondial Relay, and I check with you that it has arrived safely.
+I post the portrait from France, by Colissimo or Mondial Relay, and I check with you that it has arrived safely.
 
-As an artist, I pay close attention to how you respond to my work. You are only charged for a portrait that meets your expectations.
+As an artist, I pay close attention to how you respond to my work. You only pay if you are happy with the finished portrait.
 
 <h2 id="tarifs">Prices</h2>
 
-These prices are a guide. A quote confirms the price of your commission.
+These prices are a guide and include all taxes. A quote confirms the price of your commission.
 
-- 30 x 30 cm : €200 tax included
-- 40 x 30 cm : €200 tax included
+- 30 x 30 cm : €200
+- 40 x 30 cm : €200
 
 <h2 id="temoignages">What clients say</h2>
 

@@ -2,12 +2,12 @@
 // One photograph of the artist at work, for the page "À propos".
 import { Picture } from 'astro:assets';
 import brittany from '../assets/atelier/guenola-en-bretagne.jpg';
-import outdoors from '../assets/atelier/guenola-sur-le-motif.jpg';
+import garden from '../assets/atelier/guenola-au-jardin.jpg';
 import { languageOf } from '../utilities/language';
 
 const photographs = {
   brittany: { src: brittany, fr: 'Guénola Sahut de profil, peignant un paysage sur un chevalet de campagne.', en: 'Guénola Sahut in profile, painting a landscape on a field easel.' },
-  outdoors: { src: outdoors, fr: 'Guénola Sahut assise dans le coffre ouvert de sa voiture, son chevalet posé devant elle dans un champ.', en: 'Guénola Sahut sitting in the open boot of her car, her easel in front of her in a field.' },
+  garden: { src: garden, fr: 'Guénola Sahut devant son chevalet, palette à la main, dans un jardin.', en: 'Guénola Sahut in front of her easel, palette in hand, in a garden.' },
 };
 
 interface Props {

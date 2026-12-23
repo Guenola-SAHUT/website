@@ -4,17 +4,17 @@ description: "Les huiles, aquarelles, sanguines et stages de peinture de Guénol
 order: 0
 heading: "La couleur est au cœur de ma vie"
 stripes:
-  - voiture-traversant-la-foret
+  - le-petit-bistrot-du-marche
   - citrons-et-azulejos
   - chalutier-au-port
   - belle-de-mai
   - les-grillons
-  - bateau-orange
+  - cafe-au-store-rouge
   - les-bedouins
   - casa-del-sol
   - la-lectrice
   - mer-agitee
-  - le-petit-bistrot-du-marche
+  - voiture-traversant-la-foret
   - transats-rouges-sous-le-pommier
 wall:
   - marche-daix-en-provence
@@ -30,4 +30,4 @@ wall:
 
 Un lieu lumineux au cœur de la nature. Je travaille ici chaque jour, en bougeant les meubles et les chevalets en fonction des sujets de peinture.
 
-Tous les habitants de la maison investissent ce lieu selon les heures de la journée.
+Cette pièce est un lieu de vie et de création.

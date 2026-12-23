@@ -11,7 +11,7 @@ import Stripes from './Stripes.astro';
 import studio from '../assets/atelier/atelier.jpg';
 import lesson from '../assets/atelier/stages/explications.jpg';
 import table from '../assets/atelier/stages/table-aquarelle.jpg';
-import { artworkAlt, countLabel, seriesName } from '../utilities/artwork';
+import { artworkAlt, seriesName } from '../utilities/artwork';
 import { homeWorks } from '../utilities/home';
 import { languageOf, localPath } from '../utilities/language';
 
@@ -28,7 +28,7 @@ const text = {
     seePaintings: 'Voir les tableaux',
     commission: 'Commander un portrait',
     oils: 'Mes tableaux à l’huile',
-    allOils: 'Voir toutes les huiles',
+    allOils: (number: number) => `Voir les ${number} huiles`,
     guarantee: 'Seule l’œuvre correspondant à vos attentes sera facturée.',
     quote: '« Guénola fait presque partie de notre famille : elle est partout sur nos murs ! »',
     workshops: 'Peindre avec moi',
@@ -46,14 +46,14 @@ const text = {
     seePaintings: 'See the paintings',
     commission: 'Commission a portrait',
     oils: 'My oil paintings',
-    allOils: 'See all the oil paintings',
-    guarantee: 'You are only charged for a work that meets your expectations.',
+    allOils: (number: number) => `See all ${number} oil paintings`,
+    guarantee: 'You only pay if you are happy with the finished work.',
     quote: '“Guénola is almost part of the family: she is all over our walls!”',
     workshops: 'Paint with me',
-    hours: 'At the studio in Montigny, 9 am to 6 pm. The shared lunch is included.',
+    hours: 'At the studio in Montigny, 9 am to 6 pm. Lunch together is included.',
     programme: 'More about the workshops',
     studio: 'My studio',
-    about: 'My career and my studio',
+    about: 'My story and my studio',
     contact: 'Contact',
     drawingAlt: 'The studio of Guénola Sahut, drawn in watercolour: the library, the easels, the work table and the glass doors open onto the garden.',
     lessonAlt: 'Guénola Sahut, in a red and white striped shirt, adds a touch to the still life of a participant seen from behind.',
@@ -118,7 +118,7 @@ const ratio = (work: (typeof works)[number]) => work.data.image.width / work.dat
     </div>
     <Hang works={oilWall} />
     <div class="section-action home-oils-end">
-      <a class="link" href={path('/huile/galerie')}>{text.allOils}, {countLabel(oils, language)}</a>
+      <a class="link" href={path('/huile/galerie')}>{text.allOils(oils.length)}</a>
       <figure>
         <blockquote><p>{text.quote}</p></blockquote>
         <figcaption>Florence G., 2025</figcaption>

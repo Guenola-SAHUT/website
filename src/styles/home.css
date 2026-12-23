@@ -4,7 +4,7 @@
 
 .stripes ul {
   display: flex;
-  height: clamp(3.75rem, 11svh, 6.5rem);
+  height: clamp(3.75rem, 9svh, 5rem);
 }
 
 .stripes li {
@@ -29,6 +29,16 @@
   outline: 3px solid var(--colour-ink);
   outline-offset: -3px;
   box-shadow: 0 0 0 3px #ffffff;
+}
+
+/* The stripes change the painting only with the script. */
+.stripes-hint {
+  padding: 0.6rem var(--edge) 0;
+  font-size: var(--text-small);
+}
+
+html:not(.js) .stripes-hint {
+  display: none;
 }
 
 /* A telephone shows eight stripes: each one stays wide enough for a finger. */

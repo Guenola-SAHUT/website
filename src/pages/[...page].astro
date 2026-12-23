@@ -1,7 +1,7 @@
 ---
 import { getCollection, render, type CollectionEntry } from 'astro:content';
 import type { GetStaticPaths } from 'astro';
-import { Picture } from 'astro:assets';
+import { getImage, Picture } from 'astro:assets';
 import Agenda from '../components/Agenda.astro';
 import ArtworkPicture from '../components/ArtworkPicture.astro';
 import AboutPhotograph from '../components/AboutPhotograph.astro';
@@ -17,14 +17,14 @@ import SeriesLinks from '../components/SeriesLinks.astro';
 import Workshops from '../components/Workshops.astro';
 import Website from '../layouts/Website.astro';
 import {
-  countLabel, getArtwork, pickWork, seriesName, seriesPath, techniquePlurals, type Artwork, type Technique,
+  countLabel, getArtwork, pickWork, roomWorks, seriesName, seriesPath, techniquePlurals, type Artwork, type Technique,
 } from '../utilities/artwork';
 import { emailLink, messageQuestions } from '../utilities/contact';
 import { homeWorks } from '../utilities/home';
 import { formatPrice, languageOf, localPath, translatePath } from '../utilities/language';
 import { pagePath, pageText, startingPrice } from '../utilities/pages';
 import { courseInstances, upcomingWorkshops } from '../utilities/workshops';
-import garden from '../assets/atelier/guenola-au-jardin.jpg';
+import outdoors from '../assets/atelier/guenola-sur-le-motif.jpg';
 import studioPlan from '../assets/atelier/plan-atelier.jpg';
 import guidance from '../assets/atelier/stages/accompagnement.jpg';
 import explanations from '../assets/atelier/stages/explications.jpg';
@@ -81,7 +81,7 @@ const text = {
     works: 'Œuvres',
     counts: ['œuvre', 'œuvres'],
     watercolours: 'Aquarelles',
-    watercoloursLead: 'Des portraits de maison et de vie sur commande, des villes et des paysages.',
+    watercoloursLead: 'Je peins à l’aquarelle votre maison, votre histoire et les lieux que vous aimez.',
     commission: 'Commander un portrait',
     seePrices: (number: number, price: string) => `Voir les ${number > 1 ? `${number} œuvres et les ` : ''}tarifs, à partir de ${price}`,
     seeSeries: (name: string) => `Voir la série ${name}`,
@@ -100,8 +100,9 @@ const text = {
     video: 'Voir un stage de peinture à l’huile en vidéo, sur YouTube',
     guidanceAlt: 'Penchée vers une stagiaire assise devant sa palette, la peintre lui montre un geste, un chiffon à la main.',
     about: 'Peintre, architecte de formation',
-    gardenAlt: 'Guénola Sahut devant son chevalet, palette à la main, dans un jardin.',
+    outdoorsAlt: 'Guénola Sahut assise dans le coffre ouvert de sa voiture, son chevalet posé devant elle dans un champ.',
     planAlt: 'Planche à l’aquarelle de l’atelier de Guénola Sahut : le plan de l’atelier au centre, entouré de vues de l’entrée, de la grande table centrale, du coin ordinateur, des peintures à l’huile, du rangement des couleurs, du jardin, des bibliothèques, d’une lampe-botte, d’une boîte d’aquarelle et d’une perspective sur le jardin, avec des légendes écrites à la main.',
+    enlargePlan: 'Agrandir le plan pour lire les légendes',
     contact: 'Prise de contact',
   },
   en: {
@@ -117,7 +118,7 @@ const text = {
     works: 'Works',
     counts: ['work', 'works'],
     watercolours: 'Watercolours',
-    watercoloursLead: 'House portraits and life portraits to commission, towns and landscapes.',
+    watercoloursLead: 'I paint your house, your story and the places you love in watercolour.',
     commission: 'Commission a portrait',
     seePrices: (number: number, price: string) => `See the ${number > 1 ? `${number} works and the ` : ''}prices, from ${price}`,
     seeSeries: (name: string) => `See the series ${name}`,
@@ -127,7 +128,7 @@ const text = {
     someWatercolours: 'Some watercolours',
     somePortraits: 'Some portraits',
     workshops: 'Painting workshops',
-    hours: 'At the studio, 9 am to 6 pm. The shared lunch is included.',
+    hours: 'At the studio, 9 am to 6 pm. Lunch together is included.',
     seeDates: 'See the dates',
     dates: 'Next dates',
     beforeBooking: 'Before you book',
@@ -136,8 +137,9 @@ const text = {
     video: 'Watch an oil painting workshop on YouTube (in French)',
     guidanceAlt: 'Leaning towards a participant who sits in front of her palette, the painter shows her a gesture, a cloth in her hand.',
     about: 'Painter, trained as an architect',
-    gardenAlt: 'Guénola Sahut in front of her easel, palette in hand, in a garden.',
+    outdoorsAlt: 'Guénola Sahut sitting in the open boot of her car, her easel in front of her in a field.',
     planAlt: 'Watercolour board of the studio of Guénola Sahut: the floor plan in the centre, surrounded by views of the entrance, the large central table, the computer corner, the oil paintings, the colour storage, the garden, the bookshelves, a lamp made from a boot, a watercolour box and a view towards the garden, with handwritten captions in French.',
+    enlargePlan: 'Enlarge the plan to read the captions (in French)',
     contact: 'Contact',
   },
 }[language];
@@ -179,7 +181,7 @@ const galleryGroups = (await getCollection('pages', ({ id }) => id === 'huile/ga
 const oils = kind === 'oil' || kind === 'gallery' ? works : [];
 const others = oils.filter((work) => !galleryGroups.some((group) => group.series.includes(work.data.series)));
 const rooms = [
-  ...galleryGroups.map((group) => ({ ...group, title: language === 'fr' ? group.title : seriesName(group.identifier, language), works: oils.filter((work) => group.series.includes(work.data.series)) })),
+  ...galleryGroups.map((group) => ({ ...group, title: language === 'fr' ? group.title : seriesName(group.identifier, language), works: roomWorks(oils, group) })),
   { identifier: 'autres-series', title: text.otherSeries, cover: undefined, works: others },
 ].filter((group) => group.works.length > 0).map((group) => ({
   ...group,
@@ -218,8 +220,8 @@ const parent = series
 const price = kind === 'commission' ? startingPrice(entry!.body) : undefined;
 const contactSubject = page?.data.contactSubject;
 const questions = messageQuestions[entry?.id.split('/').at(-1) ?? '']?.[language];
-// These two pages show works of the whole catalogue.
-const shown = kind === 'home' || kind === 'about' ? await getArtwork() : works;
+// These pages show works of the whole catalogue.
+const shown = ['home', 'about', 'workshops'].includes(kind) ? await getArtwork() : works;
 const workingVersion = shown.some((work) => work.data.workingVersion);
 const emptyGallery = kind === 'gallery' && works.length === 0;
 
@@ -233,13 +235,16 @@ const structuredData = kind === 'workshops' ? upcomingWorkshops(language).map(({
   provider: { '@id': new URL(localPath('/moi#guenola-sahut', 'fr'), Astro.site).href },
   hasCourseInstance: courseInstances(sessions),
 })) : undefined;
+// The handwritten captions of the studio plan are readable at the full size only.
+const largePlan = await getImage({ src: studioPlan, format: 'webp', quality: 85 });
 const workshopPhotographs = [
   { src: pride, fr: 'Un stagiaire souriant montre l’aquarelle de fleur qu’il vient de peindre et lève le pouce, devant une table couverte de palettes.', en: 'A smiling participant shows the watercolour of a flower that he has just painted and gives a thumbs up, at a table covered with palettes.' },
   { src: explanations, fr: 'La peintre, en chemise rayée rouge et blanche, pose une touche sur la nature morte d’une stagiaire vue de dos.', en: 'The painter, in a red and white striped shirt, adds a touch to the still life of a participant seen from behind.' },
   { src: lunch, fr: 'Des stagiaires déjeunent ensemble autour d’une longue table à la nappe rose, devant des assiettes de soupe.', en: 'Participants have lunch together at a long table with a pink tablecloth, with bowls of soup in front of them.' },
 ];
-const lifePortrait = kind === 'about'
-  ? pickWork(await getArtwork(), ['depart-de-rouen', 'la-maison-familiale'], (work) => work.data.series === 'portraits-de-vie')
+// The first chapter is about drawing and architecture: a watercolour of a town.
+const townView = kind === 'about'
+  ? pickWork(await getArtwork(), ['lyon', 'paris'], (work) => work.data.series === 'villes-et-paysages')
   : undefined;
 ---
 
@@ -489,14 +494,14 @@ const lifePortrait = kind === 'about'
 
   {kind === 'about' && (
     <>
-      <Opener heading={heading} note={text.about} ratio={garden.width / garden.height}>
+      <Opener heading={heading} note={text.about} ratio={outdoors.width / outdoors.height}>
         <Picture
           slot="figure"
-          src={garden}
+          src={outdoors}
           formats={['avif', 'webp']}
-          widths={[480, 800, 1286]}
+          widths={[480, 800, 1400]}
           sizes="(min-width: 60rem) 50vw, 100vw"
-          alt={text.gardenAlt}
+          alt={text.outdoorsAlt}
           loading="eager"
           fetchpriority="high"
         />
@@ -505,13 +510,13 @@ const lifePortrait = kind === 'about'
         <div class="container">
           <Prose part="introduction">
             <Content />
-            {lifePortrait && (
-              <a slot="chapter-0" class="chapter-work" href={path(`/oeuvres/${lifePortrait.id}`)}>
-                <ArtworkPicture work={lifePortrait} sizes="(min-width: 60rem) 50vw, 100vw" decorative />
-                <Cartel work={lifePortrait} />
+            {townView && (
+              <a slot="chapter-0" class="chapter-work" href={path(`/oeuvres/${townView.id}`)}>
+                <ArtworkPicture work={townView} sizes="(min-width: 60rem) 50vw, 100vw" decorative />
+                <Cartel work={townView} />
               </a>
             )}
-            <AboutPhotograph slot="chapter-2" name="outdoors" />
+            <AboutPhotograph slot="chapter-2" name="garden" />
             <AboutPhotograph slot="chapter-4" name="brittany" />
           </Prose>
         </div>
@@ -525,6 +530,7 @@ const lifePortrait = kind === 'about'
           alt={text.planAlt}
           loading="lazy"
         />
+        <figcaption><a class="link" href={largePlan.src}>{text.enlargePlan}</a></figcaption>
       </figure>
       {Content && (
         <div class="container">

@@ -6,7 +6,7 @@ heading: "Workshops"
 contactSubject: "Workshop enquiry"
 ---
 
-In my studio in Montigny, near Rouen, I welcome you for a day of watercolour or three days of oil painting.
+Join me in my studio in Montigny, near Rouen, for a day of watercolour or three days of oil painting.
 
 <h2 id="temoignages">What participants say</h2>
 
@@ -22,6 +22,6 @@ Catherine H., Workshop - 2025
 
 Claudine E., Workshop - 2025
 
-> “Guénola is a talented artist and also a very friendly person and a good teacher. Last year, with six friends, I spent a day on a watercolour workshop, guided with kindness to bring out our creativity. A wonderful moment out of time that we still talk about! Well done and thank you Guénola.”
+> “Guénola is a talented artist and also a very friendly person and a good teacher. Last year, with six friends, I spent a day on a watercolour workshop, guided with kindness to bring out our creativity. A wonderful moment out of time that we still talk about! Bravo and thank you, Guénola.”
 
 Florence G., Workshop - 2025

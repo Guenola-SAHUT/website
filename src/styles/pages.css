@@ -230,9 +230,15 @@
 /* The photographs of a workshop: one row, the same height, whole */
 .workshop-photographs {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  /* On a telephone the tall photograph stands beside the two others: 0.62 is the width that
+     gives it their total height. */
+  grid-template-columns: minmax(0, 0.62fr) minmax(0, 1fr);
   gap: 0.75rem;
   align-items: start;
+}
+
+.workshop-photographs li:first-child {
+  grid-row: span 2;
 }
 
 .workshop-photographs img {
@@ -285,11 +291,11 @@
   max-width: var(--text-width);
 }
 
-.chapter-work {
+:is(.chapter-work, .workshop-work) {
   text-decoration: none;
 }
 
-.chapter-work .cartel {
+:is(.chapter-work, .workshop-work) .cartel {
   padding-block-start: 0.6rem;
 }
 
