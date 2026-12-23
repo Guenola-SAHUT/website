@@ -1,6 +1,7 @@
 ---
 // The end of a page: how to write to the painter or call her. The message has a subject and,
 // for a commission, the questions that she needs answered.
+import Vignette from './Vignette.astro';
 import { contactEmail, contactTelephone, contactTelephoneLink, emailLink, internationalTelephone } from '../utilities/contact';
 import { languageOf } from '../utilities/language';
 
@@ -36,7 +37,8 @@ const text = {
 ---
 
 <section class="contact" aria-labelledby="contact">
-  <div class="container contact-content">
+  <div class:list={['container', 'contact-content', { 'contact-with-drawing': kind !== 'workshop' }]}>
+    {kind !== 'workshop' && <Vignette name="bureau" width={12} mobileWidth={9} />}
     <div class="contact-text">
       <Heading id="contact">{text.heading}</Heading>
       <p>{text[kind]}</p>

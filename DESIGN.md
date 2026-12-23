@@ -96,7 +96,7 @@ All corners are square. There is no shadow. A work on paper has a line of 1 px a
 - Diptychs (`Diptychs.astro`): the same person drawn as a child and painted later, on `/sanguine` (`pairs` in `sanguine.md`). The caption gives the first name, the technique and the year that the artist wrote on the drawing.
 - To scale (`ToScale.astro`): a work above a sofa of 2 m, only when its dimensions are known. The formats to order are drawn to scale with an A4 sheet.
 - Contact: the button opens a message with the subject and, for a commission, the questions that the artist needs answered. The address and the telephone number stay visible as text. The footer shows them only on the pages without this part.
-- Vignette: a small drawing of the studio board. Use it only where the subject of the drawing agrees with the text.
+- Vignette: a small drawing of the studio board. Use it only where the subject of the drawing agrees with the text. The site uses four: the paint box and the oil tubes beside the materials of the workshops, the painter at her desk in the contact part, and the sign on the page that is not found. They take the place of icons: do not add an icon set.
 
 ## Motion
 

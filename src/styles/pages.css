@@ -214,6 +214,17 @@
   padding-inline-start: 1.1rem;
 }
 
+.workshop-materials {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem 1.5rem;
+}
+
+.workshop-materials .vignette {
+  flex: 0 1 15rem;
+}
+
 .workshop-price {
   font-size: var(--text-lead);
   font-weight: 650;

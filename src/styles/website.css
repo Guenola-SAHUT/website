@@ -696,9 +696,24 @@ a:hover .cartel-title {
   overflow-wrap: anywhere;
 }
 
+@media (max-width: 59.99rem) {
+  .contact .vignette {
+    width: 9rem;
+  }
+}
+
 @media (min-width: 60rem) {
   .contact-content {
     grid-template-columns: minmax(0, 1fr) auto;
+  }
+
+  .contact-with-drawing {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    align-items: center;
+  }
+
+  .contact .vignette {
+    width: 12rem;
   }
 }
 

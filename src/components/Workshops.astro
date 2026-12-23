@@ -29,12 +29,18 @@ const photographs: Partial<Record<string, { src: ImageMetadata; alt: string }>> 
       : 'In the studio, a participant in an apron paints a still life in oils on an easel, his palette in front of him.',
   },
 };
+// The materials, drawn and captioned by the artist on her studio board.
+const drawings = {
+  'stage-daquarelle-1-jour': 'aquarelle',
+  'stage-dhuile-3-jours': 'peintures-a-l-huile',
+} as const;
 const sizes = '(min-width: 60rem) 42vw, 100vw';
 ---
 
 <div class="workshops">
   {upcomingWorkshops(language).map(({ identifier, name, duration, price, description, materials, included, sessions }) => {
     const photograph = photographs[identifier];
+    const drawing = identifier in drawings ? drawings[identifier as keyof typeof drawings] : undefined;
     return (
       <section
         class="workshop container"
@@ -48,8 +54,13 @@ const sizes = '(min-width: 60rem) 42vw, 100vw';
           {included && <p>{included}</p>}
           {materials && (
             <>
-              <h3>{french ? 'Matériel' : 'Materials'}</h3>
-              <ul>{materials.map((material) => <li>{material}</li>)}</ul>
+              <div class="workshop-materials">
+                <div>
+                  <h3>{french ? 'Matériel' : 'Materials'}</h3>
+                  <ul>{materials.map((material) => <li>{material}</li>)}</ul>
+                </div>
+                {drawing && <Vignette name={drawing} width={15} mobileWidth={9} />}
+              </div>
               <p>{french ? 'Appelez-moi pour savoir ce que l’atelier peut vous prêter.' : 'Call me to find out what the studio can lend you.'}</p>
             </>
           )}
