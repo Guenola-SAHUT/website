@@ -1,6 +1,6 @@
 ---
 import { seriesName, seriesPath, type Artwork, type Technique } from '../utilities/artwork';
-import { sitePath } from '../utilities/deployment.mjs';
+import { languageOf, localPath } from '../utilities/language';
 
 interface Props {
   technique: Technique;
@@ -9,17 +9,19 @@ interface Props {
 }
 
 const { technique, works, exclude = [] } = Astro.props;
+const language = languageOf(Astro.currentLocale);
+const name = (identifier: string) => seriesName(identifier, language);
 const series = [...new Set(works.map((work) => work.data.series))]
-  .filter((name) => name !== technique && !exclude.includes(name))
-  .sort((first, second) => seriesName(first).localeCompare(seriesName(second), 'fr'));
+  .filter((identifier) => identifier !== technique && !exclude.includes(identifier))
+  .sort((first, second) => name(first).localeCompare(name(second), language));
 ---
 
 {series.length > 0 && (
   <p class="series-links">
-    <span class="series-links-label">Séries&nbsp;:</span>{' '}
-    {series.map((name, index) => (
+    <span class="series-links-label">{language === 'fr' ? 'Séries\u00a0:' : 'Series:'}</span>{' '}
+    {series.map((identifier, index) => (
       <>
-        <a href={sitePath(seriesPath(technique, name))}>{seriesName(name)}</a>{index < series.length - 1 && ', '}
+        <a href={localPath(seriesPath(technique, identifier), language)}>{name(identifier)}</a>{index < series.length - 1 && ', '}
       </>
     ))}
   </p>

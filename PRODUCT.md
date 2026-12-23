@@ -21,7 +21,7 @@ The website presents the work of Guénola SAHUT, a French painter: oil paintings
 
 ## Positioning
 
-The artist studied architecture (DPLG diploma) and paints from life. She drew her own studio in watercolour, with handwritten labels: a board of views around a floor plan. No other painter has this drawing. The home page uses it as the map of the site.
+The artist studied architecture (DPLG diploma) and paints from life. She drew her own studio in watercolour, with handwritten labels: a board of views around a floor plan. Her clients and her own words name colour first: "La couleur est au cœur de ma vie". The site is built on it.
 
 ## Operating Context
 
@@ -33,16 +33,15 @@ The artist studied architecture (DPLG diploma) and paints from life. She drew he
 
 - Keep the URL paths of the former site: `/huile`, `/huile/galerie`, `/aquarelle/portraits-de-maison`, `/aquarelle/portraits-de-vie`, `/aquarelle/villes-et-paysages`, `/sanguine`, `/stages`, `/moi`, `/terms`.
 - Show each work whole. Do not crop a work.
-- User-facing content is in French. Do not use the em dash or the en dash.
+- User-facing content is in French, with an English version under `/en`. Do not use the em dash or the en dash.
 - Do not invent facts. Use the content of `src/content/`, the catalogue and what the images show.
 - Most works of the catalogue have no dimensions. Do not build a layout that depends on the real size of a work.
-- Open decisions: an enquiry form, a newsletter, the deposit and cancellation terms of the workshops, and the consent of the workshop participants who appear in photographs.
+- Open decisions: the language of the workshops for visitors who do not speak French, an enquiry form, a newsletter, the deposit and cancellation terms of the workshops, and the consent of the workshop participants who appear in photographs.
 
 ## Brand Commitments
 
-- The original logo and icon of 2019 stay unchanged.
-- The brand colour `#88A2AA` stays. It is a background, with dark ink text on it. White text on it is not allowed (contrast ratio 2.69:1). Only the logo is white on it.
-- Lato is the typeface of the logo and of the text.
+- The mark is her painted signature. The artist has not confirmed the new identity yet.
+- The colours of the site come from her paintings.
 - The voice is the first person of the artist: warm, direct and joyful.
 
 ## Evidence on Hand
@@ -56,7 +55,7 @@ The artist studied architecture (DPLG diploma) and paints from life. She drew he
 ## Product Principles
 
 1. The works and the hand of the artist lead. The interface stays behind them.
-2. The studio drawing is the signature of the site. Use her own words from the drawing.
+2. Colour leads. Each work brings its own wall.
 3. Every page answers a practical question fast: what does it look like, how much, when, how to contact.
 4. A fact that the content does not state does not appear on the site.
 

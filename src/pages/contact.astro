@@ -1,0 +1,14 @@
+---
+import Contact from '../components/Contact.astro';
+import Website from '../layouts/Website.astro';
+import { languageOf } from '../utilities/language';
+
+const text = {
+  fr: { description: 'Écrire à Guénola Sahut ou l’appeler, au sujet d’un tableau, d’une commande ou d’un stage de peinture.', subject: 'Prise de contact' },
+  en: { description: 'Write to Guénola Sahut or call her about a painting, a commission or a painting workshop.', subject: 'Contact' },
+}[languageOf(Astro.currentLocale)];
+---
+
+<Website title="Contact" description={text.description}>
+  <Contact subject={text.subject} headingLevel={1} />
+</Website>

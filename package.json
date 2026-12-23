@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "astro dev",
-    "check": "node scripts/check-workshops.mjs && astro check",
+    "check": "node scripts/check-workshops.mjs && node scripts/check-hang.mjs && node scripts/check-colours.mjs && astro check",
     "build": "astro build",
     "preview": "astro preview"
   },
@@ -13,6 +13,7 @@
     "@astrojs/markdown-satteri": "0.4.10",
     "@astrojs/sitemap": "3.7.7",
     "astro": "7.4.14",
+    "sharp": "0.35.6",
     "yaml": "2.9.0"
   },
   "devDependencies": {

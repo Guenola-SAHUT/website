@@ -1,0 +1,35 @@
+---
+// Shows only the works of the gallery that hold a colour. The buttons need the script: without
+// it they are absent and the gallery shows every work. The script is in src/pages/[...page].astro,
+// after the works: it applies the choice of the address before the first display.
+import { colourFamilies, type ColourFamily } from '../utilities/colour';
+import type { Artwork } from '../utilities/artwork';
+import { languageOf } from '../utilities/language';
+
+interface Props {
+  works: Artwork[];
+}
+
+const { works } = Astro.props;
+const text: { group: string; all: string; names: Record<ColourFamily, string> } = {
+  fr: {
+    group: 'Choisir par la couleur',
+    all: 'Toutes les couleurs',
+    names: { rouges: 'Rouges et roses', ocres: 'Ocres et oranges', jaunes: 'Jaunes', verts: 'Verts', bleus: 'Bleus' },
+  },
+  en: {
+    group: 'Choose by colour',
+    all: 'All colours',
+    names: { rouges: 'Reds and pinks', ocres: 'Ochres and oranges', jaunes: 'Yellows', verts: 'Greens', bleus: 'Blues' },
+  },
+}[languageOf(Astro.currentLocale)];
+const families = colourFamilies.filter((family) => works.some((work) => work.data.colours.families.includes(family)));
+---
+
+<div class="colour-filter" role="group" aria-label={text.group} data-colour-filter>
+  <button type="button" aria-pressed="true" data-colour="">{text.all}</button>
+  {families.map((family) => (
+    <button type="button" aria-pressed="false" data-colour={family} class={`colour-${family}`}>{text.names[family]}</button>
+  ))}
+</div>
+<p class="visually-hidden" role="status" data-colour-status></p>

@@ -1,835 +1,379 @@
-/*
- * Home page: the studio perspective, the plan, the artist and the works.
- */
+/* Home page, and the parts that it shares with /commander and /stages. */
 
-/* This invisible grid item reserves just one screen for the real preview
-   notice, the masthead and the studio. Only the studio receives spare space.
-   Long text, an open menu or a short screen can grow the rows as usual.
-   Without subgrid, keep the same natural flow as the rest of the site. */
-@supports (grid-template-rows: subgrid) {
-  body:has(> main > .threshold) {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr);
-    grid-template-rows: max-content max-content 1fr auto;
+/* The stripes: an awning in the colours of the paintings. The current stripe hangs lower. */
 
-    &::before {
-      content: '';
-      grid-area: 1 / 1 / 4;
-      min-height: 100svh;
-      visibility: hidden;
-    }
+.stripes ul {
+  display: flex;
+  height: clamp(3.75rem, 11svh, 6.5rem);
+}
 
-    & > .working-version {
-      grid-area: 1 / 1;
-    }
+.stripes li {
+  flex: 1;
+}
 
-    & > .site-header {
-      grid-area: 2 / 1;
-    }
+.stripes a {
+  display: block;
+  position: relative;
+  height: calc(100% - 1rem);
+  background: var(--stripe);
+  transition: height 0.35s var(--ease-out);
+}
 
-    & > main {
-      display: grid;
-      grid-template-columns: minmax(0, 1fr);
-      grid-template-rows: subgrid;
-      grid-area: 3 / 1 / 5;
+.stripes a:is(:hover, [data-current]) {
+  height: 100%;
+}
+
+.stripes a:focus-visible {
+  z-index: 1;
+  height: 100%;
+  outline: 3px solid var(--colour-ink);
+  outline-offset: -3px;
+  box-shadow: 0 0 0 3px #ffffff;
+}
+
+/* A telephone shows eight stripes: each one stays wide enough for a finger. */
+@media (max-width: 34rem) {
+  .stripes li:nth-child(n + 9) {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .stripes li {
+    transform-origin: top;
+    animation: unroll 0.7s var(--ease-out) backwards;
+    animation-delay: calc(var(--order) * 45ms);
+  }
+
+  @keyframes unroll {
+    from {
+      transform: scaleY(0.12);
     }
   }
 }
 
-/* The studio perspective opens the visit, without a frame or text on the image.
-   The two direct links work independently of the illustrated plan below. */
-.threshold {
+/* Opening: the text, and the painting that the current stripe selects */
+
+.hero {
+  transition: background-color 0.4s;
+}
+
+.hero-content {
   display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  padding-block: clamp(2rem, 5vw, 5rem) clamp(2rem, 4vw, 4rem);
+  gap: 1.75rem;
+  padding-block-end: clamp(2.5rem, 5vw, 4rem);
 }
 
-.threshold-page {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  align-content: space-evenly;
-  align-items: center;
-  gap: 1.5rem;
-  text-align: center;
+.hero-text {
+  padding-inline: var(--edge);
 }
 
-.threshold-title {
-  margin: 0;
-  font-size: clamp(2.85rem, 8vw, 4.5rem);
-  line-height: 1;
-  letter-spacing: -0.035em;
+.hero-text > * + * {
+  margin-block-start: 1.25rem;
 }
 
-.threshold-title em {
+.hero-text > .actions {
+  margin-block-start: 2rem;
+}
+
+.hero-work {
   display: block;
-  color: var(--surface-text);
-  font-size: 0.8em;
-  letter-spacing: -0.025em;
+  text-decoration: none;
 }
 
-.threshold-view {
-  margin: 0;
-}
-
-.threshold-view img {
+.hero-works img {
   width: 100%;
 }
 
-.threshold-view figcaption {
+.hero-work .cartel {
+  padding-block-start: 0.6rem;
+}
+
+@media (max-width: 59.99rem) {
+  .hero-works {
+    order: -1;
+    margin-block-start: 0.75rem;
+  }
+
+  .hero-work {
+    width: min(100vw, 54svh * var(--ratio));
+    margin-inline-start: auto;
+  }
+
+  .hero-work .cartel {
+    padding-inline: var(--gutter);
+  }
+}
+
+@media (min-width: 60rem) {
+  .hero-content {
+    grid-template-columns: minmax(0, 1fr) 56vw;
+    align-items: center;
+    gap: clamp(2rem, 3vw, 3rem);
+    padding-block-end: 1.5rem;
+  }
+
+  .hero-text {
+    padding-inline-end: 0;
+  }
+
+  /* The height stays the same for every painting: the page does not move. */
+  .hero-works {
+    display: grid;
+    align-items: center;
+    justify-items: end;
+    height: max(26rem, 100svh - 15rem);
+  }
+
+  .hero-work {
+    width: min(100%, max(23.5rem, 100svh - 17.5rem) * var(--ratio));
+  }
+}
+
+.quick-links {
   display: flex;
   flex-wrap: wrap;
-  justify-content: center;
-  align-items: baseline;
-  gap: 0.125rem 0.875rem;
-  margin-block-start: 0.875rem;
-  color: var(--surface-muted);
-  font-size: var(--text-meta);
-  line-height: 1.4;
+  gap: 0 1.5rem;
 }
 
-.threshold-view em {
-  color: var(--surface-text);
-  font: italic 400 1.125rem/1.3 var(--font-display);
-}
-
-.threshold-invitation blockquote {
-  max-width: 32ch;
-  margin: 0 auto;
-  font: 400 var(--text-sub)/1.35 var(--font-display);
-  text-wrap: balance;
-}
-
-.threshold-invitation p {
-  margin: 0;
-}
-
-.threshold-invitation nav {
-  display: flex;
-  flex-wrap: wrap;
+.quick-links a {
+  display: inline-flex;
   align-items: center;
-  justify-content: center;
-  gap: 0.5rem clamp(1.25rem, 3vw, 2rem);
-  margin-block-start: 1.25rem;
-  font-size: var(--text-ui);
+  min-width: 2.75rem;
+  min-height: 2.75rem;
 }
 
-.threshold-invitation a {
-  scroll-margin-block-end: 0.5rem;
+/* The three portraits to order: the same height, whole */
+
+.commissions {
+  display: grid;
+  gap: 2.5rem clamp(1.25rem, 2.5vw, 2.25rem);
 }
 
-.threshold-invitation .arrow-link:first-child {
-  border: 1px solid var(--surface-text);
-  padding: 0.5rem 1rem;
-  background: var(--surface-text);
-  color: var(--surface-inverse);
+.commissions a {
+  display: block;
   text-decoration: none;
-  transition: background-color 0.2s var(--ease-out);
 }
 
-.threshold-invitation .arrow-link:first-child:hover {
-  background: var(--surface-accent);
-  border-color: var(--surface-accent);
+.commissions img {
+  width: 100%;
+  outline: 1px solid var(--line);
+  outline-offset: -1px;
+}
+
+.commission-title {
+  margin-block: 1rem 0.35rem;
+  font-size: var(--text-h3);
+}
+
+.commission-text {
+  display: block;
+  max-width: 26rem;
+}
+
+.commission-price {
+  display: block;
+  margin-block-start: 0.35rem;
+  font-weight: 650;
+}
+
+.commissions a:hover .commission-title {
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
 }
 
 @media (max-width: 47.99rem) {
-  .threshold-view picture {
-    margin-inline: calc(-1 * var(--gutter));
+  .commissions picture {
+    width: min(100%, 60svh * var(--ratio));
   }
 }
 
-@media (min-width: 62rem) {
-  .threshold-page {
-    align-content: center;
-    grid-template-columns: minmax(min-content, 30fr) minmax(0, 70fr);
-    gap: clamp(1.5rem, 3vw, 3rem);
-    text-align: start;
+@media (min-width: 48rem) {
+  .commissions {
+    display: flex;
   }
 
-  .threshold-title {
-    align-self: end;
-    font-size: clamp(3rem, 4.75vw, 4.5rem);
-  }
-
-  .threshold-title > span {
-    white-space: nowrap;
-  }
-
-  .threshold-view {
-    grid-column: 2;
-    grid-row: 1 / span 2;
-  }
-
-  .threshold-view figcaption {
-    justify-content: end;
-  }
-
-  .threshold-invitation {
-    align-self: start;
-    padding-block-end: 2rem;
-  }
-
-  .threshold-invitation blockquote {
-    margin-inline: 0;
-  }
-
-  .threshold-invitation nav {
-    justify-content: start;
-    margin-block-start: 2rem;
+  .commissions li {
+    flex: var(--ratio) 1 0;
+    min-width: 0;
   }
 }
 
-/* When text is enlarged, keep the full studio and contact links in view. */
-.threshold-page,
-main:has(> .threshold) .contact-links {
-  overflow-wrap: anywhere;
-}
+/* The end of the oil paintings: the link to all of them, and the words of a client */
 
-main:has(> .threshold) .contact-vignette {
-  max-width: 100%;
-}
-
-/* On short phones keep the two entrances close to the drawing, without
-   shrinking the tap targets or clipping the watercolour. */
-@media (max-width: 47.99rem) and (max-height: 41rem) {
-  .threshold {
-    padding-block: 1.125rem 1.5rem;
-  }
-
-  .threshold-page {
-    gap: 0.75rem;
-  }
-
-  .threshold-title {
-    font-size: clamp(2.15rem, 11vw, 2.65rem);
-  }
-
-  .threshold-view figcaption {
-    margin-block-start: 0.5rem;
-  }
-
-  .threshold-invitation blockquote {
-    font-size: 1.125rem;
-  }
-
-  .threshold-invitation nav {
-    margin-block-start: 0.75rem;
-  }
-}
-
-/* The studio plan.
- *
- * The drawing is square and always whole. Each place of the key is one link. The link holds
- * the row of the key, the callout on the drawing (.plan-pin) and the preview card
- * (.plan-card). The callout and the card are positioned from --x and --y, the position of
- * the place on the drawing from 0 to 1, and from --plate, the side of the drawing.
- * .plan-frame is a size container, so that --plate can use the width of the frame (cqw).
- */
-
-.plan {
-  border-block-start: 1px solid var(--surface-rule);
-  padding-block: clamp(1.25rem, 2.5vw, 1.75rem) clamp(2.5rem, 5vw, 4rem);
-}
-
-.plan-frame {
-  container-type: inline-size;
-}
-
-.plan-stage {
-  /* Keep the two nearest callouts (1 and 6) far enough apart for 44px
-     targets, even when enlarged text changes the space beside the drawing. */
-  --min-plate: 288px;
-  --plate: min(100vw, max(var(--min-plate), 100cqw));
-  --plan-gap: 1.25rem;
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: var(--plan-gap);
-}
-
-.plan-title {
-  margin: 0;
-  font-size: var(--text-h2);
-  letter-spacing: -0.022em;
-  line-height: 1.04;
-}
-
-.plan-introduction {
-  max-width: 24rem;
-  margin: 0.9rem 0 0;
-}
-
-.plan-plate {
-  width: var(--plate);
-  margin: 0;
-  justify-self: center;
-}
-
-/* The paper of the drawing takes the colour of the page. */
-.plan-plate img,
-.plan-vignette img {
-  width: 100%;
-  mix-blend-mode: multiply;
-}
-
-/* The blank margin of the sheet fades into the page: the scan shows the edge of the paper.
-   The drawing starts at 5 % of each side, so the fade does not touch it. */
-.plan-plate img {
-  /* The mask uses alpha only. */
-  mask-image:
-    linear-gradient(to right, transparent, #000 3%, #000 97%, transparent),
-    linear-gradient(to bottom, transparent, #000 3%, #000 97%, transparent);
-  mask-composite: intersect;
-}
-
-.plan-key ol {
-  /* Below 62 rem the list is just below the drawing: it is the reference of the callouts. */
-  position: relative;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.plan-key li {
-  border-block-start: 1px solid var(--surface-rule);
-}
-
-.plan-key li:last-child {
-  border-block-end: 1px solid var(--surface-rule);
-}
-
-.plan-key a {
-  display: grid;
-  grid-template-columns: 6.5rem auto minmax(0, 1fr);
-  align-items: center;
-  gap: 0 0.9rem;
-  min-height: 3.5rem;
-  padding-block: 0.6rem;
-  color: var(--surface-text);
-  text-decoration: none;
-}
-
-/* When the key gets narrow, keep the full drawing and give its labels
-   the space otherwise used by the decorative thumbnails. */
-@container (width < 18rem) {
-  .plan-key a {
-    grid-template-columns: auto minmax(0, 1fr);
-    column-gap: min(0.9rem, 3cqw);
-  }
-
-  .plan-vignette {
-    display: none;
-  }
-}
-
-.plan-entry {
-  display: grid;
-  gap: 0.1rem;
-  overflow-wrap: anywhere;
-}
-
-/* The handwritten label of the drawing. */
-.plan-place {
-  font-family: var(--font-display);
-  font-size: var(--text-title);
-  font-style: italic;
-  line-height: 1.3;
-}
-
-.plan-detail {
-  color: var(--surface-muted);
-  font-size: var(--text-meta);
-  font-variant-numeric: tabular-nums;
-  letter-spacing: 0.01em;
-  line-height: 1.4;
-}
-
-/* Points 1 and 6 are 15.4% of the drawing apart horizontally. Keep their
-   round targets distinct as text grows, with a minimum diameter of 44px. */
-.plan-pin {
-  --pin-size: clamp(44px, var(--plate) * 0.15, 2.75rem);
-  position: absolute;
-  z-index: 1;
-  inset-block-start: calc((var(--y) - 1) * var(--plate) - var(--plan-gap));
-  inset-inline-start: calc((100% - var(--plate)) / 2 + var(--x) * var(--plate));
-  display: grid;
-  place-items: center;
-  width: var(--pin-size);
-  height: var(--pin-size);
-  border-radius: 50%;
-  translate: -50% -50%;
-  color: var(--colour-sanguine);
-  font-size: var(--text-micro);
-  font-variant-numeric: tabular-nums;
-  font-weight: 700;
-  line-height: 1;
-  isolation: isolate;
-}
-
-.plan-pin::before {
-  content: '';
-  position: absolute;
-  z-index: -1;
-  inset: 0;
-  max-width: 80%;
-  max-height: 80%;
-  margin: auto;
-  box-shadow: var(--shadow-popover);
-  transition: scale 0.2s var(--ease-out);
-}
-
-.plan-key a:hover :is(.plan-number, .plan-pin),
-.plan-key a:focus-visible :is(.plan-number, .plan-pin) {
-  color: var(--colour-paper);
-}
-
-.plan-key a:hover .plan-number,
-.plan-key a:focus-visible .plan-number,
-.plan-key a:hover .plan-pin::before,
-.plan-key a:focus-visible .plan-pin::before {
-  background: var(--colour-sanguine);
-}
-
-.plan-key a:hover .plan-pin::before,
-.plan-key a:focus-visible .plan-pin::before {
-  scale: 1.2;
-}
-
-.plan-key a:hover .plan-place {
-  text-decoration: underline;
-  text-decoration-color: var(--surface-accent);
-  text-decoration-thickness: 1px;
-  text-underline-offset: 0.2em;
-}
-
-.plan-key a:focus-visible .plan-pin::before {
-  outline: 2px solid var(--surface-text);
-  outline-offset: 3px;
-}
-
-.plan-card {
-  display: none;
-}
-
-/* Below the minimum drawing width, keep the full sheet and all six numbered
-   links; there is not enough room for separate targets on the sheet itself. */
-@media (width < 288px) {
-  .plan-pin,
-  .plan-pin-hint {
-    display: none;
-  }
-}
-
-@media (min-width: 62rem) {
-  .plan-stage {
-    /* The drawing takes the height of the viewport below the header and the working version
-       notice, with space for the key on its left. */
-    --plate: max(var(--min-plate), min(max(35rem, 100svh - 10rem), 100cqw - 21rem, 58rem));
-    --plan-gap: clamp(2rem, 4cqw, 4.5rem);
-    position: relative;
-    grid-template-columns: minmax(0, 1fr) var(--plate);
-    grid-template-rows: auto minmax(min-content, 1fr);
-    gap: clamp(0.75rem, 2svh, 2rem) var(--plan-gap);
-    min-height: var(--plate);
-  }
-
-  .plan-head {
-    grid-area: 1 / 1;
-    padding-block-start: clamp(0.5rem, 3svh, 2.5rem);
-  }
-
-  .plan-plate {
-    grid-area: 1 / 2 / 3 / 3;
-    align-self: start;
-  }
-
-  /* The key takes the height that the title leaves beside the drawing: its rows share it. */
-  .plan-key {
-    grid-area: 2 / 1;
-    align-self: stretch;
-  }
-
-  /* The stage is the reference of the callouts: the drawing is at its right edge. */
-  .plan-key ol {
-    position: static;
-    display: grid;
-    grid-auto-rows: minmax(min-content, 1fr);
-    height: 100%;
-  }
-
-  .plan-key a {
-    grid-template-columns: auto minmax(0, 1fr);
-    height: 100%;
-    min-height: 3.25rem;
-    padding-block: 0.45rem;
-  }
-
-  .plan-vignette {
-    display: none;
-  }
-
-  .plan-pin,
-  .plan-card {
-    inset-block-start: calc(var(--y) * var(--plate));
-    inset-inline-start: calc(100% - var(--plate) + var(--x) * var(--plate));
-  }
-}
-
-@media (min-width: 62rem) and (max-width: 71.999rem) {
-  .plan-head {
-    padding-block-start: 0.5rem;
-  }
-
-  .plan-key a {
-    padding-block: 0.25rem;
-  }
-}
-
-@media (min-width: 72rem) {
-  .plan-stage {
-    --plate: max(var(--min-plate), min(max(37rem, 100svh - 10rem), 100cqw - 26rem, 58rem));
-  }
-}
-
-/* The crops take the height of their row. They do not set its height. */
-@media (min-width: 72rem) and (min-height: 50rem) {
-  .plan-key a {
-    grid-template-columns: auto auto minmax(0, 1fr);
-  }
-
-  .plan-vignette {
-    display: block;
-    order: 2;
-    width: 6.5rem;
-    height: 0;
-    min-height: min(100%, 5.25rem);
-    margin-inline-start: auto;
-    overflow: hidden;
-  }
-
-  .plan-vignette img {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-  }
-}
-
-/* The preview card of a callout, for a pointer or the keyboard on a wide screen. */
-@media (min-width: 62rem) and (hover: hover) {
-  /* Allow 26rem for the key and 23rem for the drawing, so the preview
-     beside point 3 still fits. The six links always remain available. */
-  @container (width >= 49rem) {
-    .plan-card {
-      display: grid;
-    }
-  }
-
-  .plan-card {
-    position: absolute;
-    z-index: 2;
-    gap: 0.15rem;
-    width: 13rem;
-    padding: 0.6rem 0.6rem 0.7rem;
-    background: var(--colour-paper);
-    box-shadow: var(--shadow-popover);
-    opacity: 0;
-    visibility: hidden;
-    pointer-events: none;
-    transition: opacity 0.2s var(--ease-out), visibility 0.2s, translate 0.25s var(--ease-out);
-  }
-
-  .plan-card[data-side="right"] {
-    translate: 1.1rem -50%;
-  }
-
-  .plan-card[data-side="left"] {
-    translate: calc(-100% - 1.1rem) -50%;
-  }
-
-  .plan-card[data-side="below"] {
-    translate: -50% 1.1rem;
-  }
-
-  .plan-card[data-side="above"] {
-    translate: -50% calc(-100% - 1.1rem);
-  }
-
-  .plan-key a:hover .plan-card,
-  .plan-key a:focus-visible .plan-card {
-    opacity: 1;
-    visibility: visible;
-  }
-
-  .plan-key a:hover .plan-card[data-side="right"],
-  .plan-key a:focus-visible .plan-card[data-side="right"] {
-    translate: 1.6rem -50%;
-  }
-
-  .plan-key a:hover .plan-card[data-side="left"],
-  .plan-key a:focus-visible .plan-card[data-side="left"] {
-    translate: calc(-100% - 1.6rem) -50%;
-  }
-
-  .plan-key a:hover .plan-card[data-side="below"],
-  .plan-key a:focus-visible .plan-card[data-side="below"] {
-    translate: -50% 1.6rem;
-  }
-
-  .plan-key a:hover .plan-card[data-side="above"],
-  .plan-key a:focus-visible .plan-card[data-side="above"] {
-    translate: -50% calc(-100% - 1.6rem);
-  }
-
-  /* The whole work or photograph, 9 rem high at most. */
-  .plan-card-image {
-    display: block;
-    width: min(100%, calc(9rem * var(--ratio)));
-    margin: 0 auto 0.4rem;
-  }
-
-  .plan-card-image img {
-    width: 100%;
-  }
-
-  .plan-card-title {
-    font-family: var(--font-display);
-    font-size: var(--text-title);
-    line-height: 1.3;
-  }
-
-  .plan-card-detail {
-    color: var(--surface-muted);
-    font-size: var(--text-meta);
-    font-variant-numeric: tabular-nums;
-    letter-spacing: 0.01em;
-    line-height: 1.4;
-  }
-}
-
-/* On load the callouts are set on the drawing one after the other. */
-@media (prefers-reduced-motion: no-preference) {
-  .plan-pin {
-    animation: plan-pin-set 0.55s var(--ease-out) backwards;
-    animation-delay: calc(0.45s + var(--order) * 0.09s);
-  }
-
-  @keyframes plan-pin-set {
-    from {
-      opacity: 0;
-      scale: 0.4;
-    }
-  }
-}
-
-/* Let enlarged text keep the single-column layout until the labels
-   and illustrations fit side by side. */
-.studio,
-.creation {
-  container-type: inline-size;
-}
-
-/* The words of the artist, with her drawing of the paint storage. */
-
-.studio {
-  padding-block: clamp(2rem, 5vw, 4rem);
-}
-
-.studio-text h2 {
-  margin-block: 0 1.25rem;
-  font-style: italic;
-}
-
-.studio-text p {
-  max-width: 34rem;
-}
-
-.studio-vignette {
-  width: min(100%, var(--vignette-width), 11rem);
-  margin-block-start: 1rem;
-  margin-inline-start: auto;
-}
-
-@container (width >= 56rem) {
-  .studio-text {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) auto;
-    align-items: center;
-    gap: 0 clamp(2rem, 4vw, 4rem);
-  }
-
-  .studio-vignette {
-    width: var(--vignette-width);
-    margin: 0;
-  }
-
-  .studio-text .prose-section {
-    display: grid;
-    grid-template-columns: minmax(0, 4fr) minmax(0, 5fr);
-    gap: 0 clamp(2rem, 4vw, 4rem);
-  }
-
-  .studio-text h2 {
-    grid-row: 1 / span 4;
-    max-width: 12ch;
-  }
-
-  .studio-text p {
-    grid-column: 2;
-  }
-}
-
-/* The selection of works: one wall for each technique, then the workshops. The oil paintings
-   hang on the wall colour, the watercolours on white, the sanguine drawings on stone. */
-
-.creations-title {
-  margin-block: var(--space-section) 0;
-}
-
-.creation-head {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  grid-template-areas:
-    "text vignette"
-    "action action";
-  align-items: end;
-  gap: 0.25rem 1rem;
-  padding-block: clamp(1.25rem, 3vw, 2rem) clamp(1rem, 2vw, 1.5rem);
-}
-
-/* Below 48 rem a vignette is 6.5 rem high at most. */
-.creation-head .creation-vignette {
-  grid-area: vignette;
-  width: min(var(--vignette-width), 34vw, 6.5rem * var(--vignette-ratio));
-}
-
-.creation-head .creation-text {
-  grid-area: text;
-}
-
-.creation-action {
-  margin: 0;
-}
-
-.creation-head .creation-action {
-  grid-area: action;
-}
-
-.creation-text h3 {
-  margin: 0;
-  font-size: var(--text-h2);
-  line-height: 1.1;
-  font-weight: 300;
-  letter-spacing: -0.018em;
-}
-
-.creation-text h3 a {
-  display: inline-flex;
-  align-items: center;
-  min-height: 2.75rem;
-  color: var(--surface-text);
-  text-decoration: none;
-}
-
-.creation-text h3 a:hover {
-  text-decoration: underline;
-  text-decoration-color: var(--surface-accent);
-  text-decoration-thickness: 1px;
-  text-underline-offset: 0.18em;
-}
-
-.creation-text p {
-  margin: 0;
-}
-
-.creation-links {
+.home-oils-end {
   display: flex;
   flex-wrap: wrap;
-  gap: 0 1.25rem;
-  margin: 0.25rem 0 0;
-  padding: 0;
-  list-style: none;
-  font-size: var(--text-ui);
-  letter-spacing: 0.015em;
-  line-height: 1.4;
+  align-items: start;
+  justify-content: space-between;
+  gap: 1rem 3rem;
 }
 
-.creation-links a {
-  display: inline-flex;
-  align-items: center;
-  min-height: 2.75rem;
-  color: var(--surface-text);
-  text-decoration-color: var(--surface-rule);
-  text-underline-offset: 0.25em;
+.home-oils-end figure {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 1rem;
+  max-width: 34rem;
+  padding-block-start: 0.6rem;
 }
 
-.creation-links a:hover {
-  text-decoration-color: var(--surface-accent);
+.home-oils-end figcaption {
+  color: var(--quiet);
 }
 
-.creation-wall {
-  padding-block: clamp(1.5rem, 3.5vw, 3rem) clamp(0.75rem, 2vw, 1.5rem);
+/* The workshops: a photograph to the edge, and the dates */
+
+.home-workshops {
+  margin-block-start: var(--space-section);
+  background: var(--colour-lemon);
+  --line: rgb(28 26 36 / 0.3);
+  --quiet: var(--colour-ink);
 }
 
-.creation.band-stone {
-  padding-block: clamp(0.5rem, 2vw, 1.5rem) clamp(1.5rem, 3vw, 2.5rem);
-}
-
-.creation-workshop {
-  padding-block: var(--space-band) var(--space-section);
-}
-
-.creation-workshop-content {
-  display: grid;
-  gap: 1.5rem;
-}
-
-.creation-workshop-text {
-  display: grid;
-  gap: 0.75rem;
-}
-
-.creation-workshop-text .creation-vignette {
-  width: min(var(--vignette-width), 70%);
-}
-
-.creation-photograph {
-  margin: 0;
-}
-
-.creation-photograph img {
+.home-workshops img {
   width: 100%;
 }
 
-@container (width < 16rem) {
-  .creation-head {
-    grid-template-columns: minmax(0, 1fr);
-    grid-template-areas: "vignette" "text" "action";
+.home-workshops-text {
+  padding: clamp(2rem, 4vw, 4rem) var(--edge);
+}
+
+.home-workshops-text > * + * {
+  margin-block-start: 1rem;
+}
+
+@media (max-width: 59.99rem) {
+  .home-workshops-photographs picture:last-child {
+    display: none;
   }
 }
 
-@container (width >= 48rem) {
-  .creation-head {
-    grid-template-columns: auto minmax(0, 1fr) auto;
-    grid-template-areas: "vignette text action";
-    gap: 0 clamp(1.25rem, 3vw, 2.5rem);
+@media (min-width: 60rem) {
+  .home-workshops {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   }
 
-  .creation-head .creation-vignette {
-    width: var(--vignette-width);
+  /* The two photographs share the height of the dates. */
+  .home-workshops-photographs {
+    display: grid;
+    grid-template-rows: 1fr 1fr;
+  }
+
+  .home-workshops-photographs picture {
+    position: relative;
+    min-height: calc(50vw * 2 / 3);
+  }
+
+  .home-workshops-photographs img {
+    position: absolute;
+    inset: 0;
+    height: 100%;
+    object-fit: cover;
+    object-position: 85% center;
+  }
+
+  .home-workshops-text {
+    align-self: center;
+  }
+
+  .home-workshops-text {
+    padding-inline-start: 0;
+    margin-inline-start: clamp(2rem, 4vw, 4rem);
   }
 }
 
-@container (width >= 56rem) {
-  .creation-workshop-content {
-    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+/* The dates: one row for each session */
+
+.agenda li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: baseline;
+  gap: 0 1.5rem;
+  padding-block: 0.85rem;
+  border-block-start: 1px solid var(--line);
+}
+
+.agenda li:last-child {
+  border-block-end: 1px solid var(--line);
+}
+
+.agenda-date {
+  grid-column: 1 / -1;
+  font-family: var(--font-display);
+  font-size: var(--text-h3);
+  line-height: 1.25;
+}
+
+.agenda-name {
+  grid-column: 1;
+  font-weight: 650;
+}
+
+.agenda-name a {
+  display: inline-block;
+  min-width: 2.75rem;
+  margin-block: -0.5rem;
+  padding-block: 0.625rem;
+}
+
+.agenda-facts {
+  grid-column: 1;
+  color: var(--quiet);
+}
+
+.agenda-action {
+  grid-area: 2 / 2 / span 2;
+  display: inline-flex;
+  align-items: center;
+  align-self: center;
+  min-height: 2.75rem;
+  font-weight: 650;
+  text-decoration-thickness: 2px;
+}
+
+.agenda-action:hover {
+  text-decoration-thickness: 4px;
+}
+
+@media (min-width: 60rem) {
+  .page-workshops .agenda li {
+    grid-template-columns: minmax(0, 1.7fr) minmax(0, 1.4fr) minmax(0, 1.3fr) 11rem;
     align-items: center;
-    gap: clamp(2.5rem, 5vw, 5rem);
+  }
+
+  .page-workshops .agenda li > * {
+    grid-column: auto;
+    grid-row: 1;
+  }
+
+  .page-workshops .agenda-action {
+    justify-self: end;
   }
 }
 
-.creation-workshop .agenda-list {
-  margin-block-start: 0.75rem;
+/* The studio drawing */
+
+.home-studio img {
+  width: 100%;
 }
 
-.plan-card-sessions > :nth-child(n + 2 of :not([hidden])),
-.creation-workshop .agenda-list > :nth-child(n + 5 of :not([hidden])) {
-  display: none;
+.home-studio-text {
+  display: grid;
+  gap: 1rem clamp(2.5rem, 6vw, 6rem);
+  margin-block-start: clamp(1.5rem, 3vw, 2.5rem);
+}
+
+.home-studio-text > div > * + * {
+  margin-block-start: 1rem;
+}
+
+.home-studio-text p {
+  max-width: var(--text-width);
+}
+
+@media (min-width: 60rem) {
+  .home-studio-text {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr);
+  }
 }

@@ -1,0 +1,38 @@
+---
+// Opening of a page: the title and the introduction on the ground colour, and one work or one
+// photograph whole, up to the edge of the window. The ground colour comes from the work.
+import ArtworkPicture from './ArtworkPicture.astro';
+import Cartel from './Cartel.astro';
+import type { Artwork } from '../utilities/artwork';
+import { languageOf, localPath } from '../utilities/language';
+
+interface Props {
+  heading: string;
+  // Page above this one, shown as a link above the main heading.
+  parent?: { label: string; href: string };
+  // Short line under the main heading, for example the number of works.
+  note?: string;
+  work?: Artwork;
+  // Proportions of the image of the slot `figure`, when it is not a work.
+  ratio?: number;
+}
+
+const { heading, parent, note, work, ratio } = Astro.props;
+const proportions = work ? work.data.image.width / work.data.image.height : ratio;
+const sizes = `(min-width: 60rem) min(56vw, max(24rem, 100svh - 10.5rem) * ${proportions?.toFixed(3)}), min(100vw, 72svh * ${proportions?.toFixed(3)})`;
+---
+
+<div class:list={['opener', { 'opener-with-figure': proportions }]} style={proportions && `--ratio: ${proportions.toFixed(4)}`}>
+  <div class="opener-text">
+    {parent && <p class="opener-parent"><a href={parent.href}>{parent.label}</a></p>}
+    <h1>{heading}</h1>
+    {note && <p class="opener-note">{note}</p>}
+    <slot />
+  </div>
+  {work ? (
+    <a class="opener-figure" href={localPath(`/oeuvres/${work.id}`, languageOf(Astro.currentLocale))}>
+      <ArtworkPicture {work} {sizes} priority decorative />
+      <Cartel {work} />
+    </a>
+  ) : proportions && <div class="opener-figure"><slot name="figure" /></div>}
+</div>

@@ -1,0 +1,208 @@
+---
+// The page of a work: the work on its own wall, its label, and the works of near colours.
+import { getImage } from 'astro:assets';
+import ArtworkPicture from './ArtworkPicture.astro';
+import Hang from './Hang.astro';
+import Website from '../layouts/Website.astro';
+import { emailLink } from '../utilities/contact';
+import {
+  artworkAlt, seriesName, seriesPath, techniqueNames, techniquePlurals, workTitle, type Artwork,
+} from '../utilities/artwork';
+import { formatSize, languageOf, localPath } from '../utilities/language';
+
+interface Props {
+  work: Artwork;
+  previous?: Artwork;
+  next?: Artwork;
+  related: Artwork[];
+}
+
+const { work, previous, next, related } = Astro.props;
+const { technique, series, size_cm: dimensions, image, colours } = work.data;
+const language = languageOf(Astro.currentLocale);
+const title = workTitle(work, language);
+const seriesLabel = seriesName(series, language);
+const text = {
+  fr: {
+    commissions: {
+      'portraits-de-maison': 'Commander un portrait de maison',
+      'portraits-de-vie': 'Commander un portrait de vie',
+      sanguine: 'Commander une sanguine',
+    } as Record<string, string>,
+    commission: 'Commander une aquarelle',
+    by: 'de Guénola Sahut, série',
+    seriesTitle: `« ${seriesLabel} »`,
+    price: 'Demander le prix',
+    subject: `Prix et disponibilité : « ${title} »`,
+    enlarge: 'Agrandir',
+    breadcrumb: 'Fil d’Ariane',
+    allOils: 'Toutes les huiles',
+    colours: 'Des couleurs voisines',
+    others: 'Autres œuvres',
+    previous: 'Œuvre précédente',
+    next: 'Œuvre suivante',
+    enlarged: 'vue agrandie',
+    detail: 'Voir le détail',
+    close: 'Fermer',
+  },
+  en: {
+    commissions: {
+      'portraits-de-maison': 'Commission a house portrait',
+      'portraits-de-vie': 'Commission a life portrait',
+      sanguine: 'Commission a sanguine portrait',
+    } as Record<string, string>,
+    commission: 'Commission a watercolour',
+    by: 'by Guénola Sahut, series',
+    seriesTitle: `“${seriesLabel}”`,
+    price: 'Ask for the price',
+    subject: `Price and availability: “${work.data.title}”`,
+    enlarge: 'Enlarge',
+    breadcrumb: 'Breadcrumb',
+    allOils: 'All the oil paintings',
+    colours: 'Similar colours',
+    others: 'Other works',
+    previous: 'Previous work',
+    next: 'Next work',
+    enlarged: 'enlarged view',
+    detail: 'See the detail',
+    close: 'Close',
+  },
+}[language];
+const isOil = technique === 'huile';
+const ground = isOil ? { tone: 'wall' as const, colour: colours.wall } : { tone: 'wash' as const, colour: colours.wash };
+const techniqueName = techniqueNames[language][technique];
+const description = `${title}, ${techniqueName.toLowerCase()} ${text.by} ${text.seriesTitle}.`;
+const preview = await getImage({ src: image, width: Math.min(1200, image.width), format: 'jpeg', quality: 85 });
+const shareImage = {
+  url: new URL(preview.src, Astro.site).href,
+  alt: artworkAlt(work, language),
+  width: Number(preview.attributes.width),
+  height: Number(preview.attributes.height),
+};
+const ratio = image.width / image.height;
+// Match the width and height limits of the work figure in artwork.css.
+const sizes = `(min-width: 60rem) min(68rem, 100vw - 24rem - clamp(1rem, 4vw, 3.25rem), max(24rem, 100svh - 9.5rem) * ${ratio.toFixed(4)}), min(100vw, 74svh * ${ratio.toFixed(4)})`;
+const siblingSizes = '7rem';
+const artworkUrl = new URL(localPath(`/oeuvres/${work.id}`, language), Astro.site).href;
+const structuredData = [{
+  '@type': 'VisualArtwork',
+  '@id': artworkUrl,
+  url: artworkUrl,
+  name: title,
+  description,
+  artMedium: techniqueName,
+  image: shareImage.url,
+  creator: { '@id': new URL(localPath('/moi#guenola-sahut', 'fr'), Astro.site).href },
+  isPartOf: { '@type': 'Collection', name: seriesLabel },
+  ...(dimensions && {
+    width: { '@type': 'QuantitativeValue', value: dimensions[0], unitCode: 'CMT' },
+    height: { '@type': 'QuantitativeValue', value: dimensions[1], unitCode: 'CMT' },
+  }),
+}];
+---
+
+<Website {title} {description} image={shareImage} {structuredData} {ground} workingVersion={work.data.workingVersion}>
+  <div class="work-stage-ground">
+  <div class="work-stage container" style={`--ratio: ${ratio.toFixed(4)}`}>
+    <figure class="work-figure">
+      <ArtworkPicture {work} {sizes} maxWidth={1920} priority />
+    </figure>
+    <div class="work-label">
+      <h1>{title}</h1>
+      <p class="work-facts">
+        {techniqueName}{dimensions && `, ${formatSize(dimensions, language)}`}
+        {title !== work.data.title && <><br />French title: <span lang="fr">{work.data.title}</span></>}
+      </p>
+      {isOil ? (
+        <a class="button" href={emailLink(text.subject)}>{text.price}</a>
+      ) : (
+        <a class="button" href={localPath(seriesPath(technique, series), language)}>{text.commissions[series] ?? text.commission}</a>
+      )}
+      <button class="work-zoom" type="button" data-zoom-open hidden>
+        <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" fill="none" stroke="currentColor" stroke-width="1.75" /></svg>
+        {text.enlarge}
+      </button>
+      <nav aria-label={text.breadcrumb}>
+        <ol class="breadcrumb" role="list">
+          <li><a href={localPath(isOil ? '/huile/galerie' : `/${technique}`, language)}>{isOil ? text.allOils : techniquePlurals[language][technique]}</a></li>
+          {series !== technique && <li><a href={localPath(seriesPath(technique, series), language)}>{seriesLabel}</a></li>}
+        </ol>
+      </nav>
+    </div>
+  </div>
+  </div>
+  {related.length > 0 && (
+    <section class="section container" aria-labelledby="couleurs">
+      <h2 id="couleurs">{text.colours}</h2>
+      <Hang works={related} row={4.6} />
+    </section>
+  )}
+  {(previous || next) && (
+    <nav class="work-pagination" aria-label={text.others}>
+      <div class="container">
+        {previous ? (
+          <a rel="prev" href={localPath(`/oeuvres/${previous.id}`, language)}>
+            <ArtworkPicture work={previous} sizes={siblingSizes} maxWidth={320} decorative />
+            <span><span class="work-pagination-label">{text.previous}</span> <span class="work-pagination-title">{workTitle(previous, language)}</span></span>
+          </a>
+        ) : <span />}
+        {next ? (
+          <a rel="next" href={localPath(`/oeuvres/${next.id}`, language)}>
+            <span><span class="work-pagination-label">{text.next}</span> <span class="work-pagination-title">{workTitle(next, language)}</span></span>
+            <ArtworkPicture work={next} sizes={siblingSizes} maxWidth={320} decorative />
+          </a>
+        ) : <span />}
+      </div>
+    </nav>
+  )}
+  <dialog class="work-viewer" aria-label={`${title}, ${text.enlarged}`} data-zoom-dialog>
+    <div class="work-viewer-frame" data-zoom-frame style={`--detail-width: ${image.width}px`}>
+      <ArtworkPicture {work} sizes="100vw" maxWidth={image.width} fullSize />
+    </div>
+    <p class="work-viewer-controls">
+      <button type="button" data-zoom-toggle aria-pressed="false">{text.detail}</button>
+      <button type="button" data-zoom-close>{text.close}</button>
+    </p>
+  </dialog>
+  <script is:inline>
+    (() => {
+      const dialog = document.querySelector('[data-zoom-dialog]');
+      const open = document.querySelector('[data-zoom-open]');
+      // The left and right arrow keys open the previous and next work.
+      document.addEventListener('keydown', (event) => {
+        if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey || dialog.open) return;
+        if (event.target instanceof Element && event.target.closest('input, textarea, select, [contenteditable]')) return;
+        const relation = { ArrowLeft: 'prev', ArrowRight: 'next' }[event.key];
+        const link = relation && document.querySelector(`.work-pagination a[rel="${relation}"]`);
+        if (link) location.assign(link.href);
+      });
+
+      // The enlarged view: the whole work in the viewport. The detail button shows the image at
+      // its full size, and the visitor scrolls in it. Without this script the button stays hidden.
+      if (!dialog.showModal) return;
+      const frame = dialog.querySelector('[data-zoom-frame]');
+      const toggle = dialog.querySelector('[data-zoom-toggle]');
+      const pictureSources = Array.from(frame.querySelectorAll('[data-full-size]'), (element) => ({
+        element,
+        responsive: element.getAttribute('srcset'),
+        largest: element.dataset.fullSize,
+      }));
+      function detail(state) {
+        for (const { element, responsive, largest } of pictureSources) {
+          element.setAttribute('srcset', state ? largest : responsive);
+        }
+        frame.toggleAttribute('data-detail', state);
+        toggle.setAttribute('aria-pressed', String(state));
+        if (state) {
+          frame.scrollTo({ left: (frame.scrollWidth - frame.clientWidth) / 2, top: (frame.scrollHeight - frame.clientHeight) / 2 });
+        }
+      }
+      open.hidden = false;
+      open.addEventListener('click', () => { detail(false); dialog.showModal(); });
+      document.querySelector('.work-figure img').addEventListener('click', () => open.click());
+      toggle.addEventListener('click', () => detail(toggle.getAttribute('aria-pressed') === 'false'));
+      frame.addEventListener('click', () => toggle.click());
+      dialog.querySelector('[data-zoom-close]').addEventListener('click', () => dialog.close());
+    })();
+  </script>
+</Website>

@@ -1,0 +1,62 @@
+---
+// The three portraits to order, with one example and the lowest indicative price of each.
+import { getEntry } from 'astro:content';
+import ArtworkPicture from './ArtworkPicture.astro';
+import { getArtwork, pickWork } from '../utilities/artwork';
+import { formatPrice, languageOf, localPath } from '../utilities/language';
+import { startingPrice } from '../utilities/pages';
+
+interface Props {
+  headingLevel?: 2 | 3;
+  eager?: boolean;
+}
+
+const { headingLevel = 3, eager = false } = Astro.props;
+const Heading = `h${headingLevel}` as 'h2' | 'h3';
+const works = await getArtwork();
+const language = languageOf(Astro.currentLocale);
+const choices = await Promise.all([
+  {
+    page: 'aquarelle/portraits-de-maison',
+    fr: ['Portrait de maison', 'Une aquarelle d’après vos photos et vos souvenirs.'],
+    en: ['House portrait', 'A watercolour from your photographs and your memories.'],
+    preferred: ['ile-dyeu', 'provence'],
+    series: 'portraits-de-maison',
+  },
+  {
+    page: 'aquarelle/portraits-de-vie',
+    fr: ['Portrait de vie', 'Les lieux où vous avez vécu et les objets de votre quotidien, réunis dans une composition à l’aquarelle.'],
+    en: ['Life portrait', 'The places where you have lived and the things around you every day, in one watercolour composition.'],
+    preferred: ['depart-de-rouen', 'la-maison-familiale'],
+    series: 'portraits-de-vie',
+  },
+  {
+    page: 'sanguine',
+    fr: ['Portrait d’enfant', 'Un portrait à la sanguine, d’après vos photos.'],
+    en: ['Child portrait', 'A portrait in sanguine, a red-brown chalk, from your photographs.'],
+    preferred: ['chloe', 'quentin-sanguine'],
+    series: 'sanguine',
+  },
+].map(async (choice) => ({
+  ...choice,
+  href: localPath(`/${choice.page}`, language),
+  price: startingPrice((await getEntry('pages', choice.page))?.body),
+  work: pickWork(works, choice.preferred, (work) => work.data.series === choice.series),
+})));
+---
+
+<ul class="commissions" role="list">
+  {choices.map(({ [language]: [title, text], href, price, work }) => {
+    const ratio = work ? work.data.image.width / work.data.image.height : 1;
+    return (
+      <li style={`--ratio: ${ratio.toFixed(4)}`}>
+        <a href={href}>
+          {work && <ArtworkPicture {work} sizes={`(min-width: 48rem) ${Math.round(ratio * 23)}vw, 100vw`} maxWidth={1280} {eager} decorative />}
+          <Heading class="commission-title">{title}</Heading>
+          <span class="commission-text">{text}</span>
+          {price && <span class="commission-price">{language === 'fr' ? 'À partir de' : 'From'} {formatPrice(price, language)}</span>}
+        </a>
+      </li>
+    );
+  })}
+</ul>

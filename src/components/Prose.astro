@@ -11,13 +11,8 @@
 // `part` selects what the component renders: the introduction (the content before the first
 // second-level heading), the sections, or both. A page uses two instances to put the
 // introduction in its opening and the sections in its body.
-// A slot named `figure-<identifier>` adds a figure beside the text of the block whose
-// third-level heading has this identifier.
-// A slot named `aside-<identifier>` adds an aside, for example a vignette of the studio board,
-// to the section whose second-level heading has this identifier.
 // A slot named `chapter-<n>` starts a chapter at the element number n of the introduction,
 // from 0: the chapter holds the content of the slot, then the elements up to the next chapter.
-// The optional slot `after-introduction` goes between the introduction and the first section.
 import render from 'dom-serializer';
 import { Element, Text, isTag, isText, type ChildNode } from 'domhandler';
 import { DomUtils, parseDocument } from 'htmlparser2';
@@ -100,13 +95,9 @@ function section(nodes: ChildNode[], identifier: string | undefined) {
   const containers = { block: 'prose-blocks', testimonial: 'testimonials' };
   const output: ChildNode[] = [];
   parts.forEach(({ kind, node, body }, index) => {
-    const figure = kind === 'block' ? figures.get((node as Element).attribs.id) : undefined;
     let item = node;
     if (kind === 'block') {
-      const text = [node, ...body!];
-      item = figure
-        ? wrap('div', { class: 'prose-block prose-block-with-figure' }, [...figure, wrap('div', {}, text)])
-        : wrap('div', { class: 'prose-block' }, text);
+      item = wrap('div', { class: 'prose-block' }, [node, ...body!]);
     }
     if (!kind) {
       output.push(item);
@@ -120,20 +111,10 @@ function section(nodes: ChildNode[], identifier: string | undefined) {
 }
 
 const document = parseDocument(await Astro.slots.render('default'));
-const figures = new Map<string, ChildNode[]>();
-for (const heading of DomUtils.getElementsByTagName('h3', document)) {
-  const name = `figure-${heading.attribs.id}`;
-  if (heading.attribs.id && Astro.slots.has(name)) figures.set(heading.attribs.id, parseDocument(await Astro.slots.render(name)).children);
-}
 const groups: { identifier?: string; nodes: ChildNode[] }[] = [{ nodes: [] }];
 for (const node of document.children) {
   if (isElement(node, 'h2')) groups.push({ identifier: node.attribs.id, nodes: [] });
   groups.at(-1)!.nodes.push(node);
-}
-const asides = new Map<string, ChildNode[]>();
-for (const { identifier } of groups) {
-  const name = `aside-${identifier}`;
-  if (identifier && Astro.slots.has(name)) asides.set(identifier, parseDocument(await Astro.slots.render(name)).children);
 }
 const introductionContent = section(groups[0].nodes, undefined);
 const chapters = new Map<number, ChildNode[]>();
@@ -166,15 +147,10 @@ const [introduction, ...sections] = groups.map(({ identifier, nodes }, index) =>
       ? wrap('div', { class: 'prose-introduction prose-chapters' }, withChapters(content))
       : wrap('div', { class: 'prose-introduction' }, content));
   }
-  const aside = identifier ? asides.get(identifier) : undefined;
-  const classes = ['prose-section'];
-  if (aside) classes.push('prose-section-with-aside');
-  if (identifier === 'temoignages' || identifier === 'parcours') classes.push('band-stone');
-
   return serialize(wrap('section', {
-    class: classes.join(' '),
+    class: 'prose-section',
     ...(identifier && { 'data-section': identifier }),
-  }, aside ? [...content, wrap('div', { class: 'prose-aside' }, aside)] : content));
+  }, content));
 });
 ---
 
@@ -183,7 +159,6 @@ const [introduction, ...sections] = groups.map(({ identifier, nodes }, index) =>
 ) : (
   <div class="prose">
     {part !== 'sections' && <Fragment set:html={introduction} />}
-    <slot name="after-introduction" />
     <Fragment set:html={sections.join('')} />
   </div>
 )}

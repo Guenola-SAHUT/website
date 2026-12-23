@@ -2,45 +2,32 @@
 title: "Peinture à l’huile, aquarelle, sanguine et stages"
 description: "Les huiles, aquarelles, sanguines et stages de peinture de Guénola Sahut."
 order: 0
-heading: "Bienvenue dans mon atelier"
-walls:
-  huile:
-    - belle-de-mai
-    - transats-rouges-sous-le-pommier
-    - cabourg
-    - petit-dejeuner
-    - bateau-orange
-    - mer-agitee
-    - marche-daix-en-provence
-  aquarelle:
-    - ile-de-re
-    - lyon
-    - chez-pascale
-    - cuisine-de-chateau
-    - bateau-sur-la-saone
-    - provence
-  sanguine:
-    - chloe
-    - edouard
-    - marie
-    - tom
-    - clement-sanguine
-    - quentin-sanguine
-planCardWorks:
-  huile:
-    - bateau-orange
-    - le-bureau-des-annees-40
-  aquarelle:
-    - ile-de-re
-    - les-falaises-dyport
-    - la-maison-familiale
-  sanguine:
-    - chloe
-    - edouard
+heading: "La couleur est au cœur de ma vie"
+stripes:
+  - voiture-traversant-la-foret
+  - citrons-et-azulejos
+  - chalutier-au-port
+  - belle-de-mai
+  - les-grillons
+  - bateau-orange
+  - les-bedouins
+  - casa-del-sol
+  - la-lectrice
+  - mer-agitee
+  - le-petit-bistrot-du-marche
+  - transats-rouges-sous-le-pommier
+wall:
+  - marche-daix-en-provence
+  - tomates-confites
+  - place-colette
+  - cabourg
+  - interieur
+  - jardin-cache
+  - lattente
+  - plage-du-marais-sale
+  - roses-sur-turquoise
 ---
 
-<h2 id="la-couleur">« La couleur est au cœur de ma vie »</h2>
+Un lieu lumineux au cœur de la nature. Je travaille ici chaque jour, en bougeant les meubles et les chevalets en fonction des sujets de peinture.
 
-Baigné par la lumière de grandes verrières, mon atelier s’ouvre sur la nature. Ici, l’air porte l’odeur boisée des pigments et de la térébenthine.
-
-Entre une toile entamée sur un chevalet et un fauteuil invitant à la contemplation, chaque meuble bouge au rythme de la création. Bienvenue dans cet espace de vie où le regard se pose et l’art prend forme.
+Tous les habitants de la maison investissent ce lieu selon les heures de la journée.

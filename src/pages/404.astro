@@ -1,25 +1,27 @@
 ---
+// GitHub Pages has one page for every wrong address: it is in both languages.
 import Vignette from '../components/Vignette.astro';
 import Website from '../layouts/Website.astro';
-import { sitePath } from '../utilities/deployment.mjs';
+import { getArtwork } from '../utilities/artwork';
+import { localPath } from '../utilities/language';
+
+const hasWorks = (await getArtwork()).length > 0;
+const page = hasWorks ? '/huile/galerie' : '/commander';
 ---
 
-<Website title="Page introuvable" description="Cette page est introuvable." noIndex layout="full">
-  <div class="not-found wall">
+<Website title="Page introuvable" description="Cette page est introuvable." noIndex singleLanguage>
+  <div class="not-found">
     <div class="container not-found-content">
       <div>
-        <h1 class="page-title">Page introuvable</h1>
-        <p>Cette page est introuvable.</p>
-        <p><a class="arrow-link" href={sitePath('/')}>Retour à l’accueil</a></p>
-        <ul class="jump-links" role="list">
-          <li><a href={sitePath('/huile')}>Huile</a></li>
-          <li><a href={sitePath('/aquarelle')}>Aquarelle</a></li>
-          <li><a href={sitePath('/sanguine')}>Sanguine</a></li>
-          <li><a href={sitePath('/stages')}>Stages</a></li>
-          <li><a href={sitePath('/#contact')}>Contact</a></li>
-        </ul>
+        <h1>Page introuvable</h1>
+        <p class="lead">Cette adresse ne mène à aucune page du site.</p>
+        <p class="actions">
+          <a class="button" href={localPath(page, 'fr')}>{hasWorks ? 'Voir les tableaux' : 'Commander un portrait'}</a>
+          <a class="link" href={localPath('/', 'fr')}>Retour à l’accueil</a>
+        </p>
+        <p class="not-found-english" lang="en">This page does not exist. <a href={localPath('/', 'en')}>Go to the English home page</a></p>
       </div>
-      <Vignette name="enseigne-atelier" width={20} mobileWidth={15} sheet eager />
+      <Vignette name="enseigne-atelier" width={20} mobileWidth={15} eager />
     </div>
   </div>
 </Website>

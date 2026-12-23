@@ -1,0 +1,29 @@
+---
+// The series of oil paintings as the rooms of an exhibition: one wall colour and one work each.
+import ArtworkPicture from './ArtworkPicture.astro';
+import { countLabel, type Artwork } from '../utilities/artwork';
+import { languageOf } from '../utilities/language';
+
+interface Props {
+  rooms: { title: string; href: string; work: Artwork; count: number }[];
+}
+
+const { rooms } = Astro.props;
+---
+
+<ul class="rooms" role="list">
+  {rooms.map(({ title, href, work, count }) => {
+    const ratio = work.data.image.width / work.data.image.height;
+    return (
+      <li style={`--ground: ${work.data.colours.wall}`}>
+        <a href={href}>
+          <span class="room-work" style={`--ratio: ${ratio.toFixed(4)}`}>
+            <ArtworkPicture {work} sizes="(min-width: 60rem) 17vw, 38vw" maxWidth={960} decorative />
+          </span>
+          <h3>{title}</h3>
+          <span class="room-count">{countLabel(count, languageOf(Astro.currentLocale))}</span>
+        </a>
+      </li>
+    );
+  })}
+</ul>

@@ -1,0 +1,31 @@
+---
+// The next workshop dates: one row for each date, with its duration, its price and its action.
+import WorkshopDates from './WorkshopDates.astro';
+import { languageOf, localPath } from '../utilities/language';
+import { workshopAgenda } from '../utilities/workshops';
+
+const language = languageOf(Astro.currentLocale);
+const agenda = workshopAgenda(language);
+const page = localPath('/stages', language);
+const text = {
+  fr: { book: 'Demander une place', trip: 'Voir le séjour', colon: '\u00a0: ', empty: 'Aucune date prévue pour le moment.' },
+  en: { book: 'Ask for a place', trip: 'See the trip', colon: ': ', empty: 'No dates planned at the moment.' },
+}[language];
+---
+
+{agenda.length > 0 && (
+  <ul class="agenda" role="list" data-session-group>
+    {agenda.map(({ identifier, dateLabel, name, duration, price, emailLink, endDate }) => (
+      <li data-session-end={endDate}>
+        <span class="agenda-date">{dateLabel.replace(/(\d) (?=\p{L}{3})/gu, '$1\u00a0')}</span>
+        <span class="agenda-name"><a href={`${page}#${identifier}`}>{name}</a></span>
+        <span class="agenda-facts">{duration}, {price}</span>
+        {emailLink
+          ? <a class="agenda-action" href={emailLink} aria-label={`${text.book}${text.colon}${name}, ${dateLabel}`}>{text.book}</a>
+          : <a class="agenda-action" href={`${page}#${identifier}`} aria-label={`${text.trip}${text.colon}${name}`}>{text.trip}</a>}
+      </li>
+    ))}
+  </ul>
+)}
+<p data-session-empty hidden={agenda.length > 0}>{text.empty}</p>
+{agenda.length > 0 && <WorkshopDates />}

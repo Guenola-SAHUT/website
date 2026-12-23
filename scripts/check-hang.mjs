@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { hang } from '../src/utilities/hang.ts';
+import { hang, hangRows } from '../src/utilities/hang.ts';
 
 const ratios = Array.from({ length: 100 }, (_, index) => [0.55, 0.8, 1, 1.4, 2][index % 5]);
 const direction = 'rows';
@@ -16,3 +16,13 @@ for (const [index, box] of result.boxes.entries()) {
   assert.ok(box.y >= 0 && box.y + box.width / ratios[index] <= 1 / result.aspect + 1e-10);
 }
 console.log(`${ratios.length} works in ${elapsed.toFixed(1)} ms`);
+
+// Full rows: the parts of a row add up to its width, and no work is lost.
+for (const count of [1, 2, 3, 9, 75]) {
+  const rows = hangRows(ratios.slice(0, count), 3.3, 5);
+  assert.equal(rows.length, count);
+  for (let index = 0; index < rows.length; index += rows[index].count) {
+    const row = rows.slice(index, index + rows[index].count);
+    assert.ok(Math.abs(row.reduce((sum, { part }) => sum + part, 0) - 1) < 1e-6);
+  }
+}

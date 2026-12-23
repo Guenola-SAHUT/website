@@ -1,102 +1,59 @@
 ---
 import { Picture } from 'astro:assets';
-import WorkshopDates from './WorkshopDates.astro';
 import Vignette from './Vignette.astro';
 import watercolourTable from '../assets/atelier/stages/table-aquarelle.jpg';
 import stillLife from '../assets/atelier/stages/nature-morte.jpg';
-import { upcomingWorkshops, workshopAgenda as agenda } from '../utilities/workshops';
+import { languageOf } from '../utilities/language';
+import { upcomingWorkshops } from '../utilities/workshops';
+
+const language = languageOf(Astro.currentLocale);
+const french = language === 'fr';
 
 // Photographs of the workshops in the studio.
 const photographs: Partial<Record<string, { src: ImageMetadata; alt: string }>> = {
   'stage-daquarelle-1-jour': {
     src: watercolourTable,
-    alt: 'Des stagiaires peignent à l’aquarelle autour de la grande table de l’atelier, devant les verrières ouvertes sur le jardin.',
+    alt: french
+      ? 'Des stagiaires peignent à l’aquarelle autour de la grande table de l’atelier, devant les verrières ouvertes sur le jardin.'
+      : 'Participants paint in watercolour around the large studio table, in front of the glass doors open onto the garden.',
   },
   'stage-dhuile-3-jours': {
     src: stillLife,
-    alt: 'Dans l’atelier, un stagiaire en tablier peint une nature morte à l’huile sur un chevalet, sa palette posée devant lui.',
+    alt: french
+      ? 'Dans l’atelier, un stagiaire en tablier peint une nature morte à l’huile sur un chevalet, sa palette posée devant lui.'
+      : 'In the studio, a participant in an apron paints a still life in oils on an easel, his palette in front of him.',
   },
 };
-const workshops = upcomingWorkshops.map((workshop) => ({
-  ...workshop,
-  photograph: photographs[workshop.identifier],
-}));
-// A photograph takes five twelfths of the page from 56 rem, the page width below.
-const sizes = '(min-width: 56rem) min(38vw, 34rem), calc(100vw - 2 * clamp(1rem, 4vw, 3.25rem))';
+const sizes = '(min-width: 60rem) 42vw, 100vw';
 ---
 
-<section class="agenda" aria-labelledby="agenda-des-stages">
-  <h2 id="agenda-des-stages">Agenda des stages</h2>
-  {agenda.length > 0 && (
-    <div id="prochaines-sessions" class="agenda-content" data-session-group>
-      <ul class="agenda-list" role="list">
-        {agenda.map(({ identifier, label, endDate }) => (
-          <li data-session-end={endDate}><a href={`#${identifier}`}>{label}</a></li>
-        ))}
-      </ul>
-      <div class="agenda-text">
-        <p>Une date vous convient&nbsp;?</p>
-        <p>Écrivez-moi ou appelez-moi pour savoir s’il reste une place.</p>
-      </div>
-    </div>
-  )}
-  <p id="aucune-session" data-session-empty hidden={agenda.length > 0}>Aucune session prévue pour le moment.</p>
-</section>
-
 <div class="workshops">
-{workshops.map(({ identifier, name, inStudio, description, materials, practicalInformation, sessions, photograph }) => (
-  <section
-    class="workshop"
-    aria-labelledby={identifier}
-    data-session-end={materials ? undefined : sessions.map(({ endDate }) => endDate).sort().at(-1)}
-  >
-    <div class="workshop-text">
-      <h2 id={identifier}>{name}</h2>
-      <dl class="workshop-facts">
-        <div>
-          <dt>Au programme</dt>
-          <dd>{description}</dd>
+  {upcomingWorkshops(language).map(({ identifier, name, duration, price, description, materials, included, sessions }) => {
+    const photograph = photographs[identifier];
+    return (
+      <section
+        class="workshop container"
+        aria-labelledby={identifier}
+        data-session-end={materials ? undefined : sessions.map(({ endDate }) => endDate).sort().at(-1)}
+      >
+        <div class="workshop-text">
+          <h2 id={identifier}>{name.replace(/ \(\d.*\)$/, '')}</h2>
+          <p class="workshop-price">{duration}, {price} {french ? 'TTC' : 'tax included'}</p>
+          <p>{description}</p>
+          {included && <p>{included}</p>}
+          {materials && (
+            <>
+              <h3>{french ? 'Matériel' : 'Materials'}</h3>
+              <ul>{materials.map((material) => <li>{material}</li>)}</ul>
+            </>
+          )}
         </div>
-        {materials && (
-          <div>
-            <dt>Matériel</dt>
-            <dd><ul>{materials.map((material) => <li>{material}</li>)}</ul></dd>
-          </div>
+        {photograph ? (
+          <Picture {...photograph} formats={['avif', 'webp']} widths={[480, 800, 1200, 1920]} {sizes} loading="lazy" />
+        ) : (
+          <Vignette name="chevalet-de-plein-air" width={20} class="workshop-vignette" />
         )}
-        <div>
-          <dt>{materials ? 'Horaires & tarifs' : 'Séjour et tarif'}</dt>
-          <dd>{practicalInformation}</dd>
-        </div>
-        {sessions.length > 0 && (
-          <div data-session-group>
-            <dt>Prochaines dates</dt>
-            <dd>
-              {inStudio && 'Choisissez une date pour me demander par e-mail s’il reste une place.'}
-              <ul class="workshop-dates" role="list">
-                {sessions.map(({ dateLabel, emailLink, endDate }) => (
-                  <li data-session-end={endDate}>
-                    {emailLink ? (
-                      <a href={emailLink} aria-label={`${dateLabel} : demander par e-mail s’il reste une place au ${name.toLowerCase()}`}>
-                        {dateLabel}
-                      </a>
-                    ) : dateLabel}
-                  </li>
-                ))}
-              </ul>
-            </dd>
-          </div>
-        )}
-      </dl>
-    </div>
-    {photograph ? (
-      <figure class="workshop-photograph">
-        <Picture {...photograph} formats={['avif', 'webp']} widths={[480, 800, 1200, 1920]} {sizes} loading="lazy" />
-      </figure>
-    ) : (
-      <Vignette name="chevalet-de-plein-air" width={17} class="workshop-vignette" />
-    )}
-  </section>
-))}
+      </section>
+    );
+  })}
 </div>
-
-{agenda.length > 0 && <WorkshopDates />}

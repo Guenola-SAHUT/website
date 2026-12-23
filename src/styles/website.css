@@ -1,116 +1,103 @@
 /*
- * Visual identity of the website: the studio of an architect-painter.
+ * Visual identity of the website: the colours of the paintings.
  *
- * Fixed: the original logo (public/brand/, from the identite repository) and the brand
- * colour #88a2aa. The brand colour is a wall: the signature, the surface behind an oil
- * painting and the contact band. The pages are on white watercolour paper, the paper of
- * the studio drawing of the home page. Bands across the page alternate the surfaces: paper,
- * the wall colour and stone. One accent, the red chalk of the sanguine drawings, marks
- * the callouts, the numbers and the current item.
+ * The pages are white. The colour comes from the works: src/utilities/colour.ts measures a
+ * lively accent, a deep wall and a light wash in each image. The accents make the stripes, the
+ * walls carry the oil paintings and the washes carry the works on paper. The brand colour is
+ * the madder of her signature, in the painting "Fontaine de Provence".
  *
- * This file holds the variables, the base styles and the parts that every page uses.
- * home.css, gallery.css, artwork.css and pages.css hold the styles of the pages.
+ * This file holds the variables, the base styles and the parts that every page uses. home.css,
+ * gallery.css, artwork.css and pages.css hold the other parts.
  *
- * Text and control contrast (WCAG 2.2 ratios, on solid backgrounds):
- *   paper: ink 16.61:1, muted 7.33:1, sanguine 6.73:1
- *   stone: ink 13.97:1, muted 6.16:1, sanguine 5.66:1
- *   wash: ink 14.05:1, muted 6.20:1, sanguine 5.69:1
- *   wall: ink 6.17:1. White on wall is 2.69:1 and is reserved for the logo.
- *   night: wash 12.16:1, wall 5.34:1, paper 14.39:1
- *   ink: paper 16.61:1. Wash: night 12.16:1. Sanguine: paper 6.73:1.
- * Rules are decorative. Text, focus and control borders use the surface colours.
+ * A surface sets --text, --quiet (secondary text), --line (rules) and --action, --on-action
+ * (buttons). Text ratios (WCAG 2.2) on white: ink 17.2, quiet 7.0, madder 9.3. White on madder
+ * 9.3. scripts/check-colours.mjs checks these values, the walls and the washes.
  */
 
 @font-face {
-  font-family: 'Lato';
+  font-family: 'Young Serif';
   font-style: normal;
   font-weight: 400;
   font-display: swap;
-  src: url('/fonts/lato/lato-latin-400-normal.woff2') format('woff2');
+  src: url('/fonts/young-serif/young-serif-latin-400-normal.woff2') format('woff2');
 }
 
 @font-face {
-  font-family: 'Lato';
+  font-family: 'Ysabeau';
   font-style: normal;
-  font-weight: 700;
+  font-weight: 1 1000;
   font-display: swap;
-  src: url('/fonts/lato/lato-latin-700-normal.woff2') format('woff2');
-}
-
-/* Newsreader has an optical size axis: the browser picks the design for each text size. */
-@font-face {
-  font-family: 'Newsreader';
-  font-style: normal;
-  font-weight: 200 800;
-  font-display: swap;
-  src: url('/fonts/newsreader/newsreader-latin-opsz-normal.woff2') format('woff2');
+  src: url('/fonts/ysabeau/ysabeau-latin-wght-normal.woff2') format('woff2');
 }
 
 @font-face {
-  font-family: 'Newsreader';
+  font-family: 'Ysabeau';
   font-style: italic;
-  font-weight: 200 800;
+  font-weight: 1 1000;
   font-display: swap;
-  src: url('/fonts/newsreader/newsreader-latin-opsz-italic.woff2') format('woff2');
+  src: url('/fonts/ysabeau/ysabeau-latin-wght-italic.woff2') format('woff2');
 }
 
 :root {
   --colour-paper: #ffffff;
-  --colour-stone: #efebe2;
-  --colour-wash: #e7edef;
-  --colour-wall: #88a2aa;
-  --colour-night: #1e2c31;
-  --colour-ink: #152024;
-  --colour-muted: #4d585c;
-  --colour-sanguine: #9e3c20;
-  --colour-rule: #d1ccc2;
-  --colour-rule-wall: rgb(21 32 36 / 0.22);
-  --colour-rule-night: rgb(231 237 239 / 0.20);
-  --colour-wall-light: rgb(255 255 255 / 0.10);
+  --colour-ink: #1c1a24;
+  --colour-quiet: #5b5762;
+  --colour-rule: #d9d6dc;
+  /* The signature in "Fontaine de Provence". */
+  --colour-madder: #8a1346;
+  /* The lemons of "Citrons et azulejos". */
+  --colour-lemon: #f0c02c;
 
-  --font-text: 'Lato', 'Helvetica Neue', Arial, sans-serif;
-  --font-display: 'Newsreader', 'Iowan Old Style', Georgia, serif;
+  --font-text: 'Ysabeau', 'Gill Sans', 'Trebuchet MS', sans-serif;
+  --font-display: 'Young Serif', 'Rockwell', Georgia, serif;
+
+  --text-body: clamp(1.125rem, 1.09rem + 0.15vw, 1.1875rem);
+  --text-small: 1.0625rem;
+  --text-lead: clamp(1.3125rem, 1.2rem + 0.5vw, 1.5rem);
+  --text-h3: clamp(1.375rem, 1.28rem + 0.4vw, 1.5625rem);
+  --text-h2: clamp(1.875rem, 1.55rem + 1.4vw, 2.75rem);
+  --text-h1: clamp(2.5rem, 1.75rem + 3.1vw, 4.5rem);
+
   --gutter: clamp(1rem, 4vw, 3.25rem);
   --page-width: 88rem;
-  --text-width: 35rem;
-  --space-section: clamp(3rem, 6vw, 5rem);
-  /* Padding of a band: a surface across the page. */
-  --space-band: clamp(2.5rem, 5vw, 4.25rem);
-  /* An oil painting on a wall: a contact shadow and a soft shadow below. */
-  --shadow-canvas:
-    0 1px 1px var(--colour-rule-wall),
-    0 12px 20px -10px rgb(21 32 36 / 0.32),
-    0 34px 48px -30px rgb(21 32 36 / 0.40);
-  --shadow-popover:
-    0 1px 2px rgb(21 32 36 / 0.16),
-    0 12px 24px -10px rgb(21 32 36 / 0.28);
-  --text-display: clamp(2.4rem, 1.7rem + 2.5vw, 3.6rem);
-  --text-h2: clamp(1.85rem, 1.45rem + 1.5vw, 2.6rem);
-  --text-h3: clamp(1.5rem, 1.3rem + 0.9vw, 2.05rem);
-  --text-sub: clamp(1.3rem, 1.15rem + 0.5vw, 1.55rem);
-  --text-title: 1.15rem;
-  --text-body: 1rem;
-  --text-ui: 0.9375rem;
-  --text-meta: 0.875rem;
-  --text-micro: 0.75rem;
+  --text-width: 38rem;
+  /* Space on each side of the content, for the parts that go to one edge of the window. */
+  --edge: max(var(--gutter), (100vw - var(--page-width)) / 2);
+  --space-section: clamp(3.5rem, 7vw, 6.5rem);
 
   --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+
+  --surface: var(--colour-paper);
+  --text: var(--colour-ink);
+  --quiet: var(--colour-quiet);
+  --line: var(--colour-rule);
+  --action: var(--colour-madder);
+  --on-action: #ffffff;
 }
 
-/* Custom properties accept unsupported functions, so test colour mixing on a colour property. */
-@supports (color: color-mix(in srgb, black, transparent)) {
-  :root {
-    --colour-rule-wall: color-mix(in srgb, var(--colour-ink) 22%, transparent);
-    --colour-rule-night: color-mix(in srgb, var(--colour-wash) 20%, transparent);
-    --colour-wall-light: color-mix(in srgb, var(--colour-paper) 10%, transparent);
-    --shadow-canvas:
-      0 1px 1px var(--colour-rule-wall),
-      0 12px 20px -10px color-mix(in srgb, var(--colour-ink) 32%, transparent),
-      0 34px 48px -30px color-mix(in srgb, var(--colour-ink) 40%, transparent);
-    --shadow-popover:
-      0 1px 2px color-mix(in srgb, var(--colour-ink) 16%, transparent),
-      0 12px 24px -10px color-mix(in srgb, var(--colour-ink) 28%, transparent);
-  }
+/* A deep ground: white text and white buttons. */
+.ground-wall :is(.site-header, .hero, .opener, .work-stage-ground),
+:is(.room, .rooms li, .site-footer, .work-viewer) {
+  --surface: var(--ground);
+  --text: #ffffff;
+  --quiet: rgb(255 255 255 / 0.84);
+  --line: rgb(255 255 255 / 0.34);
+  --action: #ffffff;
+  --on-action: var(--colour-ink);
+  background-color: var(--surface);
+  color: var(--text);
+}
+
+/* A light ground for the works on paper. */
+.ground-wash :is(.site-header, .opener, .work-stage-ground) {
+  --surface: var(--ground);
+  --line: rgb(28 26 36 / 0.22);
+  --quiet: var(--colour-ink);
+  background-color: var(--surface);
+}
+
+.site-footer {
+  --ground: var(--colour-madder);
 }
 
 *,
@@ -126,27 +113,35 @@
 html {
   -webkit-text-size-adjust: 100%;
   text-size-adjust: 100%;
-  scroll-padding-block-start: 4.5rem;
+  scroll-padding-block-start: 5rem;
+  accent-color: var(--colour-madder);
 }
 
 body {
   margin: 0;
   background: var(--colour-paper);
-  color: var(--surface-text);
+  color: var(--text);
   font-family: var(--font-text);
   font-size: var(--text-body);
-  line-height: 1.65;
+  font-weight: 450;
+  font-variant-numeric: lining-nums;
+  /* Without the long tail of the Q under the next letters. */
+  font-variant-ligatures: no-contextual no-discretionary-ligatures;
+  line-height: 1.5;
   overflow-wrap: break-word;
 }
 
 ::selection {
-  background: var(--colour-wall);
+  background: var(--colour-lemon);
   color: var(--colour-ink);
 }
 
-/* The full-width bands of the page body extend to the viewport edges. */
 main {
   overflow-x: clip;
+}
+
+main:focus {
+  outline: none;
 }
 
 img {
@@ -160,23 +155,70 @@ picture {
 }
 
 a {
-  color: var(--surface-text);
+  color: inherit;
   text-decoration-thickness: 1px;
-  text-underline-offset: 0.25em;
-  transition: color 0.2s var(--ease-out), text-decoration-color 0.2s var(--ease-out);
+  text-underline-offset: 0.22em;
 }
 
 a:hover {
-  color: var(--surface-accent);
+  text-decoration-thickness: 2px;
 }
 
 :focus-visible {
-  outline: 2px solid var(--surface-text);
+  outline: 3px solid currentColor;
   outline-offset: 3px;
 }
 
-main:focus {
-  outline: none;
+h1,
+h2,
+h3 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: 400;
+  text-wrap: balance;
+}
+
+h1 {
+  font-size: var(--text-h1);
+  letter-spacing: -0.02em;
+  line-height: 1.02;
+}
+
+h2 {
+  font-size: var(--text-h2);
+  letter-spacing: -0.015em;
+  line-height: 1.08;
+}
+
+h3 {
+  font-size: var(--text-h3);
+  letter-spacing: -0.005em;
+  line-height: 1.2;
+}
+
+p,
+ul,
+ol,
+dl,
+figure,
+blockquote {
+  margin: 0;
+}
+
+p,
+li,
+dd,
+blockquote {
+  text-wrap: pretty;
+}
+
+:is(ul, ol)[role="list"] {
+  padding: 0;
+  list-style: none;
+}
+
+address {
+  font-style: normal;
 }
 
 .visually-hidden {
@@ -192,9 +234,9 @@ main:focus {
   position: absolute;
   z-index: 10;
   inset: 0.75rem auto auto 0.75rem;
-  padding: 0.6rem 1rem;
+  padding: 0.7rem 1rem;
   background: var(--colour-paper);
-  color: var(--surface-text);
+  color: var(--colour-ink);
   transform: translateY(-300%);
 }
 
@@ -207,66 +249,126 @@ main:focus {
   margin-inline: auto;
 }
 
-.container-text {
-  width: min(100% - 2 * var(--gutter), var(--text-width));
+.section {
+  padding-block-start: var(--space-section);
 }
 
-/* The wall: the brand colour, with the light of a window from the upper right and the
-   grain of a painted surface. */
-.wall {
-  --surface-text: var(--colour-ink);
-  --surface-muted: var(--colour-ink);
-  --surface-accent: var(--colour-ink);
-  --surface-rule: var(--colour-rule-wall);
-  --wall-texture:
-    radial-gradient(ellipse 90% 75% at 72% 10%, var(--colour-wall-light) 0%, transparent 62%),
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .07 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
-  background-color: var(--colour-wall);
-  background-image: var(--wall-texture);
-  color: var(--surface-text);
+/* A page that does not end with the contact part or with a coloured ground. */
+main:not(:has(> :is(.contact, .room, .not-found, .text-page, .work-pagination))) {
+  padding-block-end: var(--space-section);
 }
 
-.wall a:hover {
+.section-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.5rem 2.5rem;
+  margin-block-end: clamp(1.5rem, 3vw, 2.5rem);
+}
+
+.section-head > p {
+  max-width: var(--text-width);
+}
+
+.section-action {
+  margin-block-start: clamp(1.75rem, 3vw, 2.75rem);
+}
+
+.lead {
+  max-width: 34rem;
+  font-size: var(--text-lead);
+  line-height: 1.38;
+}
+
+/* Actions: one filled button for the main action, a plain link for the other. */
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem 1.75rem;
+}
+
+.button,
+.work-zoom,
+.work-viewer button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.6rem;
+  min-height: 3.25rem;
+  padding: 0.5rem 1.5rem;
+  border: 2px solid var(--action);
+  border-radius: 0;
+  background: var(--action);
+  color: var(--on-action);
+  font: inherit;
+  font-size: var(--text-body);
+  font-weight: 650;
+  line-height: 1.2;
+  text-align: center;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background-color 0.15s, color 0.15s;
+}
+
+:is(.button, .work-zoom, .work-viewer button):focus-visible {
+  outline-color: var(--action);
+}
+
+.button:hover,
+.work-zoom,
+.work-viewer button {
+  background: transparent;
+  color: var(--action);
+}
+
+:is(.work-zoom, .work-viewer button):hover,
+.work-viewer button[aria-pressed="true"] {
+  background: var(--action);
+  color: var(--on-action);
+}
+
+.link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+  font-weight: 650;
   text-decoration-thickness: 2px;
 }
 
-.band-stone {
-  background: var(--colour-stone);
+.link:hover {
+  text-decoration-thickness: 4px;
 }
 
-:root,
-.band-stone,
-.working-version {
-  --surface-text: var(--colour-ink);
-  --surface-muted: var(--colour-muted);
-  --surface-accent: var(--colour-sanguine);
-  --surface-inverse: var(--colour-paper);
-  --surface-rule: var(--colour-rule);
+/* The label of a work, as on a museum wall */
+
+.cartel {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 0.7rem;
+  font-size: var(--text-small);
+  line-height: 1.4;
 }
 
-.site-footer,
-.work-viewer {
-  --surface-text: var(--colour-wash);
-  --surface-muted: var(--colour-wall);
-  --surface-accent: var(--colour-paper);
-  --surface-inverse: var(--colour-night);
-  --surface-rule: var(--colour-rule-night);
-  background: var(--colour-night);
-  color: var(--surface-text);
+.cartel-title {
+  font-weight: 650;
 }
 
-/* A band inside the page body extends to the viewport edges. */
-.band-bleed {
-  margin-inline: calc(50% - 50vw);
-  padding-inline: calc(50vw - 50%);
+.cartel-facts {
+  color: var(--quiet);
 }
 
-/* A vignette is a small drawing cut out of the studio board, with the artist's handwritten
-   label. Its paper takes the colour of the surface below it. On the wall, the sheet option
-   gives the vignette a straight white mat. */
+a:hover .cartel-title {
+  text-decoration: underline;
+}
+
+/* A small drawing cut out of the studio board, with her handwritten label. Its paper takes
+   the colour of the surface below it. */
+
 .vignette {
   display: block;
-  flex: none;
   width: min(100%, var(--vignette-width));
   aspect-ratio: var(--vignette-ratio);
 }
@@ -276,366 +378,149 @@ main:focus {
   mix-blend-mode: multiply;
 }
 
-.vignette-sheet {
-  padding: 0.6rem;
-  border: 1px solid var(--surface-rule);
-  background: var(--colour-paper);
-  aspect-ratio: auto;
-}
-
-.vignette-sheet img {
-  mix-blend-mode: normal;
-}
-
-/* Type: upright light headings. Italic is only for the titles of works and for the words
-   of the artist (epigraphs, the labels of the studio drawing). */
-
-h1,
-h2,
-h3 {
-  margin-block: 0 0.75rem;
-  color: var(--surface-text);
-  font-family: var(--font-display);
-  font-weight: 300;
-  line-height: 1.1;
-  text-wrap: balance;
-}
-
-h2 {
-  margin-block-start: var(--space-section);
-  font-size: var(--text-h2);
-  line-height: 1.1;
-  letter-spacing: -0.018em;
-}
-
-h3 {
-  margin-block-start: 2rem;
-  font-size: var(--text-sub);
-  letter-spacing: -0.005em;
-  font-weight: 400;
-  line-height: 1.25;
-}
-
-p,
-ul,
-ol,
-dl,
-blockquote {
-  margin-block: 0 1rem;
-}
-
-p,
-li,
-dd {
-  text-wrap: pretty;
-}
-
-.page-title {
-  margin: 0;
-  font-size: var(--text-display);
-  letter-spacing: -0.022em;
-  line-height: 1.04;
-}
-
-.page-title::first-letter {
-  text-transform: uppercase;
-}
-
-.lead {
-  font-family: var(--font-display);
-  font-size: var(--text-title);
-  line-height: 1.3;
-}
-
-/* Numbers of works, dates and dimensions. */
-.opener-note,
-.opener-count,
-.cartel-facts,
-.plate-count,
-.chapter-count,
-.creation-count,
-.gallery-size,
-.work-facts,
-.navigation-count,
-.chapter-navigation-count {
-  color: var(--surface-muted);
-  font-size: var(--text-meta);
-  font-variant-numeric: tabular-nums;
-  letter-spacing: 0.01em;
-  line-height: 1.4;
-}
-
-/* A link to the next step, with an arrow drawn in the colour of the text. */
-.arrow-link {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.6em;
-  min-height: 2.75rem;
-  color: var(--surface-text);
-  text-decoration: underline;
-  text-decoration-color: var(--surface-accent);
-  text-decoration-thickness: 1px;
-  text-underline-offset: 0.35em;
-}
-
-.arrow-link::after,
-.agenda-list a::after {
-  content: '';
-  flex: none;
-  width: 1.1em;
-  height: 0.7em;
-  background: currentColor;
-  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 22 14'%3E%3Cpath d='M0 7h20M14.5 1.5 20 7l-5.500 5.500' fill='none' stroke='%23000' stroke-width='1.4'/%3E%3C/svg%3E") center / contain no-repeat;
-  transition: translate 0.2s var(--ease-out);
-}
-
-.arrow-link:hover::after,
-.agenda-list a:hover::after {
-  translate: 0.25em 0;
-}
-
-/* A callout ring, like the key number of an architect's drawing. */
-.plan-number,
-.plan-pin::before,
-[data-section="etapes-de-creation"] .prose-block h3::before {
-  display: inline-grid;
-  place-items: center;
-  flex: none;
-  width: 1.75rem;
-  height: 1.75rem;
-  border: 1px solid var(--colour-sanguine);
-  border-radius: 50%;
-  background: var(--colour-paper);
-  color: var(--colour-sanguine);
-  font-family: var(--font-text);
-  font-size: var(--text-micro);
-  font-style: normal;
-  font-variant-numeric: tabular-nums;
-  font-weight: 700;
-  line-height: 1;
-}
-
-/* The label of a work, as on a museum wall */
-
-.cartel {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: 0.1rem 0.9rem;
-  color: var(--surface-text);
-  text-align: start;
-}
-
-.cartel-title {
-  margin: 0;
-  font-family: var(--font-display);
-  font-size: var(--text-title);
-  font-style: italic;
-  font-weight: 400;
-  letter-spacing: 0;
-  line-height: 1.3;
-}
-
-/* "Version de travail": a studio tag above the header */
+/* "Version de travail": a notice above the header of the test site */
 
 .working-version {
   margin: 0;
-  padding: 0.4rem var(--gutter);
-  background: var(--colour-wash);
-  font-size: var(--text-meta);
-  letter-spacing: 0.01em;
-  line-height: 1.4;
+  padding: 0.35rem var(--gutter);
+  background: var(--colour-lemon);
+  color: var(--colour-ink);
+  font-size: 1rem;
+  line-height: 1.35;
   text-align: center;
   text-wrap: balance;
 }
 
 .working-version strong {
-  margin-inline-end: 0.5rem;
-  color: var(--surface-accent);
+  font-weight: 700;
 }
 
-@media (max-width: 30rem) {
-  .working-version {
-    font-size: var(--text-micro);
-    line-height: 1.3;
-  }
-}
-
-/* One uninterrupted band of the original brand colour, without the texture of the paintings' wall. */
-
-.site-header {
-  background-image: none;
-}
+/* Header: the signature and the navigation */
 
 .site-header-content {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 0.25rem clamp(0.5rem, 3vw, 2rem);
-  min-height: 4.25rem;
-  padding-block: 0.375rem;
+  gap: 0 2rem;
+  min-height: 5rem;
+}
+
+.signature {
+  display: block;
+}
+
+.signature svg {
+  display: block;
+  width: 100%;
+  height: auto;
 }
 
 .brand {
-  display: flex;
-  align-items: center;
-  gap: 0.625rem;
-  min-width: 0;
-  min-height: 2.75rem;
+  display: block;
+  width: 7.5rem;
+  padding-block: 0.5rem;
+  color: var(--colour-madder);
 }
 
-.brand:hover {
-  box-shadow: 0 1px currentColor;
+.ground-wall .brand {
+  color: #ffffff;
 }
 
-.brand-icon {
-  flex: none;
-  width: 1.95rem;
-}
-
-.brand-name {
-  min-width: 0;
-  width: clamp(10.5rem, 15vw, 13.75rem);
+.site-navigation {
+  margin-inline-start: auto;
 }
 
 .site-navigation ul {
   display: flex;
   flex-wrap: wrap;
-  gap: 0 clamp(1.25rem, 2.4vw, 2.25rem);
-  margin: 0;
-  padding: 0;
-  list-style: none;
+  gap: 0 clamp(1.1rem, 2vw, 2rem);
 }
 
+/* The English labels are longer: they fit in one line from 60 rem. */
+@media (min-width: 60rem) and (max-width: 70rem) {
+  .site-header-content {
+    column-gap: 1rem;
+  }
+
+  .site-navigation ul {
+    column-gap: 0.8rem;
+  }
+}
+
+.language-link,
 .site-navigation a {
-  position: relative;
   display: flex;
   align-items: center;
-  justify-content: center;
-  min-width: 44px;
-  min-height: max(44px, 2.75rem);
-  scroll-margin-block-end: 0.5rem;
-  font-size: var(--text-ui);
-  line-height: 1.4;
-  letter-spacing: 0.015em;
+  min-width: 2.75rem;
+  min-height: 2.75rem;
+  font-weight: 600;
   text-decoration: none;
 }
 
-.site-navigation a::after {
-  content: '';
-  position: absolute;
-  inset: auto 0 0.45rem;
-  height: 1.5px;
-  background: var(--surface-accent);
-  scale: 0 1;
-  transform-origin: left;
-  transition: scale 0.25s var(--ease-out);
+.language-link:hover,
+.site-navigation a:hover,
+.site-navigation a[aria-current="page"] {
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 0.4em;
 }
 
-.site-navigation a:hover::after,
-.site-navigation a[aria-current="page"]::after {
-  scale: 1 1;
+@media (min-width: 60rem) {
+  .language-link {
+    display: none;
+  }
 }
 
-.navigation-count {
+.menu-toggle {
   display: none;
-}
-
-:is(.menu-toggle, .work-zoom, .work-viewer button, .view-toggle button) {
+  min-width: 5.5rem;
   min-height: 2.75rem;
-  border: 1px solid var(--surface-text);
-  border-radius: 0;
-  background: transparent;
-  color: var(--surface-text);
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
   font: inherit;
-  font-size: var(--text-ui);
-  letter-spacing: 0.015em;
-  line-height: 1.4;
+  font-weight: 650;
+  text-align: end;
   cursor: pointer;
 }
 
-:is(.work-zoom, .work-viewer button, .view-toggle button):hover,
-.work-viewer button[aria-pressed="true"] {
-  background: var(--surface-text);
-  color: var(--surface-inverse);
-}
-
-.site-header .menu-toggle {
-  display: none;
-  border: 0;
-  padding: 0;
-  min-height: max(44px, 2.75rem);
-  align-items: center;
-  /* Reserve "Fermer" even when closed so the signature and the two strokes stay put. */
-  grid-template-columns: minmax(3.5em, auto) min(1.2em, 5vw);
-  gap: min(0.6em, 2vw);
-  text-align: end;
-}
-
-.menu-toggle:hover {
-  text-decoration: underline;
-  text-underline-offset: 0.25em;
-}
-
-.menu-toggle::before,
-.menu-toggle::after {
-  content: '';
-  grid-area: 1 / 2;
-  border-block-start: 1.5px solid currentColor;
-}
-
-.menu-toggle::before {
-  transform: translateY(-0.2em);
-}
-
-.menu-toggle::after {
-  transform: translateY(0.2em);
-}
-
-.menu-toggle[aria-expanded="true"]::before {
-  transform: rotate(45deg);
-}
-
-.menu-toggle[aria-expanded="true"]::after {
-  transform: rotate(-45deg);
-}
-
-/* The mobile index extends the band in normal flow. Tab can reach the page below
-   without an overlay hiding the target. Without JavaScript the links stay visible. */
-@media (max-width: 47.99rem) {
+/* On a small screen the menu opens in the normal flow: it never covers the page. Without
+   JavaScript the links stay visible. */
+@media (max-width: 59.99rem) {
   .site-header-content {
-    min-height: 3.5rem;
+    min-height: 4.25rem;
   }
 
   .brand {
-    gap: min(0.5rem, 2vw);
-    /* With very large text, wrap the button rather than shrink the signature to a sliver. */
-    flex: 1 1 7rem;
-    max-width: clamp(11rem, 56vw, 15rem);
+    width: 6.25rem;
   }
 
-  .brand-icon {
-    width: min(1.875rem, 16%);
+  .js .menu-toggle:not([hidden]) {
+    display: block;
   }
 
-  .brand-name {
-    width: 100%;
+  .site-header-content {
+    column-gap: 1.25rem;
+  }
+
+  .language-link {
+    margin-inline-start: auto;
+  }
+
+  .site-navigation .language-wide {
+    display: none;
+  }
+
+  .menu-toggle {
+    min-width: 4rem;
   }
 
   .site-navigation {
     flex-basis: 100%;
-  }
-
-  .site-navigation ul {
-    padding-block-end: 0.5rem;
-    justify-content: space-between;
-    column-gap: 0.875rem;
-  }
-
-  .js .menu-toggle:not([hidden]) {
-    display: inline-grid;
-    margin-inline-start: auto;
+    margin-inline-start: 0;
+    padding-block-end: 0.75rem;
   }
 
   .js .site-navigation:not([data-open]) {
@@ -643,560 +528,224 @@ dd {
   }
 
   .js .site-navigation ul {
-    display: block;
-  }
-
-  .js .site-navigation li {
-    border-block-start: 1px solid var(--surface-rule);
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 9rem), 1fr));
   }
 
   .js .site-navigation a {
-    justify-content: space-between;
-    min-height: max(44px, 3.5rem);
+    min-height: 3.5rem;
+    border-block-start: 1px solid var(--line);
     font-family: var(--font-display);
     font-size: var(--text-h3);
-    line-height: 1.15;
-    font-weight: 400;
-    letter-spacing: -0.01em;
-  }
-
-  .js .site-navigation a::after {
-    height: 2px;
-    inset-block-end: 0;
-  }
-
-  .js .navigation-count {
-    display: block;
-    font-family: var(--font-text);
-    font-style: normal;
     font-weight: 400;
   }
 }
 
-/* Opening of a page: the title, a short text and, on some pages, one image beside them */
+/* Opening of a page: the text on the ground colour. The work or the photograph is whole and
+   touches the right edge of the window. */
 
 .opener {
-  padding-block: clamp(1.75rem, 4vw, 3.25rem) clamp(1.5rem, 3vw, 2.5rem);
+  padding: clamp(1.5rem, 3vw, 2.5rem) var(--edge) clamp(2.5rem, 5vw, 4rem);
 }
 
-.opener-parent {
-  margin: 0 0 0.35rem;
-  font-size: var(--text-ui);
-  letter-spacing: 0.015em;
-  line-height: 1.4;
+.opener-text > * + * {
+  margin-block-start: 1.25rem;
+}
+
+.opener-text > .actions {
+  margin-block-start: 1.75rem;
 }
 
 .opener-parent a {
   display: inline-flex;
   align-items: center;
   min-height: 2.75rem;
-  color: var(--surface-muted);
 }
 
-.opener-parent a:hover {
-  color: var(--surface-accent);
-}
-
-.opener-note {
-  margin: 0.75rem 0 0;
-}
-
-.opener-action {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0 1.25rem;
-  margin: 1.25rem 0 0;
-}
-
-.opener .prose-introduction {
-  max-width: 34rem;
-  margin-block-start: 1.5rem;
-}
-
-.opener .prose-introduction > :last-child {
-  margin-block-end: 0;
-}
-
-/* The words of the artist at the head of a page. */
-.prose-introduction blockquote {
-  margin: 0 0 1.25rem;
-  font-family: var(--font-display);
-  font-size: var(--text-sub);
-  letter-spacing: -0.005em;
-  font-style: italic;
-  font-weight: 400;
-  line-height: 1.25;
-  text-wrap: balance;
-}
-
-.prose-introduction blockquote p {
-  margin: 0;
-}
-
-/* Links to the sections of a long page. */
-.jump-links {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0 1.5rem;
-  margin: 1.5rem 0 0;
-  padding: 0;
-  list-style: none;
-  font-size: var(--text-ui);
-  letter-spacing: 0.015em;
-  line-height: 1.4;
-}
-
-.jump-links a {
-  display: inline-flex;
-  align-items: center;
-  min-width: 2.75rem;
-  min-height: 2.75rem;
-  color: var(--surface-text);
-  text-decoration-color: var(--surface-rule);
-  text-underline-offset: 0.25em;
-}
-
-.jump-links a:hover {
-  text-decoration-color: var(--surface-accent);
-}
-
-/* The image of the opening: a whole work or a photograph, never cropped. */
-.opener-work {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 0.85rem;
-  text-decoration: none;
-}
-
-.opener-work picture {
-  width: min(100%, calc(min(62svh, 36rem) * var(--ratio)));
-}
-
-.opener-work img {
-  width: 100%;
-}
-
-.opener-work-wall {
-  align-items: center;
-  padding: clamp(1.25rem, 3vw, 2.5rem);
-}
-
-.opener-work-wall img {
-  box-shadow: var(--shadow-canvas);
-}
-
-.opener-work-wall .cartel {
-  align-self: flex-start;
-}
-
-/* Leave room around the canvases on the wall. */
-.opener-wall.wall {
-  padding: clamp(1rem, 2.5vw, 2rem) clamp(1rem, 2.5vw, 2rem) 0.4rem;
-}
-
-.opener-watercolour-vignette {
-  margin-block-start: 1.5rem;
-}
-
-/* A vignette of the studio board beside the title. Below 62 rem it goes up to the level of
-   the title, on the right. */
-.opener-with-figure > .opener-vignette {
-  align-self: flex-end;
-  width: min(58%, var(--vignette-width));
-  margin-block: -5.5rem -0.5rem;
-}
-
-/* A work on paper lies flat on the page: a thin line, no shadow. */
-.opener-work-paper img {
-  outline: 1px solid var(--surface-rule);
-}
-
-.opener-work:hover .cartel-title {
-  text-decoration: underline;
-  text-decoration-color: var(--surface-accent);
-  text-decoration-thickness: 1px;
-  text-underline-offset: 0.2em;
-}
-
-.opener-photograph {
-  margin: 0;
-}
-
-.opener-photograph img {
-  width: 100%;
-}
-
-/* Below 62 rem the image goes between the title and the text. */
-.opener-with-figure {
-  display: flex;
-  flex-direction: column;
-}
-
-.opener-with-figure .opener-text {
-  display: contents;
-}
-
-.opener-with-figure .opener-text > * {
-  order: 3;
-}
-
-.opener-with-figure .opener-text > :is(.opener-parent, .page-title, .opener-note) {
-  order: 1;
-}
-
-.opener-with-figure > :not(.opener-text, .opener-action) {
-  order: 2;
-  margin-block: 1.5rem 0.5rem;
-}
-
-.opener-with-figure > .opener-action {
-  order: 4;
-}
-
-@media (min-width: 62rem) {
-  .opener-with-figure {
-    display: grid;
-    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
-    align-items: center;
-    gap: 0 clamp(2.5rem, 5vw, 5rem);
-  }
-
-  .opener-with-figure .opener-text {
-    display: block;
-  }
-
-  .opener-with-figure > :not(.opener-text, .opener-action) {
-    margin-block: 0;
-  }
-
-  .opener-with-figure:has(> .opener-action) {
-    grid-template-rows: 1fr auto auto 1fr;
-  }
-
-  .opener:has(> .opener-action) > .opener-text {
-    grid-area: 2 / 1;
-  }
-
-  .opener-with-figure:has(> .opener-action) > .opener-wall {
-    grid-area: 1 / 2 / -1;
-  }
-
-  .opener:has(> .opener-action) > .opener-action {
-    grid-area: 3 / 1;
-  }
-
-  .opener-work-paper,
-  .opener-photograph,
-  .opener-vignette {
-    justify-self: end;
-  }
-
-  .opener-with-figure > .opener-vignette {
-    width: min(100%, var(--vignette-width));
-    margin-block: 0;
-  }
-
-  .opener-work-paper picture {
-    width: min(100%, calc(min(66svh, 40rem) * var(--ratio)));
-  }
-}
-
-.page-body {
-  padding-block: clamp(1.5rem, 3vw, 2.5rem) var(--space-section);
-}
-
-.page-body > :first-child,
-.page-body > :first-child > h2:first-child,
-.page-body > .prose:first-child > :first-child,
-.page-body > .prose:first-child > :first-child > h2:first-child {
+.opener-text > .opener-parent + h1 {
   margin-block-start: 0;
 }
 
-/* Contact: a wall across the page, at the end of a page */
-
-.contact {
-  padding-block: clamp(3rem, 7vw, 5.5rem);
-}
-
-/* Below 56 rem: the heading and the vignette, the text, then the links. */
-.contact-content {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  gap: 0 1.25rem;
-}
-
-.contact-text {
-  display: contents;
-}
-
-.contact h2 {
-  align-self: end;
-  margin-block-start: 0;
-}
-
-.contact-text p {
-  grid-column: 1 / -1;
-  max-width: 36rem;
-  margin: 0;
-}
-
-.contact-vignette {
-  grid-column: 2;
-  grid-row: 1;
-  align-self: end;
-  width: min(var(--vignette-width), 28vw);
-  margin-block-end: 1rem;
-}
-
-.contact-links {
-  grid-column: 1 / -1;
-  margin-block-start: 2rem;
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 0.25rem;
-  font-style: normal;
-}
-
-.contact-links > a {
-  display: inline-flex;
-  align-items: center;
-  min-height: 3rem;
-  font-family: var(--font-display);
-  font-size: var(--text-h3);
-  font-weight: 300;
-  letter-spacing: -0.01em;
-  line-height: 1.15;
-  text-decoration-color: var(--surface-rule);
-  text-underline-offset: 0.25em;
-}
-
-.contact-links > a:hover {
-  color: var(--surface-text);
-  text-decoration-color: currentColor;
-}
-
-.contact-follow {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0 1.25rem;
-  margin-block-start: 1rem;
-  padding-block-start: 0.75rem;
-  border-block-start: 1px solid var(--surface-rule);
-  font-size: var(--text-ui);
-  letter-spacing: 0.015em;
-  line-height: 1.4;
-}
-
-.contact-follow a {
-  display: inline-flex;
-  align-items: center;
-  min-height: 2.75rem;
-}
-
-/* From 56 rem: the text on the left, the vignette and the links on the right. From 72 rem
-   the vignette has its own column. */
-@media (min-width: 56rem) {
-  .contact-content {
-    grid-template-columns: minmax(0, 6fr) minmax(0, 5fr);
-    align-items: end;
-    gap: 2rem clamp(2.5rem, 6vw, 6rem);
-  }
-
-  .contact-text {
-    display: block;
-    grid-row: 1 / span 2;
-  }
-
-  .contact-vignette {
-    width: var(--vignette-width);
-    margin: 0;
-    justify-self: start;
-  }
-
-  .contact-links {
-    grid-column: 2;
-    margin: 0;
-  }
-}
-
-@media (min-width: 72rem) {
-  .contact-content {
-    grid-template-columns: minmax(0, 6fr) minmax(0, 5fr) auto;
-  }
-
-  .contact-text {
-    grid-row: auto;
-  }
-
-  .contact-vignette {
-    grid-column: 3;
-    justify-self: end;
-  }
-}
-
-/* Legal pages */
-
-.page-text .page-title {
-  font-size: var(--text-h2);
-  letter-spacing: -0.018em;
-  line-height: 1.1;
-}
-
-.page-text h2 {
-  margin-block-start: 3rem;
-  font-weight: 400;
-  font-size: var(--text-sub);
-  letter-spacing: -0.005em;
-  line-height: 1.25;
-}
-
-.page-text dt {
-  margin-block-start: 1rem;
-  font-weight: 700;
-}
-
-.page-text dd {
-  margin: 0;
-}
-
-/* Page not found */
-
-.not-found {
-  padding-block: var(--space-band);
-}
-
-.not-found p {
-  margin-block: 1rem 0;
-}
-
-.not-found-content {
-  display: grid;
-  align-items: center;
-  gap: clamp(1.75rem, 5vw, 5rem);
-  max-width: 68rem;
-}
-
-.not-found .jump-links {
-  column-gap: clamp(0.75rem, 4vw, 1.5rem);
-  border-block-start: 1px solid var(--surface-rule);
-  padding-block-start: 0.5rem;
-}
-
-.not-found .jump-links a {
-  text-decoration-color: var(--surface-text);
-}
-
-.not-found .vignette {
-  justify-self: center;
-  width: min(100%, 15rem);
-}
-
-@media (min-width: 48rem) {
-  .not-found-content {
-    grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
-  }
-
-  .not-found .vignette {
-    width: min(100%, var(--vignette-width));
-  }
-}
-
-/* A gallery without works yet. */
-.empty-gallery {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: end;
-  gap: 1.5rem 3rem;
-}
-
-.empty-gallery .lead {
-  margin: 0;
-}
-
-/* Footer */
-
-.site-footer {
-  overflow-wrap: anywhere;
-  padding-block: clamp(3rem, 6vw, 4.5rem);
-  font-size: var(--text-ui);
-  letter-spacing: 0.015em;
-  line-height: 1.4;
-}
-
-.footer-content {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 2.5rem 2rem;
-}
-
-.footer-brand {
-  grid-column: 1 / -1;
-  display: flex;
-  align-items: center;
-  width: min(100%, 15rem);
-  min-height: 2.75rem;
-}
-
-.footer-brand img {
-  width: 100%;
-}
-
-.site-footer address {
-  grid-column: 1 / -1;
-  font-style: normal;
-}
-
-.footer-label {
-  display: block;
-  margin-block-end: 0.4rem;
-  color: var(--surface-muted);
-  font-size: var(--text-micro);
-  line-height: 1.3;
-  font-weight: 700;
-  letter-spacing: 0.12em;
+.opener-text h1::first-letter {
   text-transform: uppercase;
 }
 
-.site-footer ul {
-  margin: 0;
-  padding: 0;
-  list-style: none;
+.opener-text > p:not(.lead) {
+  max-width: 32rem;
 }
 
-.site-footer address a,
-.site-footer li a {
-  display: flex;
+.opener-note {
+  color: var(--quiet);
+}
+
+.opener-price {
+  font-size: var(--text-lead);
+  line-height: 1.3;
+}
+
+.opener-figure {
+  display: block;
+  text-decoration: none;
+}
+
+.opener-figure img {
+  width: 100%;
+}
+
+.opener-figure .cartel {
+  padding-block-start: 0.6rem;
+}
+
+/* On a small screen the image comes first, across the window. */
+@media (max-width: 59.99rem) {
+  .opener-with-figure {
+    display: flex;
+    flex-direction: column;
+    gap: 1.75rem;
+    padding-block-start: 0;
+  }
+
+  .opener-with-figure .opener-figure {
+    order: -1;
+    width: min(100vw, 72svh * var(--ratio));
+    margin-inline: calc(-1 * var(--edge)) auto;
+  }
+
+  .opener-figure .cartel {
+    padding-inline-start: var(--edge);
+  }
+}
+
+@media (min-width: 60rem) {
+  .opener-with-figure {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: clamp(2rem, 4vw, 4rem);
+    padding-block: 0 1.5rem;
+    padding-inline-end: 0;
+  }
+
+  .opener-with-figure .opener-figure {
+    width: min(56vw, max(24rem, 100svh - 10.5rem) * var(--ratio));
+  }
+
+  .opener-with-figure .opener-text {
+    padding-block: 2rem;
+  }
+}
+
+/* Contact: the end of a page */
+
+.contact {
+  padding-block: var(--space-section);
+}
+
+.contact-content {
+  display: grid;
+  gap: 2rem clamp(2.5rem, 6vw, 6rem);
+}
+
+.contact-text > * + * {
+  margin-block-start: 1.25rem;
+}
+
+.contact-text p {
+  max-width: var(--text-width);
+}
+
+.contact-links {
+  display: grid;
+  justify-items: start;
+  align-content: start;
+  gap: 0.5rem;
+  min-width: 0;
+}
+
+.contact-links .button {
+  margin-block-end: 0.75rem;
+}
+
+.contact-large {
+  display: inline-flex;
   align-items: center;
-  width: fit-content;
+  max-width: 100%;
+  min-height: 2.75rem;
+  font-family: var(--font-display);
+  font-size: clamp(1.25rem, 1rem + 1.4vw, 2rem);
+  letter-spacing: -0.01em;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+}
+
+@media (min-width: 60rem) {
+  .contact-content {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+}
+
+/* The band of the whole catalogue: one stripe for each work */
+
+.spectrum {
+  height: clamp(1.75rem, 4vw, 3.5rem);
+}
+
+/* Footer. The contact part above it already gives the address and the telephone number. */
+
+body:has(.contact) .site-footer address a {
+  display: none;
+}
+
+.site-footer {
+  padding-block: clamp(2.5rem, 5vw, 4.5rem);
+}
+
+.site-footer-content {
+  display: grid;
+  gap: 2rem clamp(2rem, 5vw, 5rem);
+}
+
+.footer-brand {
+  display: block;
+  width: min(100%, 17rem);
+}
+
+.site-footer address {
+  display: grid;
+  align-content: start;
+  justify-items: start;
+}
+
+.site-footer address span {
+  min-height: 2.75rem;
+  padding-block: 0.6rem;
+  line-height: 1.4;
+}
+
+.site-footer :is(address, li) a {
+  display: inline-flex;
+  align-items: center;
   min-width: 2.75rem;
   min-height: 2.75rem;
-  color: var(--surface-text);
-  text-decoration-color: transparent;
+  text-decoration: none;
 }
 
-.site-footer address a:hover,
-.site-footer li a:hover {
-  color: var(--surface-accent);
-  text-decoration-color: currentColor;
+.site-footer :is(address, li) a:hover {
+  text-decoration: underline;
 }
 
-@media (min-width: 56rem) {
-  .footer-content {
-    grid-template-columns: minmax(0, 2fr) repeat(3, minmax(0, 1fr));
+.site-footer ul {
+  columns: 2;
+  column-gap: 2rem;
+}
+
+@media (min-width: 60rem) {
+  .site-footer-content {
+    grid-template-columns: minmax(12rem, 1fr) auto auto auto;
   }
 
-  .footer-brand,
-  .site-footer address {
-    grid-column: auto;
-  }
-
-  .site-footer address a,
-  .site-footer li a {
-    min-height: 2.1rem;
+  .site-footer nav:last-child ul {
+    columns: 1;
   }
 }
 

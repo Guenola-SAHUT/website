@@ -1,121 +1,86 @@
-/*
- * Page of a work: the whole work, its label, the enlarged view, the other works.
- * An oil painting hangs on the wall colour. A work on paper lies on the page.
- */
+/* Page of a work: the whole work on its own ground, its label, the enlarged view. */
+
+.work-stage-ground {
+  padding-block: 0.5rem clamp(2rem, 4vw, 3rem);
+}
 
 .work-stage {
-  /* The work and its label fit in the viewport: 44 rem high at most (see `sizes` in the page). */
-  --work-width: min(100%, max(16rem, min(100svh - 17rem, 44rem) * var(--ratio)), 76rem);
-  padding-block: 0.25rem clamp(1.5rem, 3vw, 2.25rem);
-}
-
-.breadcrumb ol {
-  display: flex;
-  flex-wrap: wrap;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-  font-size: var(--text-ui);
-  letter-spacing: 0.015em;
-  line-height: 1.4;
-}
-
-.breadcrumb li + li::before {
-  content: '/';
-  margin-inline: 0.6rem;
-  color: var(--surface-muted);
-}
-
-.breadcrumb a {
-  display: inline-flex;
-  align-items: center;
-  min-height: 2.75rem;
-  text-decoration-color: var(--surface-rule);
-}
-
-.breadcrumb a:hover {
-  text-decoration-color: var(--surface-accent);
-}
-
-.work-figure {
-  width: var(--work-width);
-  margin: 0.25rem auto 0;
+  display: grid;
+  gap: 1.75rem clamp(2rem, 4vw, 4rem);
 }
 
 .work-figure img {
   width: 100%;
-  box-shadow: var(--shadow-canvas);
 }
 
 .js .work-figure img {
   cursor: zoom-in;
 }
 
-.work-stage-paper .work-figure img {
-  outline: 1px solid var(--surface-rule);
-  box-shadow: none;
+.work-label {
+  display: grid;
+  align-content: end;
+  justify-items: start;
+  gap: 0.75rem;
 }
 
-/* The label has the width of the work: the title starts at its left edge. */
-.work-caption {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: 0.75rem 2rem;
-  width: max(var(--work-width), min(100%, 34rem));
-  margin: 1.1rem auto 0;
-}
-
-.work-title {
-  margin: 0;
-  font-size: var(--text-h3);
-  font-style: italic;
-  font-weight: 400;
-  letter-spacing: -0.01em;
-  line-height: 1.15;
+.work-label h1 {
+  font-size: clamp(2rem, 1.6rem + 1.5vw, 2.875rem);
+  line-height: 1.06;
+  overflow-wrap: anywhere;
 }
 
 .work-facts {
+  margin-block-end: 0.75rem;
+  color: var(--quiet);
+}
+
+.breadcrumb {
   display: flex;
   flex-wrap: wrap;
-  margin: 0.3rem 0 0;
-  font-size: var(--text-ui);
-  letter-spacing: 0.015em;
-  line-height: 1.4;
+  gap: 0 1.25rem;
 }
 
-.work-facts span + span::before {
-  content: '·';
-  margin-inline: 0.6rem;
-}
-
-.work-facts a {
-  color: var(--surface-text);
-}
-
-.work-facts a:hover {
-  color: var(--surface-accent);
-}
-
-.work-actions {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.25rem 1.5rem;
-}
-
-.work-zoom,
-.work-viewer button {
+.breadcrumb a {
   display: inline-flex;
   align-items: center;
-  gap: 0.5rem;
-  padding: 0 1rem;
+  min-width: 2.75rem;
+  min-height: 2.75rem;
 }
 
-/* The enlarged view: the whole work on a dark ground. "Voir le détail" shows the image
-   at its full size in a frame that scrolls. */
+@media (max-width: 59.99rem) {
+  .work-figure {
+    width: min(100vw, 74svh * var(--ratio));
+    margin-inline-start: calc(-1 * var(--gutter));
+  }
+}
+
+@media (min-width: 60rem) {
+  .work-stage {
+    grid-template-columns: auto minmax(15rem, 20rem);
+    justify-content: center;
+  }
+
+  /* The work and its label fit in the window: see `sizes` in the page. */
+  .work-figure {
+    width: min(var(--page-width) - 20rem, 100vw - 24rem - var(--gutter), max(24rem, 100svh - 9.5rem) * var(--ratio));
+  }
+
+  .work-label .button,
+  .work-zoom {
+    width: 100%;
+  }
+}
+
+#couleurs {
+  margin-block-end: clamp(1.25rem, 2.5vw, 2rem);
+}
+
+/* The enlarged view: the whole work on black. "Voir le détail" shows the image at its full
+   size in a frame that scrolls. */
+
 .work-viewer {
+  --ground: #121016;
   width: 100vw;
   max-width: none;
   height: 100dvh;
@@ -126,14 +91,14 @@
 }
 
 .work-viewer::backdrop {
-  background: var(--colour-night);
+  background: #121016;
 }
 
 .work-viewer-frame {
   display: grid;
   width: 100%;
   height: 100%;
-  padding: 1rem 1rem 4.75rem;
+  padding: 1rem 1rem 5rem;
   overflow: auto;
   cursor: zoom-in;
 }
@@ -149,7 +114,7 @@
   width: auto;
   max-width: 100%;
   height: auto;
-  max-height: calc(100dvh - 5.75rem);
+  max-height: calc(100dvh - 6rem);
 }
 
 .work-viewer-frame[data-detail] {
@@ -174,89 +139,67 @@
   display: flex;
   justify-content: center;
   gap: 0.75rem;
-  margin: 0;
 }
 
-.work-viewer button {
-  background: var(--colour-night);
+.work-viewer button:not(:hover, [aria-pressed="true"]) {
+  background: var(--ground);
 }
 
 /* The previous and next works */
 
 .work-pagination {
-  padding-block: clamp(1.5rem, 4vw, 2.75rem) clamp(2.5rem, 6vw, 4.5rem);
+  padding-block: var(--space-section);
 }
 
-.work-pagination-content {
+.work-pagination > .container {
   display: grid;
-  gap: 0.75rem 1.5rem;
-  padding-block-start: 1.5rem;
-  border-block-start: 1px solid var(--surface-rule);
-}
-
-.work-stage-paper + .work-pagination {
-  padding-block-start: 0;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1.5rem;
 }
 
 .work-pagination a {
   display: flex;
-  align-items: center;
-  gap: 1rem;
-  min-height: 2.75rem;
-  color: var(--surface-text);
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.75rem 1.25rem;
   text-decoration: none;
 }
 
 .work-pagination a[rel="next"] {
+  flex-direction: column-reverse;
+  align-items: flex-end;
   justify-content: flex-end;
   text-align: end;
 }
 
+@media (min-width: 48rem) {
+  .work-pagination a {
+    flex-direction: row;
+    align-items: center;
+  }
+
+  .work-pagination a[rel="next"] {
+    flex-direction: row;
+    align-items: center;
+  }
+}
+
 .work-pagination picture {
-  flex: none;
-  width: 4.5rem;
+  width: 7rem;
 }
 
 .work-pagination-label {
   display: block;
-  color: var(--surface-muted);
-  font-size: var(--text-meta);
-  letter-spacing: 0.01em;
-  line-height: 1.4;
+  color: var(--quiet);
 }
 
 .work-pagination-title {
   display: block;
   font-family: var(--font-display);
-  font-size: var(--text-title);
-  font-style: italic;
-  line-height: 1.3;
+  font-size: var(--text-h3);
+  line-height: 1.2;
 }
 
 .work-pagination a:hover .work-pagination-title {
   text-decoration: underline;
-  text-decoration-color: var(--surface-accent);
-  text-decoration-thickness: 1px;
-  text-underline-offset: 0.2em;
-}
-
-/* In one column, the placeholder of a missing neighbour takes no row. */
-.work-pagination-content > span:empty {
-  display: none;
-}
-
-@media (min-width: 30rem) {
-  .work-pagination-content {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-
-  .work-pagination-content > span:empty {
-    display: block;
-  }
-}
-
-@media (min-width: 40rem) {
-  .work-pagination picture {
-    width: 7rem;
-  }
 }

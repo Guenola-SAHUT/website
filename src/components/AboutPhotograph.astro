@@ -1,29 +1,24 @@
 ---
 // One photograph of the artist at work, for the page "À propos".
 import { Picture } from 'astro:assets';
-import garden from '../assets/atelier/guenola-au-jardin.jpg';
 import brittany from '../assets/atelier/guenola-en-bretagne.jpg';
 import outdoors from '../assets/atelier/guenola-sur-le-motif.jpg';
+import { languageOf } from '../utilities/language';
 
 const photographs = {
-  garden: { src: garden, alt: 'Guénola Sahut devant son chevalet, palette à la main, dans un jardin.' },
-  brittany: { src: brittany, alt: 'Guénola Sahut de profil, peignant un paysage sur un chevalet de campagne.' },
-  outdoors: { src: outdoors, alt: 'Guénola Sahut assise dans le coffre ouvert de sa voiture, son chevalet posé devant elle dans un champ.' },
+  brittany: { src: brittany, fr: 'Guénola Sahut de profil, peignant un paysage sur un chevalet de campagne.', en: 'Guénola Sahut in profile, painting a landscape on a field easel.' },
+  outdoors: { src: outdoors, fr: 'Guénola Sahut assise dans le coffre ouvert de sa voiture, son chevalet posé devant elle dans un champ.', en: 'Guénola Sahut sitting in the open boot of her car, her easel in front of her in a field.' },
 };
 
 interface Props {
   name: keyof typeof photographs;
-  // Load the photograph at once: only for the photograph of the first viewport.
-  eager?: boolean;
 }
 
-const { name, eager = false } = Astro.props;
-const { src, alt } = photographs[name];
-// The portrait in the second chapter sits beside a short block of text.
-const wideSize = { garden: 'min(38vw, 28rem)', outdoors: '16rem', brittany: 'min(38vw, 30rem)' }[name];
-const sizes = `(min-width: 62rem) ${wideSize}, calc(100vw - 2 * clamp(1rem, 4vw, 3.25rem))`;
+const { name } = Astro.props;
+const { src, [languageOf(Astro.currentLocale)]: alt } = photographs[name];
+const sizes = '(min-width: 60rem) 32rem, calc(100vw - 2 * clamp(1rem, 4vw, 3.25rem))';
 ---
 
 <figure class:list={['about-photograph', `about-photograph-${name}`]}>
-  <Picture {src} {alt} formats={['avif', 'webp']} widths={[320, 480, 800, 1200]} {sizes} loading={eager ? 'eager' : 'lazy'} fetchpriority={eager ? 'high' : undefined} />
+  <Picture {src} {alt} formats={['avif', 'webp']} widths={[320, 480, 800, 1200]} {sizes} loading="lazy" />
 </figure>

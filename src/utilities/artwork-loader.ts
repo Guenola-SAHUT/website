@@ -4,6 +4,7 @@ import { fileURLToPath } from 'node:url';
 import type { Loader } from 'astro/loaders';
 import { z } from 'astro/zod';
 import { parseDocument } from 'yaml';
+import { workColours } from './colour';
 import { preview } from './deployment.mjs';
 
 const techniques = ['huile', 'aquarelle', 'sanguine'] as const;
@@ -12,6 +13,10 @@ export const catalogueIdentifier = z.string().regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/
 });
 export const artworkMetadata = z.object({
   title: z.string().min(1),
+  // What the image shows, for the visitors who cannot see it.
+  description: z.string().min(1).optional(),
+  title_english: z.string().min(1).optional(),
+  description_english: z.string().min(1).optional(),
   technique: z.enum(techniques),
   series: catalogueIdentifier,
   size_cm: z.tuple([z.number().positive(), z.number().positive()]).nullable(),
@@ -137,7 +142,8 @@ export function artworkLoader(): Loader {
           if (works.has(id)) throw new Error(`Duplicate artwork slug: ${id}`);
           const filePath = relative(root, path);
           const image = relative(dirname(path), source);
-          const data = await parseData({ id, filePath, data: { ...entry.data, image, workingVersion: !published } });
+          const colours = await workColours(source);
+          const data = await parseData({ id, filePath, data: { ...entry.data, image, colours, workingVersion: !published } });
           works.set(id, { filePath, data });
         } catch (error) {
           const message = error instanceof Error ? error.message : String(error);

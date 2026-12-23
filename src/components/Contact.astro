@@ -1,39 +1,51 @@
 ---
-import Vignette from './Vignette.astro';
-import { contactEmail, contactTelephone, contactTelephoneLink } from '../utilities/contact';
+// The end of a page: how to write to the painter or call her. The message has a subject and,
+// for a commission, the questions that she needs answered.
+import { contactEmail, contactTelephone, contactTelephoneLink, emailLink, internationalTelephone } from '../utilities/contact';
+import { languageOf } from '../utilities/language';
 
 interface Props {
   subject: string;
-  workshop?: boolean;
-  // Also show the links to the social networks.
-  follow?: boolean;
+  questions?: string[];
+  kind?: 'work' | 'commission' | 'workshop';
+  headingLevel?: 1 | 2;
 }
 
-const { subject, workshop = false, follow = false } = Astro.props;
-const emailLink = `mailto:${contactEmail}?subject=${encodeURIComponent(subject)}`;
+const { subject, questions, kind = 'work', headingLevel = 2 } = Astro.props;
+const Heading = `h${headingLevel}` as 'h1' | 'h2';
+const language = languageOf(Astro.currentLocale);
+const link = emailLink(subject, questions, language);
+const text = {
+  fr: {
+    heading: 'Contactez-moi',
+    work: 'Pour un tableau, un portrait ou un stage, écrivez-moi ou appelez-moi.',
+    commission: 'Joignez vos photos au message. Dites-moi aussi pour quelle date vous souhaitez l’œuvre, surtout si c’est un cadeau.',
+    workshop: 'Dites-moi quelle date vous intéresse, combien vous serez et si vous avez déjà peint.',
+    place: 'Mon atelier est à Montigny, près de Rouen.',
+    button: 'M’écrire',
+  },
+  en: {
+    heading: 'Contact me',
+    work: 'For a painting, a portrait or a workshop, write to me or call me.',
+    commission: 'Attach your photographs to the message. Please also tell me when you need the work, especially if it is a present.',
+    workshop: 'Tell me which date interests you, how many of you there will be, and whether you have painted before.',
+    place: 'My studio is in Montigny, near Rouen, in Normandy.',
+    button: 'Write to me',
+  },
+}[language];
 ---
 
-<section class="contact wall" aria-labelledby="contact">
+<section class="contact" aria-labelledby="contact">
   <div class="container contact-content">
     <div class="contact-text">
-      <h2 id="contact">Rentrons en contact</h2>
-      {workshop ? (
-        <p>Chaque envie créative est unique. Pour m’aider à comprendre votre univers et préparer au mieux votre venue en stage, je vous invite à me contacter. N’hésitez pas à préciser vos idées ou vos attentes&nbsp;: ces détails me permettent d’imaginer, avec vous, votre future expérience artistique.</p>
-      ) : (
-        <p>Chaque projet est unique. Pour me permettre de comprendre votre univers et de vous offrir un service à la hauteur de vos attentes, je vous invite à me contacter. N’hésitez pas à préciser vos idées, le format souhaité ou l’ambiance recherchée&nbsp;: ces détails me sont précieux pour commencer à imaginer votre future œuvre à vos côtés.</p>
-      )}
+      <Heading id="contact">{text.heading}</Heading>
+      <p>{text[kind]}</p>
+      {kind !== 'workshop' && <p>{text.place}</p>}
     </div>
     <address class="contact-links">
-      <a href={emailLink}>{contactEmail}</a>
-      <a href={contactTelephoneLink}>{contactTelephone}</a>
-      {follow && (
-        <span class="contact-follow">
-          <span id="suivez-moi">Suivez-moi</span>
-          <a href="https://www.instagram.com/guenolasahut/">Instagram</a>
-          <a href="https://www.pinterest.fr/guenolasahut/">Pinterest</a>
-        </span>
-      )}
+      <a class="button" href={link}>{text.button}</a>
+      <a class="contact-large" href={link}>{contactEmail}</a>
+      <a class="contact-large" href={contactTelephoneLink}>{language === 'fr' ? contactTelephone : internationalTelephone}</a>
     </address>
-    <Vignette name="coin-ordinateur" width={12} sheet class="contact-vignette" />
   </div>
 </section>

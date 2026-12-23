@@ -1,292 +1,229 @@
 ---
 import { Picture } from 'astro:assets';
+import { getEntry } from 'astro:content';
+import Agenda from './Agenda.astro';
 import ArtworkPicture from './ArtworkPicture.astro';
+import Cartel from './Cartel.astro';
+import Commissions from './Commissions.astro';
 import Contact from './Contact.astro';
 import Hang from './Hang.astro';
-import Vignette from './Vignette.astro';
-import WorkshopDates from './WorkshopDates.astro';
+import Stripes from './Stripes.astro';
 import studio from '../assets/atelier/atelier.jpg';
-import plan from '../assets/atelier/plan-atelier.jpg';
-import entrance from '../assets/atelier/plan/entree.jpg';
-import centralTable from '../assets/atelier/plan/grande-table-centrale.jpg';
-import computerCorner from '../assets/atelier/plan/coin-ordinateur.jpg';
-import oilPaints from '../assets/atelier/plan/peintures-a-l-huile.jpg';
-import watercolourBox from '../assets/atelier/plan/aquarelle.jpg';
-import library from '../assets/atelier/plan/bibliotheques-et-plans-de-travail.jpg';
-import palette from '../assets/atelier/stages/palette.jpg';
-import garden from '../assets/atelier/guenola-au-jardin.jpg';
-import { contactEmail, contactTelephone } from '../utilities/contact';
-import { sitePath } from '../utilities/deployment.mjs';
+import lesson from '../assets/atelier/stages/explications.jpg';
+import table from '../assets/atelier/stages/table-aquarelle.jpg';
+import { artworkAlt, countLabel, seriesName } from '../utilities/artwork';
 import { homeWorks } from '../utilities/home';
-import { seriesName, type Artwork } from '../utilities/artwork';
-import { upcomingWorkshops } from '../utilities/workshops';
+import { languageOf, localPath } from '../utilities/language';
 
 interface Props {
   heading: string;
 }
 
 const { heading } = Astro.props;
-const [welcome, ...invitation] = heading.split(' ');
-// Keep a French word break available when enlarged text is wider than the paper.
-const greeting = welcome === 'Bienvenue' ? 'Bien\u00advenue' : welcome;
-const { works, oil, watercolour, sanguine, oilWall, watercolourWall, sanguineWall } = await homeWorks();
-const count = (technique: string) => works.filter((work) => work.data.technique === technique).length;
-const countLabel = (number: number) => `${number} ${number > 1 ? 'œuvres' : 'œuvre'}`;
-// The next sessions of the workshops, the nearest one first.
-const sessions = upcomingWorkshops
-  .flatMap(({ identifier, sessions }) => sessions.map((session) => ({ ...session, identifier })))
-  .sort((first, second) => first.startDate.localeCompare(second.startDate));
-const watercolourSeries = ['portraits-de-maison', 'portraits-de-vie', 'villes-et-paysages'];
-
-// The places of the studio plan. `place` is the handwritten label of the drawing.
-// `x` and `y` are the position of the callout on the drawing, from 0 to 1, beside the
-// handwritten label. `card` is the side of the callout where the preview opens.
-const places = [
-  {
-    place: 'Peintures à l’huile',
-    detail: count('huile') > 0 ? `Huile : ${countLabel(count('huile'))}` : 'Huile',
-    href: sitePath('/huile'),
-    x: 0.716, y: 0.331, card: 'left',
-    vignette: oilPaints,
-    work: oil,
+const language = languageOf(Astro.currentLocale);
+const path = (french: string) => localPath(french, language);
+const text = {
+  fr: {
+    lead: 'Je suis Guénola Sahut, peintre près de Rouen. Je peins à l’huile et à l’aquarelle, je dessine à la sanguine, et je vous accueille en stage dans mon atelier.',
+    seePaintings: 'Voir les tableaux',
+    commission: 'Commander un portrait',
+    oils: 'Mes tableaux à l’huile',
+    allOils: 'Voir toutes les huiles',
+    guarantee: 'Seule l’œuvre correspondant à vos attentes sera facturée.',
+    quote: '« Guénola fait presque partie de notre famille : elle est partout sur nos murs ! »',
+    workshops: 'Peindre avec moi',
+    hours: 'À l’atelier de Montigny, de 9 h à 18 h, avec le déjeuner partagé offert.',
+    programme: 'Le programme des stages',
+    studio: 'Mon atelier',
+    about: 'Mon parcours et mon atelier',
+    contact: 'Prise de contact',
+    drawingAlt: 'L’atelier de Guénola Sahut, dessiné à l’aquarelle : la bibliothèque, les chevalets, la table de travail et les verrières ouvertes sur le jardin.',
+    lessonAlt: 'Guénola Sahut, en chemise rayée rouge et blanche, pose une touche sur la nature morte d’une stagiaire vue de dos.',
+    tableAlt: 'Des stagiaires peignent à l’aquarelle autour de la grande table de l’atelier.',
   },
-  {
-    place: 'Aquarelle',
-    detail: 'Portraits de maison, portraits de vie, villes et paysages',
-    href: sitePath('/aquarelle'),
-    x: 0.302, y: 0.846, card: 'above',
-    vignette: watercolourBox,
-    work: watercolour,
+  en: {
+    lead: 'I am Guénola Sahut, a painter near Rouen, in Normandy. I paint in oils and watercolour, draw in sanguine, and teach workshops in my studio.',
+    seePaintings: 'See the paintings',
+    commission: 'Commission a portrait',
+    oils: 'My oil paintings',
+    allOils: 'See all the oil paintings',
+    guarantee: 'You are only charged for a work that meets your expectations.',
+    quote: '“Guénola is almost part of the family: she is all over our walls!”',
+    workshops: 'Paint with me',
+    hours: 'At the studio in Montigny, 9 am to 6 pm. The shared lunch is included.',
+    programme: 'More about the workshops',
+    studio: 'My studio',
+    about: 'My career and my studio',
+    contact: 'Contact',
+    drawingAlt: 'The studio of Guénola Sahut, drawn in watercolour: the library, the easels, the work table and the glass doors open onto the garden.',
+    lessonAlt: 'Guénola Sahut, in a red and white striped shirt, adds a touch to the still life of a participant seen from behind.',
+    tableAlt: 'Participants paint in watercolour around the large studio table.',
   },
-  {
-    place: 'Bibliothèques et plans de travail',
-    detail: 'Sanguine : portraits d’enfants',
-    href: sitePath('/sanguine'),
-    x: 0.345, y: 0.54, card: 'right',
-    vignette: library,
-    work: sanguine,
-  },
-  {
-    place: 'Grande table centrale',
-    detail: 'Stages d’aquarelle et de peinture à l’huile',
-    href: sitePath('/stages'),
-    x: 0.432, y: 0.268, card: 'below',
-    vignette: centralTable,
-    photograph: palette,
-    showSession: true,
-  },
-  {
-    place: 'Entrée',
-    detail: 'À propos de Guénola',
-    href: sitePath('/moi'),
-    x: 0.086, y: 0.265, card: 'right',
-    vignette: entrance,
-    photograph: garden,
-  },
-  {
-    place: 'Coin ordinateur',
-    detail: 'Rentrons en contact',
-    href: '#contact',
-    x: 0.87, y: 0.255, card: 'left',
-    vignette: computerCorner,
-    more: `${contactEmail}, ${contactTelephone}`,
-  },
-];
-const ratio = (work: Artwork) => (work.data.image.width / work.data.image.height).toFixed(4);
-// The plan is square. From 62 rem it takes the height of the viewport below the header,
-// and the space beside the key at most (see --plate in home.css).
-const planSizes = '(min-width: 72rem) min(max(37rem, 100svh - 10rem), 100vw - 32rem, 58rem), (min-width: 62rem) min(max(35rem, 100svh - 10rem), 100vw - 27rem, 58rem), calc(100vw - 2 * clamp(1rem, 4vw, 3.25rem))';
+}[language];
+const { works, stripeWorks, oilWall } = await homeWorks();
+const oils = works.filter((work) => work.data.technique === 'huile');
+const groups = (await getEntry('pages', 'huile/galerie'))?.data.galleryGroups ?? [];
+const series = groups.filter((group) => oils.some((work) => group.series.includes(work.data.series)));
+const drawing = {
+  src: studio,
+  formats: ['avif', 'webp'] as ('avif' | 'webp')[],
+  widths: [640, 960, 1280, 1600, 2400],
+  alt: text.drawingAlt,
+};
+const ratio = (work: (typeof works)[number]) => work.data.image.width / work.data.image.height;
 ---
 
-<section class="threshold" aria-labelledby="titre">
-  <div class="container threshold-page">
-    <h1 id="titre" class="threshold-title" aria-label={heading}><span>{greeting}</span> <em>{invitation.join(' ')}</em></h1>
-    <figure class="threshold-view">
-      <Picture
-        src={studio}
-        formats={['avif', 'webp']}
-        widths={[640, 960, 1280, 1600, 2400]}
-        sizes="(min-width: 62rem) min(63vw, 61rem), 100vw"
-        alt="L’atelier de Guénola Sahut, dessiné à l’aquarelle : la bibliothèque, les chevalets, la table de travail et les verrières ouvertes sur le jardin."
-        loading="eager"
-        fetchpriority="high"
-      />
-      <figcaption>
-        <em>Perspective sur le jardin</em>
-        <span>Aquarelle de Guénola Sahut</span>
-      </figcaption>
-    </figure>
-    <div class="threshold-invitation">
-      <blockquote>
-        <p>« Mon atelier est ouvert aux enfants, aux amis, à vous aussi… »</p>
-      </blockquote>
-      <nav aria-label="Découvrir le travail de Guénola">
-        <a class="arrow-link" href="#mes-creations">Voir les œuvres</a>
-        <a class="arrow-link" href={sitePath('/stages')}>Les stages</a>
-      </nav>
+<section class="hero" aria-labelledby="titre">
+  {stripeWorks.length > 0 && <Stripes works={stripeWorks} />}
+  <div class="hero-content">
+    <div class="hero-text">
+      <h1 id="titre">{heading}</h1>
+      <p class="lead">{text.lead}</p>
+      <p class="actions">
+        {oils.length > 0 && <a class="button" href={path('/huile')}>{text.seePaintings}</a>}
+        <a class={oils.length > 0 ? 'link' : 'button'} href={path('/commander')}>{text.commission}</a>
+      </p>
+    </div>
+    {stripeWorks.length > 0 ? (
+      <div class="hero-works">
+        {stripeWorks.map((work, index) => (
+          <a
+            class="hero-work"
+            href={path(`/oeuvres/${work.id}`)}
+            style={`--ratio: ${ratio(work).toFixed(4)}`}
+            data-work={work.id}
+            data-wall={work.data.colours.wall}
+            data-description={artworkAlt(work, language)}
+            hidden={index > 0}
+          >
+            <ArtworkPicture {work} sizes={`(min-width: 60rem) min(56vw, max(23.5rem, 100svh - 17.5rem) * ${ratio(work).toFixed(3)}), min(100vw, 54svh * ${ratio(work).toFixed(3)})`} priority={index === 0} decorative />
+            <Cartel {work} />
+          </a>
+        ))}
+        <p class="visually-hidden" role="status" data-hero-status></p>
+      </div>
+    ) : (
+      <div class="hero-works"><Picture {...drawing} loading="eager" sizes="(min-width: 60rem) 56vw, 100vw" /></div>
+    )}
+  </div>
+</section>
+
+{oilWall.length > 0 && (
+  <section class="section container" aria-labelledby="tableaux">
+    <div class="section-head">
+      <h2 id="tableaux">{text.oils}</h2>
+      <ul class="quick-links" role="list">
+        {series.map(({ identifier }) => <li><a href={`${path('/huile/galerie')}#${identifier}`}>{seriesName(identifier, language)}</a></li>)}
+      </ul>
+    </div>
+    <Hang works={oilWall} />
+    <div class="section-action home-oils-end">
+      <a class="link" href={path('/huile/galerie')}>{text.allOils}, {countLabel(oils, language)}</a>
+      <figure>
+        <blockquote><p>{text.quote}</p></blockquote>
+        <figcaption>Florence G., 2025</figcaption>
+      </figure>
+    </div>
+  </section>
+)}
+
+<section class="section container" aria-labelledby="commander">
+  <div class="section-head">
+    <h2 id="commander">{text.commission}</h2>
+    <p>{text.guarantee}</p>
+  </div>
+  <Commissions />
+</section>
+
+<section class="home-workshops" aria-labelledby="stages">
+  <div class="home-workshops-photographs">
+    <Picture
+      src={lesson}
+      formats={['avif', 'webp']}
+      widths={[480, 800, 1200, 1920]}
+      sizes="(min-width: 60rem) 50vw, 100vw"
+      alt={text.lessonAlt}
+      loading="lazy"
+    />
+    <Picture
+      src={table}
+      formats={['avif', 'webp']}
+      widths={[480, 800, 1200, 1920]}
+      sizes="(min-width: 60rem) 50vw, 1px"
+      alt={text.tableAlt}
+      loading="lazy"
+    />
+  </div>
+  <div class="home-workshops-text">
+    <h2 id="stages">{text.workshops}</h2>
+    <p>{text.hours}</p>
+    <Agenda />
+    <p><a class="link" href={path('/stages')}>{text.programme}</a></p>
+  </div>
+</section>
+
+<section class="section container home-studio" aria-labelledby="atelier">
+  {stripeWorks.length > 0 && <Picture {...drawing} loading="lazy" sizes="min(100vw, 88rem)" />}
+  <div class="home-studio-text">
+    <h2 id="atelier">{text.studio}</h2>
+    <div>
+      <slot />
+      <p><a class="link" href={path('/moi')}>{text.about}</a></p>
     </div>
   </div>
 </section>
 
-<div>
-  <section class="plan" aria-labelledby="plan-title">
-    <div class="container plan-frame">
-      <div class="plan-stage">
-        <div class="plan-head">
-          <h2 id="plan-title" class="plan-title">Le plan de l’atelier</h2>
-          <p class="plan-introduction">J’ai dessiné mon atelier à l’aquarelle. <span class="plan-pin-hint">Chaque numéro du dessin ouvre une partie du site.</span></p>
-        </div>
-        <figure class="plan-plate">
-          <Picture
-            src={plan}
-            formats={['avif', 'webp']}
-            widths={[480, 720, 960, 1280, 1600, 2400, 3200]}
-            sizes={planSizes}
-            alt="Planche à l’aquarelle de l’atelier de Guénola Sahut : le plan de l’atelier au centre, entouré de vues de l’entrée, de la grande table centrale, du coin ordinateur, des peintures à l’huile, du rangement des couleurs, du jardin, des bibliothèques, d’une lampe-botte, d’une boîte d’aquarelle et d’une perspective sur le jardin, avec des légendes écrites à la main."
-            loading="lazy"
-          />
-        </figure>
-        <nav class="plan-key" aria-label="Plan de l’atelier">
-          <ol role="list">
-            {places.map(({ place, detail, href, x, y, card, vignette, work, photograph, more, showSession }, index) => (
-              <li style={`--x: ${x}; --y: ${y}; --order: ${index}`}>
-                <a href={href}>
-                  <span class="plan-vignette">
-                    <Picture src={vignette} formats={['avif', 'webp']} widths={[160, 240, 320, 480]} sizes="6.5rem" alt="" loading="lazy" />
-                  </span>
-                  <span class="plan-number">{index + 1}</span>
-                  <span class="plan-entry">
-                    <span class="plan-place">{place}</span>
-                    <span class="plan-detail">{detail}</span>
-                  </span>
-                  <span class="plan-pin" aria-hidden="true">{index + 1}</span>
-                  <span class="plan-card" data-side={card} aria-hidden="true">
-                    {work && (
-                      <span class="plan-card-image" style={`--ratio: ${ratio(work)}`}>
-                        <ArtworkPicture {work} sizes="12rem" maxWidth={480} decorative />
-                      </span>
-                    )}
-                    {photograph && (
-                      <span class="plan-card-image" style={`--ratio: ${(photograph.width / photograph.height).toFixed(4)}`}>
-                        <Picture src={photograph} formats={['avif', 'webp']} widths={[240, 480]} sizes="12rem" alt="" loading="lazy" />
-                      </span>
-                    )}
-                    <span class="plan-card-title">{work ? <em>{work.data.title}</em> : detail}</span>
-                    {(work || more) && <span class="plan-card-detail">{work ? detail : more}</span>}
-                    {showSession && sessions.length > 0 && (
-                      <span class="plan-card-sessions">
-                        {sessions.map(({ label, endDate }) => (
-                          <span class="plan-card-detail" data-session-end={endDate}>
-                            Prochaine session : {label.charAt(0).toLowerCase() + label.slice(1)}
-                          </span>
-                        ))}
-                      </span>
-                    )}
-                  </span>
-                </a>
-              </li>
-            ))}
-          </ol>
-        </nav>
-      </div>
-    </div>
-  </section>
+<Contact subject={text.contact} />
 
-  <section class="studio band-stone">
-    <div class="container studio-text">
-      <slot />
-      <Vignette name="rangement-des-couleurs" width={15} class="studio-vignette" />
-    </div>
-  </section>
+<script>
+  // A stripe shows its work on the wall of the opening. The wall takes the colour of the work.
+  // Without this script, the stripe is a link to the page of the work.
+  const stripes = [...document.querySelectorAll<HTMLAnchorElement>('[data-stripe]')];
+  const works = [...document.querySelectorAll<HTMLElement>('[data-work]')];
+  const themeColour = document.querySelector('meta[name="theme-color"]');
+  const status = document.querySelector('[data-hero-status]');
+  let requested: string | undefined;
 
-  <section class="creations" aria-labelledby="mes-creations">
-    <div class="container">
-      <h2 id="mes-creations" class="creations-title" tabindex="-1">Mes créations</h2>
-    </div>
+  function mark(identifier: string) {
+    for (const stripe of stripes) {
+      const current = stripe.dataset.stripe === identifier;
+      stripe.setAttribute('aria-pressed', String(current));
+      stripe.toggleAttribute('data-current', current);
+    }
+  }
 
-    <article class="creation creation-oil">
-      <div class="container creation-head">
-        <Vignette name="peintures-a-l-huile" width={13} class="creation-vignette" />
-        <div class="creation-text">
-          <h3><a href={sitePath('/huile')}>Huile</a></h3>
-          {count('huile') > 0 && <p class="creation-count">{countLabel(count('huile'))}</p>}
-        </div>
-        <p class="creation-action"><a class="arrow-link" href={sitePath('/huile/galerie')}>Voir les peintures à l’huile</a></p>
-      </div>
-      {oilWall.length > 0 && (
-        <div class="creation-wall wall">
-          <div class="container">
-            <Hang works={oilWall} tone="wall" aspect={2.5} dimensions />
-          </div>
-        </div>
-      )}
-    </article>
+  async function show(identifier: string) {
+    const work = works.find(({ dataset }) => dataset.work === identifier);
+    const image = work?.querySelector('img');
+    if (!work || !image) return;
+    requested = identifier;
+    mark(identifier);
+    image.loading = 'eager';
+    await image.decode().catch(() => {});
+    // The visitor chose another stripe while the image was loading.
+    if (requested !== identifier) return;
+    const change = () => {
+      for (const other of works) other.hidden = other !== work;
+      document.body.style.setProperty('--ground', work.dataset.wall!);
+      themeColour?.setAttribute('content', work.dataset.wall!);
+      if (status) status.textContent = work.dataset.description!;
+    };
+    if (document.startViewTransition && !matchMedia('(prefers-reduced-motion: reduce)').matches) document.startViewTransition(change);
+    else change();
+  }
 
-    <article class="creation creation-watercolour">
-      <div class="container creation-head">
-        <Vignette name="aquarelle" width={13} class="creation-vignette" />
-        <div class="creation-text">
-          <h3><a href={sitePath('/aquarelle')}>Aquarelle</a></h3>
-          {count('aquarelle') > 0 && <p class="creation-count">{countLabel(count('aquarelle'))}</p>}
-          <ul class="creation-links" role="list">
-            {watercolourSeries.map((name) => <li><a href={sitePath(`/aquarelle/${name}`)}>{seriesName(name)}</a></li>)}
-          </ul>
-        </div>
-        <p class="creation-action"><a class="arrow-link" href={sitePath('/aquarelle')}>Voir les aquarelles</a></p>
-      </div>
-      <div class="container">
-        <Hang works={watercolourWall} tone="paper" aspect={2.7} />
-      </div>
-    </article>
-
-    <article class="creation creation-sanguine band-stone">
-      <div class="container creation-head">
-        <Vignette name="bureau" width={8} class="creation-vignette" />
-        <div class="creation-text">
-          <h3><a href={sitePath('/sanguine')}>Sanguine</a></h3>
-          {count('sanguine') > 0 && <p class="creation-count">{countLabel(count('sanguine'))}</p>}
-        </div>
-        <p class="creation-action"><a class="arrow-link" href={sitePath('/sanguine')}>Voir les portraits à la sanguine</a></p>
-      </div>
-      <div class="container">
-        <Hang works={sanguineWall} tone="paper" aspect={6} narrowAspect={0.66} />
-      </div>
-    </article>
-
-    <article class="creation creation-workshop">
-      <div class="container creation-workshop-content">
-        <figure class="creation-photograph">
-          <Picture
-            src={palette}
-            formats={['avif', 'webp']}
-            widths={[480, 800, 1200, 1920]}
-            sizes="(max-width: 56rem) calc(100vw - 2rem), 56vw"
-            alt="Une palette couverte de couleurs à l’huile, des brosses plates et des tubes de peinture."
-            loading="lazy"
-          />
-        </figure>
-        <div class="creation-workshop-text">
-          <Vignette name="grande-table-centrale" width={17} class="creation-vignette" />
-          <div class="creation-text">
-            <h3><a href={sitePath('/stages')}>Stages</a></h3>
-            {sessions.length > 0 && (
-              <div data-session-group>
-                <p class="creation-count">Prochaines dates</p>
-                <ul class="agenda-list" role="list">
-                  {sessions.map(({ identifier, label, endDate }) => (
-                    <li data-session-end={endDate}><a href={`${sitePath('/stages')}#${identifier}`}>{label}</a></li>
-                  ))}
-                </ul>
-              </div>
-            )}
-          </div>
-          <p class="creation-action"><a class="arrow-link" href={sitePath('/stages')}>Voir les stages</a></p>
-        </div>
-      </div>
-    </article>
-  </section>
-
-  <Contact subject="Prise de contact" follow />
-</div>
-
-{sessions.length > 0 && <WorkshopDates />}
+  for (const stripe of stripes) {
+    stripe.setAttribute('role', 'button');
+    stripe.addEventListener('click', (event) => {
+      if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+      event.preventDefault();
+      show(stripe.dataset.stripe!);
+    });
+    stripe.addEventListener('keydown', (event) => {
+      if (event.key !== ' ') return;
+      event.preventDefault();
+      show(stripe.dataset.stripe!);
+    });
+  }
+  if (works[0]) mark(works[0].dataset.work!);
+</script>

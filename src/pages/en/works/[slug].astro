@@ -1,0 +1,11 @@
+---
+import type { GetStaticPaths, InferGetStaticPropsType } from 'astro';
+import ArtworkPage from '../../../components/ArtworkPage.astro';
+import { artworkPaths } from '../../../utilities/artwork-paths';
+
+export const getStaticPaths = artworkPaths satisfies GetStaticPaths;
+
+type Props = InferGetStaticPropsType<typeof getStaticPaths>;
+---
+
+<ArtworkPage {...Astro.props} />

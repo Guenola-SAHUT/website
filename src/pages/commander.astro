@@ -1,0 +1,40 @@
+---
+import Commissions from '../components/Commissions.astro';
+import Contact from '../components/Contact.astro';
+import Website from '../layouts/Website.astro';
+import { getArtwork } from '../utilities/artwork';
+import { languageOf, localPath } from '../utilities/language';
+
+const workingVersion = (await getArtwork()).some((work) => work.data.workingVersion);
+const language = languageOf(Astro.currentLocale);
+const text = {
+  fr: {
+    title: 'Commander un portrait',
+    description: 'Commander un portrait de maison ou de vie à l’aquarelle, ou un portrait d’enfant à la sanguine, d’après vos photos. Exemples et tarifs indicatifs.',
+    lead: 'Je peins d’après vos photos et vos souvenirs. Seule l’œuvre correspondant à vos attentes sera facturée.',
+    place: 'Une ville ou un paysage que vous aimez\u00a0?',
+    placeLink: 'Voir les aquarelles de villes et de paysages',
+    subject: 'Demande de portrait',
+    questions: ['Maison, vie ou enfant', 'Format souhaité', 'Pour quelle date'],
+  },
+  en: {
+    title: 'Commission a portrait',
+    description: 'Commission a watercolour portrait of a house or of a life, or a portrait of a child in sanguine, from your photographs. Examples and guide prices.',
+    lead: 'I work from your photographs and your memories. You are only charged for a work that meets your expectations.',
+    place: 'A town or a landscape that you love?',
+    placeLink: 'See the watercolours of towns and landscapes',
+    subject: 'Portrait commission',
+    questions: ['House, life or child', 'Size', 'Date needed'],
+  },
+}[language];
+---
+
+<Website title={text.title} description={text.description} {workingVersion}>
+  <div class="container commander">
+    <h1>{text.title}</h1>
+    <p class="lead">{text.lead}</p>
+    <Commissions headingLevel={2} eager />
+    <p class="section-action">{text.place} <a href={localPath('/aquarelle/villes-et-paysages', language)}>{text.placeLink}</a></p>
+  </div>
+  <Contact subject={text.subject} kind="commission" questions={text.questions} />
+</Website>

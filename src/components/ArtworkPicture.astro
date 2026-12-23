@@ -1,6 +1,7 @@
 ---
 import { getImage } from 'astro:assets';
 import { artworkAlt, type Artwork } from '../utilities/artwork';
+import { languageOf } from '../utilities/language';
 
 interface Props {
   work: Artwork;
@@ -40,7 +41,7 @@ const [avif, webp] = await Promise.all([
     {sizes}
     width={webp.attributes.width}
     height={webp.attributes.height}
-    alt={decorative ? '' : artworkAlt(work)}
+    alt={decorative ? '' : artworkAlt(work, languageOf(Astro.currentLocale))}
     loading={eager || priority ? 'eager' : 'lazy'}
     fetchpriority={priority ? 'high' : undefined}
     decoding="async"

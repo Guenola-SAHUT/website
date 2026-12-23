@@ -1,19 +1,38 @@
 ---
+// The former site had this address. The page is not indexed.
 import Website from '../layouts/Website.astro';
 import { contactEmail, contactTelephoneLink } from '../utilities/contact';
-import { sitePath } from '../utilities/deployment.mjs';
+import { languageOf, localPath } from '../utilities/language';
+
+const language = languageOf(Astro.currentLocale);
+const text = {
+  fr: {
+    title: 'Commandes et stages',
+    description: 'Contacter Guénola Sahut au sujet d’une commande ou d’une inscription à un stage de peinture.',
+    lead: 'Vous souhaitez commander une œuvre ou participer à un stage\u00a0? Contactez-moi pour connaître les conditions actuelles.',
+    write: 'M’écrire',
+    call: 'M’appeler',
+    legal: 'Mentions légales',
+  },
+  en: {
+    title: 'Commissions and workshops',
+    description: 'Contact Guénola Sahut about a commission or a place on a painting workshop.',
+    lead: 'Would you like to commission a work or take part in a workshop? Contact me for the current terms.',
+    write: 'Write to me',
+    call: 'Call me',
+    legal: 'Legal notice',
+  },
+}[language];
 ---
 
-<Website
-  title="Commandes et stages"
-  description="Contacter Guénola Sahut au sujet d’une commande ou d’une inscription à un stage de peinture."
-  noIndex
-  layout="text"
->
-  <p>Vous souhaitez commander une œuvre ou participer à un stage&nbsp;? Contactez-moi pour connaître les conditions actuelles.</p>
+<Website title={text.title} description={text.description} noIndex>
+  <div class="container text-page">
+  <h1>{text.title}</h1>
+  <p>{text.lead}</p>
   <ul class="jump-links" role="list">
-    <li><a href={`mailto:${contactEmail}`}>M’écrire</a></li>
-    <li><a href={contactTelephoneLink}>M’appeler</a></li>
-    <li><a href={sitePath('/mentions-legales')}>Mentions légales</a></li>
+    <li><a href={`mailto:${contactEmail}`}>{text.write}</a></li>
+    <li><a href={contactTelephoneLink}>{text.call}</a></li>
+    <li><a href={localPath('/mentions-legales', language)}>{text.legal}</a></li>
   </ul>
+  </div>
 </Website>

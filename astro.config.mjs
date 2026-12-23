@@ -67,6 +67,7 @@ export default defineConfig({
   site,
   base,
   trailingSlash: 'never',
+  i18n: { locales: ['fr', 'en'], defaultLocale: 'fr' },
   build: { format: 'file' },
   // Keep this order: collectNoIndexPaths reads the robots directives of the rendered pages
   // before sitemap() filters them, and validateSitemap checks the written sitemap after it.

@@ -1,60 +1,38 @@
-/*
- * Text pages: the Markdown pages grouped by the Prose component, the commission pages,
- * the workshops and the page "À propos".
- */
+/* The Markdown pages grouped by the Prose component, the workshops, the page "À propos" and
+   the text pages. */
 
-.prose-introduction {
+.prose-introduction > * + *,
+.prose-chapter-text > * + * {
+  margin-block-start: 1.1rem;
+}
+
+.opener .prose-introduction {
+  max-width: 34rem;
+  font-size: var(--text-lead);
+  line-height: 1.38;
+}
+
+.prose-section {
+  padding-block-start: var(--space-section);
+}
+
+.prose-section > h2 {
+  margin-block-end: clamp(1.25rem, 2.5vw, 2rem);
+}
+
+.prose-section > p {
   max-width: var(--text-width);
-}
-
-.prose-section > p,
-.prose-section > ul,
-.prose-section > ol {
-  max-width: var(--text-width);
-}
-
-/* A section with an aside, a vignette of the studio board: the vignette is beside the
-   heading. Wide sections place it again below. */
-.prose-section-with-aside {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  column-gap: 1rem;
-}
-
-.prose-section-with-aside > * {
-  grid-column: 1 / -1;
-}
-
-.prose-section-with-aside > h2 {
-  grid-column: 1;
-  align-self: end;
-}
-
-.prose-section-with-aside > .prose-aside {
-  grid-column: 2;
-  grid-row: 1;
-  align-self: end;
-}
-
-/* Beside a heading a vignette is 6.5 rem high at most. */
-.prose-aside .vignette {
-  width: min(var(--vignette-width), 30vw, 6.5rem * var(--vignette-ratio));
+  margin-block-start: 1rem;
 }
 
 .prose-blocks {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
-  gap: 2rem clamp(1.5rem, 3vw, 3rem);
-  margin-block: 2rem;
-}
-
-.prose-block {
-  padding-block-start: 1.25rem;
-  border-block-start: 1px solid var(--surface-rule);
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr));
+  gap: 2rem clamp(1.5rem, 4vw, 4rem);
 }
 
 .prose-block h3 {
-  margin-block: 0 0.75rem;
+  margin-block-end: 0.6rem;
 }
 
 .prose-block ul {
@@ -65,135 +43,11 @@
   margin-block-start: 0.35rem;
 }
 
-.prose-block li::marker {
-  color: var(--surface-accent);
+.prose-blocks + p {
+  margin-block-start: 2rem;
 }
 
-/* The steps of an order: the number of each step in a callout ring. */
-[data-section="etapes-de-creation"] {
-  counter-reset: step;
-}
-
-[data-section="etapes-de-creation"] .prose-block h3::before {
-  content: counter(step);
-  counter-increment: step;
-  display: grid;
-  margin-block-end: 0.9rem;
-}
-
-/* Testimonials: a band of stone across the page. Several testimonials fill columns of even
-   height. One testimonial alone is large, with the vignette beside it. */
-[data-section="temoignages"] {
-  margin-block-start: var(--space-section);
-  margin-inline: calc(50% - 50vw);
-  padding: var(--space-band) calc(50vw - 50%);
-}
-
-[data-section="temoignages"] > h2 {
-  margin-block-start: 0;
-}
-
-/* The band is the last part of the page: it meets the contact band or the footer. */
-.page-body:has(> .prose:last-child > [data-section="temoignages"]:last-child) {
-  padding-block-end: 0;
-}
-
-.testimonials {
-  margin-block-start: 1.5rem;
-}
-
-.testimonial {
-  margin: 0 0 2rem;
-  padding-block-start: 1.25rem;
-  border-block-start: 1px solid var(--surface-rule);
-  break-inside: avoid;
-}
-
-.testimonial:last-child {
-  margin-block-end: 0;
-}
-
-.testimonial blockquote {
-  max-width: 36rem;
-  margin: 0 0 0.75rem;
-  font-family: var(--font-display);
-  font-size: var(--text-title);
-  line-height: 1.3;
-}
-
-.testimonial blockquote p {
-  margin: 0;
-}
-
-.testimonial figcaption {
-  color: var(--surface-muted);
-  font-size: var(--text-meta);
-  letter-spacing: 0.01em;
-  line-height: 1.4;
-}
-
-.testimonials:not(:has(.testimonial + .testimonial)) .testimonial {
-  padding: 0;
-  border: 0;
-}
-
-.testimonials:not(:has(.testimonial + .testimonial)) blockquote {
-  max-width: 46rem;
-  font-size: var(--text-sub);
-  letter-spacing: -0.005em;
-  line-height: 1.25;
-  text-wrap: balance;
-}
-
-@media (min-width: 52rem) {
-  .testimonials:has(.testimonial + .testimonial) {
-    columns: 2;
-    column-gap: clamp(2.5rem, 5vw, 5rem);
-  }
-}
-
-/* From 56 rem a band has two columns: the heading and the vignette, then the content. */
-@media (min-width: 56rem) {
-  :is([data-section="temoignages"], [data-section="parcours"]) {
-    grid-template-columns: minmax(0, 3fr) minmax(0, 9fr);
-    grid-template-rows: auto 1fr;
-    column-gap: clamp(2rem, 4vw, 4rem);
-  }
-
-  :is([data-section="temoignages"], [data-section="parcours"]) > h2 {
-    align-self: start;
-  }
-
-  :is([data-section="temoignages"], [data-section="parcours"]) > .prose-aside {
-    grid-column: 1;
-    grid-row: 2;
-    align-self: start;
-    margin-block-start: 1.5rem;
-  }
-
-  :is([data-section="temoignages"], [data-section="parcours"]) > :is(.testimonials, .term-list) {
-    grid-column: 2;
-    grid-row: 1 / span 2;
-    margin-block-start: 0.5rem;
-  }
-
-  :is([data-section="temoignages"], [data-section="parcours"]) .vignette {
-    width: min(100%, 15rem * var(--vignette-ratio));
-  }
-
-  [data-section="temoignages"]:not(:has(.testimonial + .testimonial)) > .testimonials {
-    align-self: center;
-  }
-}
-
-@media (min-width: 68rem) {
-  .testimonials:has(.testimonial:nth-child(3):last-child) {
-    columns: 3;
-    column-gap: clamp(2rem, 3.5vw, 3.5rem);
-  }
-}
-
-/* Lists of terms: prices and career */
+/* Prices: large figures, on lines across the page */
 
 .term-list {
   padding: 0;
@@ -201,7 +55,9 @@
 }
 
 [data-section="tarifs"] .term-list {
-  margin: 1.5rem 0 0;
+  display: grid;
+  gap: 0 clamp(2rem, 5vw, 5rem);
+  margin-block-start: 1.75rem;
 }
 
 [data-section="tarifs"] .term-list li {
@@ -210,103 +66,71 @@
   align-items: baseline;
   justify-content: space-between;
   gap: 0 1rem;
-  padding-block: 0.7rem;
-  border-block-start: 1px solid var(--surface-rule);
-  font-variant-numeric: tabular-nums;
-}
-
-[data-section="tarifs"] .term-list li:last-child {
-  border-block-end: 1px solid var(--surface-rule);
+  padding-block: 0.6rem;
+  border-block-end: 1px solid var(--line);
+  font-family: var(--font-display);
+  font-size: var(--text-h3);
 }
 
 [data-section="tarifs"] .term {
+  font-family: var(--font-text);
+  font-size: var(--text-lead);
+}
+
+@media (min-width: 60rem) {
+  [data-section="tarifs"] .term-list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* Testimonials: the short ones and the long ones fill columns */
+
+.testimonials {
+  columns: auto 24rem;
+  column-gap: clamp(2rem, 5vw, 5rem);
+}
+
+.testimonial {
+  break-inside: avoid;
+  padding-block-end: 2.25rem;
+}
+
+.testimonial blockquote {
+  max-width: var(--text-width);
+  font-size: var(--text-lead);
+  line-height: 1.38;
+}
+
+.testimonial figcaption {
+  margin-block-start: 0.6rem;
+  color: var(--quiet);
+}
+
+.testimonials:not(:has(.testimonial + .testimonial)) {
+  columns: 1;
+}
+
+.testimonials:not(:has(.testimonial + .testimonial)) blockquote {
+  max-width: 46ch;
   font-family: var(--font-display);
-  font-size: var(--text-title);
-  line-height: 1.3;
+  font-size: clamp(1.5rem, 1.3rem + 0.8vw, 2rem);
+  letter-spacing: -0.01em;
+  line-height: 1.25;
+  text-wrap: balance;
 }
 
-/* The prices: the text on the left, the list on the right. The vignette is below the text,
-   then in a third column from 72 rem. */
-@media (min-width: 56rem) {
-  [data-section="tarifs"] {
-    display: grid;
-    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
-    gap: 0 clamp(2.5rem, 5vw, 5rem);
-  }
-
-  [data-section="tarifs"] > * {
-    grid-column: 1;
-  }
-
-  [data-section="tarifs"] > .term-list {
-    grid-column: 2;
-    grid-row: 1 / span 4;
-    align-self: start;
-    max-width: 34rem;
-    margin-block-start: var(--space-section);
-  }
-
-  [data-section="tarifs"] > .prose-aside {
-    grid-column: 1;
-    grid-row: auto;
-    align-self: start;
-    margin-block-start: 0.5rem;
-  }
-
-  [data-section="tarifs"] .vignette {
-    width: var(--vignette-width);
-  }
-}
-
-@media (min-width: 72rem) {
-  [data-section="tarifs"] {
-    grid-template-columns: minmax(0, 4fr) minmax(0, 5fr) auto;
-  }
-
-  [data-section="tarifs"] > .term-list {
-    max-width: none;
-  }
-
-  [data-section="tarifs"] > .prose-aside {
-    grid-column: 3;
-    grid-row: 1 / span 4;
-    align-self: end;
-  }
-}
-
-[data-section="parcours"] {
-  margin-block-start: var(--space-section);
-  margin-inline: calc(50% - 50vw);
-  padding: var(--space-band) calc(50vw - 50%);
-}
-
-[data-section="parcours"] > h2 {
-  margin-block-start: 0;
-}
-
-.page-body:has(> .prose:last-child > [data-section="parcours"]:last-child) {
-  padding-block-end: 0;
-}
-
-[data-section="parcours"] .term-list {
-  max-width: none;
-  margin-block-start: 1.5rem;
-}
+/* Career */
 
 [data-section="parcours"] .term-list > li {
   display: grid;
-  grid-template-columns: 8.5rem 1fr;
-  gap: 0 1rem;
-  padding-block: 0.8rem;
-  border-block-start: 1px solid var(--surface-rule);
+  grid-template-columns: 8.5rem minmax(0, 1fr);
+  gap: 0 1.25rem;
+  padding-block: 0.55rem;
+  break-inside: avoid;
 }
 
-[data-section="parcours"] .term-list > li > :not(.term):not(p:first-child) {
+[data-section="parcours"] .term-list > li > :not(.term, p:first-child) {
   grid-column: 2;
-}
-
-[data-section="parcours"] .term-list p {
-  margin-block: 0 0.35rem;
 }
 
 /* An item with several paragraphs: the first one holds the term. */
@@ -315,484 +139,251 @@
 }
 
 [data-section="parcours"] .term {
-  color: var(--surface-accent);
-  font-variant-numeric: tabular-nums;
+  color: var(--colour-madder);
   font-weight: 700;
 }
 
 [data-section="parcours"] .term-list ul {
-  margin: 0;
   padding-inline-start: 1.1rem;
 }
 
-@media (min-width: 56rem) {
+@media (min-width: 60rem) {
   [data-section="parcours"] .term-list {
     columns: 2;
     column-gap: clamp(3rem, 6vw, 6rem);
-  }
-
-  [data-section="parcours"] .term-list > li {
-    break-inside: avoid;
   }
 }
 
 /* Commission pages */
 
-.commission-gallery h2 {
-  margin-block: clamp(1.5rem, 4vw, 3rem) 1.75rem;
+.commander {
+  padding-block-start: clamp(1.25rem, 3vw, 2.5rem);
 }
 
-/* Workshops: the agenda, then one sheet for each workshop */
-
-.page-workshops .opener {
-  padding-block-end: 0;
+.commander .lead {
+  margin-block: 1.25rem clamp(1.75rem, 3vw, 2.75rem);
 }
 
-.page-workshops .page-body {
-  padding-block-start: clamp(2rem, 4vw, 3rem);
+.page-commission h2#galerie {
+  margin-block-end: clamp(1.25rem, 2.5vw, 2rem);
 }
 
-.contact-links {
-  overflow-wrap: anywhere;
+.page-commission .series-links {
+  margin-block-start: 1.5rem;
 }
 
-/* Leave room for the focus outline when tabbing at the viewport edge. */
-.page-workshops .jump-links a,
-.page-workshops .agenda-list a,
-.page-workshops .workshop-dates a,
-.page-workshops .contact-links > a {
-  scroll-margin-block-end: 0.5rem;
-}
+/* Workshops: one part for each workshop, with its photograph to the edge */
 
-/* The chapter links have less room beside the photograph than below it. */
-.page-workshops .jump-links {
-  container: workshop-links / inline-size;
-  width: 100%;
-  max-width: 34rem;
-  margin-block-start: 1rem;
-  border-block: 1px solid var(--surface-rule);
-  gap: 0;
-}
-
-.page-workshops .jump-links li {
-  flex: 1 0 auto;
-  max-width: 100%;
-}
-
-.page-workshops .jump-links a {
-  display: flex;
-  justify-content: center;
-  min-height: max(44px, 2.75rem);
-  padding-inline: 0.25rem;
-  overflow-wrap: anywhere;
-}
-
-.page-workshops .jump-links li:first-child a {
-  font-weight: 700;
-  text-decoration-color: var(--surface-accent);
-}
-
-/* Keep Contact with its neighbours, also when a workshop leaves the programme. */
-@container workshop-links (width < 22rem) {
-  .page-workshops .jump-links li {
-    flex-basis: max(50%, 6.5rem);
-  }
-
-  .page-workshops .jump-links li:first-child:nth-last-child(odd) {
-    flex-basis: 100%;
-  }
-}
-
-@container workshop-links (17rem <= width < 22rem) {
-  .page-workshops .jump-links:has(> :last-child:nth-child(odd)) li:nth-child(-n+3) {
-    flex-basis: 33.333%;
-  }
-}
-
-.agenda-content {
-  display: grid;
-  gap: 1.5rem clamp(2.5rem, 5vw, 5rem);
-}
-
-.agenda-text p {
-  max-width: 30rem;
-}
-
-.agenda-list {
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.agenda-list li {
-  border-block-start: 1px solid var(--surface-rule);
-}
-
-.agenda-list li:last-child {
-  border-block-end: 1px solid var(--surface-rule);
-}
-
-.agenda-list a {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 1rem;
-  min-height: 3.25rem;
-  padding-block: 0.5rem;
-  color: var(--surface-text);
-  font-family: var(--font-display);
-  font-size: var(--text-title);
-  font-variant-numeric: lining-nums tabular-nums;
-  line-height: 1.3;
-  text-decoration: none;
-}
-
-.agenda-list a:hover {
-  color: var(--surface-accent);
-}
-
-.workshops {
-  margin-block-start: clamp(2.5rem, 6vw, 4.5rem);
+.page-workshops > .section h2 {
+  margin-block-end: 1.5rem;
 }
 
 .workshop {
   display: grid;
-  gap: 1.75rem clamp(2.5rem, 5vw, 5rem);
-  padding-block: clamp(2rem, 4vw, 3rem);
-  border-block-start: 1px solid var(--surface-rule);
-  scroll-margin-block-start: 1rem;
+  gap: 1.5rem clamp(2rem, 5vw, 5rem);
+  padding-block-start: var(--space-section);
 }
 
-.workshop h2 {
-  margin-block: 0 1.25rem;
-  font-size: var(--text-h3);
-  letter-spacing: -0.01em;
-  line-height: 1.15;
+.workshop-text > * + * {
+  margin-block-start: 1rem;
 }
 
-.workshop-text {
-  max-width: 46rem;
+.workshop-text p {
+  max-width: var(--text-width);
 }
 
-.workshop-facts {
-  margin: 0;
+.workshop-text h3 {
+  margin-block-start: 1.75rem;
 }
 
-.workshop-facts > div {
-  display: grid;
-  gap: 0.15rem 1.5rem;
-  padding-block: 0.8rem;
-  border-block-start: 1px solid var(--surface-rule);
-}
-
-.workshop-facts dt {
-  color: var(--surface-muted);
-  font-size: var(--text-meta);
-  letter-spacing: 0.01em;
-  line-height: 1.4;
-  font-weight: 700;
-}
-
-.workshop-facts dd {
-  margin: 0;
-  font-variant-numeric: tabular-nums;
-}
-
-.workshop-facts ul {
-  margin: 0;
+.workshop-text ul {
+  margin-block-start: 0.5rem;
   padding-inline-start: 1.1rem;
 }
 
-.workshop-facts .workshop-dates {
-  padding: 0;
-  list-style: none;
+.workshop-price {
+  font-size: var(--text-lead);
+  font-weight: 650;
 }
 
-.workshop-dates:has(a) {
-  margin-block-start: 0.375rem;
+.workshop img {
+  width: 100%;
 }
 
-.workshop-dates a {
-  display: flex;
-  align-items: center;
-  width: fit-content;
-  min-height: max(44px, 2.75rem);
-}
-
-.workshop-photograph {
-  margin: 0;
-}
-
-/* The whole photograph: 34 rem high at most. */
-.workshop-photograph img {
-  width: auto;
-  max-height: 34rem;
-}
-
-/* The workshop without a photograph: a vignette of the studio board. */
-.workshop-vignette {
-  width: min(var(--vignette-width), 60%);
-  margin-inline: auto;
-}
-
-.before-booking {
-  margin-block-start: var(--space-section);
-  padding-block-start: clamp(1.5rem, 3vw, 2.25rem);
-}
-
-.before-booking h2 {
-  font-weight: 400;
-  margin-block-start: 0;
-  font-size: var(--text-sub);
-  letter-spacing: -0.005em;
-  line-height: 1.25;
-}
-
-.before-booking p {
-  max-width: var(--text-width);
-  break-inside: avoid;
-}
-
-@media (min-width: 36rem) {
-  .workshop-facts > div {
-    grid-template-columns: 9.5rem minmax(0, 1fr);
-  }
-}
-
-@media (min-width: 56rem) {
-  .workshop:has(.workshop-photograph, .workshop-vignette) {
-    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
-    align-items: start;
-  }
-
-  .workshop-vignette {
-    width: var(--vignette-width);
-    align-self: center;
-  }
-
-  /* The heading on the left, the text in two columns on the right. */
-  .before-booking {
-    display: grid;
-    grid-template-columns: minmax(0, 4fr) minmax(0, 8fr);
-    gap: 0 clamp(2.5rem, 5vw, 5rem);
-  }
-
-  .before-booking-text {
-    columns: 2;
-    column-gap: clamp(2rem, 4vw, 3.5rem);
-  }
-
-  .agenda-content {
-    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
-    align-items: start;
-  }
-
-  .workshop-photograph {
-    justify-self: end;
-  }
-}
-
-/* The promises of a workshop, each with a photograph of the studio. */
-.page-workshops [data-section="stimuler-votre-creativite"] {
-  margin-block-start: var(--space-section);
-  margin-inline: calc(50% - 50vw);
-  padding: var(--space-band) calc(50vw - 50%);
-  border-block-start: 1px solid var(--surface-rule);
-}
-
-.page-workshops [data-section="stimuler-votre-creativite"] h2 {
-  margin-block-start: 0;
-  font-style: italic;
-}
-
-.page-workshops [data-section="stimuler-votre-creativite"] .prose-blocks {
-  margin-block-end: 0;
-}
-
-.page-workshops [data-section="temoignages"] {
-  margin-block-start: 0;
-}
-
-.page-workshops [data-section="stimuler-votre-creativite"] .prose-blocks {
-  grid-template-columns: minmax(0, 1fr);
-}
-
-.prose-block-with-figure {
-  display: grid;
-  align-items: center;
-  gap: 1.25rem clamp(1.5rem, 3vw, 2.5rem);
-}
-
-.prose-block-with-figure p {
-  max-width: var(--text-width);
-  margin: 0;
-}
-
-.prose-figure {
-  margin: 0;
-}
-
-.prose-figure img {
-  width: auto;
-  max-height: 26rem;
-  margin-inline: auto;
-}
-
-@media (min-width: 40rem) {
-  .prose-block-with-figure {
+@media (min-width: 60rem) {
+  .workshop {
     grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+    align-items: center;
+  }
+
+  .workshop > .workshop-vignette {
+    justify-self: center;
   }
 }
 
-@media (min-width: 64rem) {
-  .page-workshops [data-section="stimuler-votre-creativite"] .prose-blocks {
+.workshop-day {
+  display: grid;
+  gap: 1rem;
+  margin-block-end: clamp(1.5rem, 3vw, 2.5rem);
+}
+
+/* The photographs of a workshop: one row, the same height, whole */
+.workshop-photographs {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.75rem;
+  align-items: start;
+}
+
+.workshop-photographs img {
+  width: 100%;
+}
+
+@media (min-width: 48rem) {
+  .workshop-photographs {
+    display: flex;
+    gap: clamp(0.75rem, 1.5vw, 1.25rem);
+  }
+
+  .workshop-photographs li {
+    flex: var(--ratio) 1 0;
+    min-width: 0;
+  }
+}
+
+.fine-print {
+  display: grid;
+  gap: 1rem clamp(2rem, 5vw, 5rem);
+}
+
+@media (min-width: 60rem) {
+  .fine-print {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
-
-  .page-workshops [data-section="stimuler-votre-creativite"] .vignette {
-    width: 7rem;
-  }
 }
 
-/* "À propos": three chapters. Each chapter has a photograph of the artist at work beside
-   its text. The side of the photograph alternates from 62 rem. Below, the order is: title,
-   photograph, text. */
+/* "À propos": the text in chapters, each one beside a photograph or a work */
 
-.page-about .opener .prose-chapters {
-  max-width: none;
+.page-about .prose-introduction > p {
+  max-width: var(--text-width);
+}
+
+.prose-chapters {
+  padding-block-start: var(--space-section);
+}
+
+.prose-introduction > .prose-chapter + .prose-chapter {
+  margin-block-start: var(--space-section);
 }
 
 .prose-chapter {
   display: grid;
-  gap: 1.25rem;
+  gap: 1.5rem clamp(2rem, 5vw, 5rem);
 }
 
-.prose-chapter + .prose-chapter {
-  margin-block-start: clamp(2.5rem, 5vw, 4.5rem);
-}
-
-.prose-chapter-text > * {
+.prose-chapter-text p {
   max-width: var(--text-width);
 }
 
-.prose-chapter-text > :last-child {
-  margin-block-end: 0;
+.chapter-work {
+  text-decoration: none;
 }
 
-.about-photograph {
-  margin: 0;
+.chapter-work .cartel {
+  padding-block-start: 0.6rem;
 }
 
-.about-photograph img {
+:is(.chapter-work, .about-photograph) img {
   width: 100%;
 }
 
-.about-vignette {
-  order: 1;
-  width: min(var(--vignette-width), 40%);
-  margin-inline-start: auto;
-}
-
-@media (min-width: 62rem) {
-  .page-about .opener-text,
+@media (min-width: 60rem) {
   .prose-chapter {
-    display: grid;
-    grid-template-columns: repeat(12, minmax(0, 1fr));
-    column-gap: clamp(1.5rem, 3vw, 3rem);
+    grid-template-columns: minmax(0, var(--text-width)) minmax(0, 32rem);
+    justify-content: space-between;
+    align-items: start;
   }
 
-  .prose-chapter {
-    grid-column: 1 / -1;
-    align-items: center;
-    row-gap: 1.5rem;
-  }
-
-  /* The first chapter shares the grid of the title: the photograph is beside both. */
-  .page-about .prose-chapters,
-  .page-about .prose-chapter:first-child {
-    display: contents;
-  }
-
-  .page-about .page-title {
-    grid-column: 1 / span 6;
-    grid-row: 1;
-    align-self: end;
-    padding-block: clamp(1rem, 4vw, 3rem) 1.5rem;
-  }
-
-  .prose-chapter:first-child .prose-chapter-text {
-    grid-column: 1 / span 6;
-    grid-row: 2;
-    align-self: start;
-  }
-
-  .prose-chapter:first-child .about-photograph {
-    grid-column: 8 / -1;
-    grid-row: 1 / span 2;
-    width: min(100%, 28rem);
-  }
-
-  .prose-chapter:nth-child(2) .about-photograph {
-    grid-column: 2 / span 4;
-    justify-self: end;
-    width: min(100%, 16rem);
-  }
-
-  .prose-chapter:nth-child(2) .prose-chapter-text {
-    grid-column: 7 / -1;
-  }
-
-  .prose-chapter:nth-child(3) .about-photograph {
-    grid-column: 8 / -1;
-    grid-row: 1 / span 2;
-    width: min(100%, 30rem);
-  }
-
-  .prose-chapter:nth-child(3) .prose-chapter-text {
-    grid-column: 1 / span 6;
-    grid-row: 1;
-    align-self: end;
-  }
-
-  .about-vignette {
-    grid-column: 1 / span 6;
-    grid-row: 2;
-    align-self: start;
-    width: var(--vignette-width);
-    margin: 0;
+  .prose-chapter > :first-child {
+    order: 2;
   }
 }
 
-/* Series of the watercolour overview: one band for each series, with a wall of its works. */
+.studio-plan {
+  padding-block-start: var(--space-section);
+}
 
-.series-band {
-  display: grid;
+.studio-plan img {
+  width: 100%;
+}
+
+/* Text pages */
+
+.text-page {
+  padding-block: clamp(1.25rem, 3vw, 2.5rem) var(--space-section);
+}
+
+.text-page > * {
+  max-width: 44rem;
+}
+
+.text-page h2 {
+  margin-block: 2.75rem 0.75rem;
+  font-size: var(--text-h3);
+}
+
+.text-page > * + :is(p, ul, dl) {
+  margin-block-start: 1rem;
+}
+
+.text-page dt {
+  margin-block-start: 1rem;
+  font-weight: 700;
+}
+
+.text-page dd {
+  margin: 0;
+}
+
+.jump-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 1.75rem;
+}
+
+.jump-links a {
+  display: inline-flex;
   align-items: center;
-  gap: 1.25rem;
-  padding-block: var(--space-band);
+  min-height: 2.75rem;
 }
 
-.series-band h2 {
-  margin: 0;
+/* Page not found */
+
+.not-found {
+  background: var(--colour-lemon);
+  --action: var(--colour-ink);
+  --on-action: #ffffff;
+  padding-block: clamp(2.5rem, 7vw, 6rem);
 }
 
-.series-band-text p {
-  max-width: 26rem;
-  margin: 0.5rem 0 0;
+.not-found-content {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 2.5rem;
 }
 
-.series-band-text .plate-count {
-  margin: 0;
+.not-found .vignette {
+  aspect-ratio: auto;
+  padding: 1rem;
+  background: var(--colour-paper);
 }
 
-.page-body:has(> .series-band) {
-  padding-block-end: 0;
+.not-found .lead {
+  margin-block: 1rem 1.75rem;
 }
 
-/* A series without works yet has its text only. */
-@media (min-width: 56rem) {
-  .series-band:has(.hang-frame) {
-    grid-template-columns: minmax(0, 4fr) minmax(0, 8fr);
-    gap: clamp(2rem, 4vw, 4rem);
-  }
+.not-found-english {
+  margin-block-start: 1.75rem;
 }

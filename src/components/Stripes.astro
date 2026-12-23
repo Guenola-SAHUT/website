@@ -1,0 +1,25 @@
+---
+// A band of stripes, as on an awning. Each stripe has the liveliest colour of one work and
+// leads to this work. On the home page a script turns the links into buttons that show the work.
+import { workTitle, type Artwork } from '../utilities/artwork';
+import { languageOf, localPath } from '../utilities/language';
+
+interface Props {
+  works: Artwork[];
+}
+
+const { works } = Astro.props;
+const language = languageOf(Astro.currentLocale);
+---
+
+<div class="stripes" role="group" aria-label={language === 'fr' ? 'Choisir un tableau par sa couleur' : 'Choose a painting by its colour'}>
+  <ul role="list">
+    {works.map((work, index) => (
+      <li style={`--stripe: ${work.data.colours.accent}; --order: ${index}`}>
+        <a href={localPath(`/oeuvres/${work.id}`, language)} data-stripe={work.id} title={workTitle(work, language)} data-current={index === 0}>
+          <span class="visually-hidden">{workTitle(work, language)}</span>
+        </a>
+      </li>
+    ))}
+  </ul>
+</div>

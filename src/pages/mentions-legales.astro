@@ -3,7 +3,9 @@ import Website from '../layouts/Website.astro';
 import { contactEmail, contactTelephone, contactTelephoneLink } from '../utilities/contact';
 ---
 
-<Website title="Mentions légales" description="Informations sur l’édition et l’hébergement du site de Guénola Sahut." layout="text">
+<Website title="Mentions légales" description="Informations sur l’édition et l’hébergement du site de Guénola Sahut.">
+  <div class="container text-page">
+  <h1>Mentions légales</h1>
   <h2>Édition du site</h2>
   <dl>
     <dt>Éditrice et directrice de la publication</dt>
@@ -59,4 +61,5 @@ import { contactEmail, contactTelephone, contactTelephoneLink } from '../utiliti
     <dt>Site web</dt>
     <dd>[à compléter&nbsp;: site web du médiateur]</dd>
   </dl>
+  </div>
 </Website>

@@ -1,561 +1,261 @@
-/*
- * Galleries: the plates of the series, the rows of works, the series navigation.
- */
+/* The works in rows, the rooms of the oil paintings and the gallery. */
 
-/* Plates: one whole work for each series */
+/* A row of works of the same height, each one whole, with its label below. The script part is
+   in src/utilities/hang.ts: --w and --k for wide screens, --n and --m for the others. */
 
-.series-plates h2 {
-  margin-block: clamp(2rem, 5vw, 3.5rem) 1.75rem;
-}
-
-.plates {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  align-items: end;
-  gap: 2.75rem 1.25rem;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.plate-link {
-  display: grid;
-  gap: 0.9rem;
-  color: var(--surface-text);
-  text-decoration: none;
-}
-
-/* The whole work, never cropped: its width follows its proportions, 22 rem high at most. */
-.plate-image {
-  display: block;
-  width: min(100%, calc(22rem * var(--ratio, 1)));
-}
-
-.plate-image img {
-  width: 100%;
-  box-shadow: var(--shadow-canvas);
-  transition: translate 0.45s var(--ease-out);
-}
-
-.plate-link:hover .plate-image img {
-  translate: 0 -4px;
-}
-
-/* Paper plates can show taller works within the same column. */
-.plates-paper .plate-image {
-  width: 100%;
-}
-
-.plates-paper .plate-image img {
-  width: min(100%, calc(24rem * var(--ratio, 1)));
-  outline: 1px solid var(--surface-rule);
-  box-shadow: none;
-}
-
-.plate-text {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: 0.1rem 0.9rem;
-}
-
-.plate-title {
-  margin: 0;
-  font-size: var(--text-sub);
-  letter-spacing: -0.005em;
-  font-weight: 400;
-  line-height: 1.25;
-}
-
-.plate-excerpt {
-  flex-basis: 100%;
-  margin-block-start: 0.5rem;
-  color: var(--surface-muted);
-  font-size: var(--text-body);
-  line-height: 1.65;
-}
-
-.plate-link:hover .plate-title {
-  text-decoration: underline;
-  text-decoration-color: var(--surface-accent);
-  text-decoration-thickness: 1px;
-  text-underline-offset: 0.18em;
-}
-
-.plates-text {
-  align-items: start;
-}
-
-.plates-text .plate {
-  padding-block-start: 0.75rem;
-  border-block-start: 1px solid var(--surface-rule);
-}
-
-.plates-large {
-  grid-template-columns: 1fr;
-  align-items: start;
-}
-
-@media (min-width: 40rem) {
-  .plates-large {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 3rem clamp(1.5rem, 3vw, 2.75rem);
-  }
-}
-
-@media (min-width: 60rem) {
-  .plates:not(.plates-large) {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: 3.5rem clamp(1.5rem, 3vw, 2.75rem);
-  }
-}
-
-/* Galleries: rows of equal height, each image keeps its proportions */
-
-.gallery {
-  --row-height: 16rem;
-  display: flex;
-  flex-wrap: wrap;
-  gap: 2.25rem 1rem;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.gallery::after {
-  content: '';
-  flex-grow: 1000;
-}
-
-.gallery li {
-  flex: var(--ratio) 1 calc(var(--ratio) * var(--row-height));
-  min-width: 0;
-  /* A work alone on its row does not grow to more than 1.5 times the row height. */
-  max-width: calc(var(--ratio) * var(--row-height) * 1.5);
-}
-
-.gallery a {
-  display: block;
-  color: var(--surface-text);
-  text-decoration: none;
-}
-
-.gallery-image {
-  display: block;
-}
-
-.gallery img {
-  width: 100%;
-  box-shadow: var(--shadow-canvas);
-  transition: translate 0.45s var(--ease-out);
-}
-
-/* A work on paper lies flat on the page: a thin line, no shadow. */
-.gallery-paper img {
-  outline: 1px solid var(--surface-rule);
-  box-shadow: none;
-}
-
-.gallery a:hover img {
-  translate: 0 -4px;
-}
-
-.gallery-caption {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 0 0.75rem;
-  margin-block-start: 0.8rem;
-}
-
-.gallery-title {
-  font-family: var(--font-display);
-  font-size: var(--text-title);
-  font-style: italic;
-  line-height: 1.3;
-}
-
-.gallery a:hover .gallery-title {
-  text-decoration: underline;
-  text-decoration-color: var(--surface-accent);
-  text-decoration-thickness: 1px;
-  text-underline-offset: 0.2em;
-}
-
-/* A large work takes a whole row, on the wall colour. */
-.gallery .gallery-large {
-  flex: 1 0 100%;
-  max-width: none;
-}
-
-.gallery-large .gallery-image {
-  padding: clamp(1.25rem, 5vw, 4rem);
-}
-
-.gallery-large img {
-  width: min(100%, calc(min(72svh, 40rem) * var(--ratio)));
-  margin-inline: auto;
-}
-
-/* Below 40 rem: two columns for the upright works, one for the others. */
-@media (max-width: 39.99rem) {
-  .gallery {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    align-items: end;
-    gap: 1.75rem 1rem;
-  }
-
-  .gallery::after {
-    content: none;
-  }
-
-  .gallery li {
-    max-width: none;
-  }
-
-  .gallery .gallery-landscape {
-    grid-column: 1 / -1;
-  }
-
-  /* An upright work alone on its row keeps the width of one column. */
-  .gallery .gallery-single-portrait {
-    grid-column: 1 / -1;
-    width: calc(50% - 0.5rem);
-  }
-}
-
-@media (min-width: 64rem) {
-  .gallery {
-    --row-height: 24rem;
-    gap: 3rem clamp(1.25rem, 2.6vw, 2.5rem);
-  }
-}
-
-/* The index: the same works as small images. The titles stay for assistive technology. */
-.page-body[data-index] .gallery {
-  --row-height: 8.5rem;
-  display: flex;
-  gap: 0.9rem 0.75rem;
-}
-
-.page-body[data-index] .gallery li {
-  flex: var(--ratio) 1 calc(var(--ratio) * var(--row-height));
-  width: auto;
-  max-width: calc(var(--ratio) * var(--row-height) * 1.5);
-}
-
-.page-body[data-index] .gallery::after {
-  content: '';
-}
-
-.page-body[data-index] .gallery-large .gallery-image {
-  padding: 0;
-  background: none;
-}
-
-.page-body[data-index] .gallery img {
-  box-shadow: none;
-}
-
-.page-body[data-index] .gallery-caption {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  clip-path: inset(50%);
-  white-space: nowrap;
-}
-
-.page-body[data-index] .chapter {
-  padding-block-start: 2rem;
-}
-
-/* One link holds a work and its title. On a narrow screen, each row keeps the
- * titles next to the works. From 48 rem the titles share a line below the wall. */
 .hang {
-  display: grid;
-  gap: 1.25rem;
-}
-
-.hang-row {
+  --gap: clamp(0.75rem, 2vw, 2rem);
+  --part: var(--n);
+  --count: var(--m);
   display: flex;
-  gap: 3%;
+  flex-wrap: wrap;
+  gap: clamp(1.75rem, 3vw, 2.75rem) var(--gap);
 }
 
 .hang-work {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 0.5rem;
-  width: calc(var(--narrow-w) * 100%);
-  min-width: 0;
-  min-height: 2.75rem;
-  color: var(--surface-text);
-  font-family: var(--font-display);
-  font-size: var(--text-title);
-  font-style: italic;
-  line-height: 1.3;
+  /* The subtraction of half a pixel absorbs the rounding of the browser. */
+  width: calc((100% - (var(--count) - 1) * var(--gap)) * var(--part) - 0.5px);
+  /* A work alone in its row stays lower than the window. */
+  max-width: calc(min(82svh, 46rem) * var(--ratio));
+}
+
+@media (max-width: 47.99rem) {
+  .hang-work {
+    --part: var(--n);
+    --count: var(--m);
+  }
+}
+
+@media (min-width: 48rem) {
+  .hang-work {
+    --part: var(--w);
+    --count: var(--k);
+  }
+}
+
+.hang a {
+  display: block;
   text-decoration: none;
 }
 
+.hang img {
+  width: 100%;
+}
+
+.hang-paper img {
+  outline: 1px solid var(--line);
+  outline-offset: -1px;
+}
+
+.hang-title,
+.hang-size {
+  display: block;
+  font-size: var(--text-small);
+  line-height: 1.3;
+}
+
 .hang-title {
-  overflow-wrap: anywhere;
+  margin-block-start: 0.6rem;
+  font-weight: 600;
 }
 
 .hang-size {
-  margin-inline-start: 0.5rem;
-  color: var(--surface-muted);
-  font-family: var(--font-text);
-  font-size: var(--text-meta);
-  letter-spacing: 0.01em;
-  line-height: 1.4;
-  font-style: normal;
-  font-variant-numeric: tabular-nums;
+  color: var(--quiet);
 }
 
-.hang-image {
-  display: block;
-  width: 100%;
-  transition: translate 0.45s var(--ease-out);
-}
-
-.hang-image img {
-  width: 100%;
-}
-
-.hang-wall .hang-image img {
-  box-shadow: var(--shadow-canvas);
-}
-
-/* A work on paper lies flat: a thin line, no shadow. */
-.hang-paper .hang-image img {
-  outline: 1px solid var(--surface-rule);
-  box-shadow: none;
-}
-
-.hang-work:hover {
-  color: var(--surface-text);
-}
-
-.hang-work:hover .hang-image {
-  translate: 0 -4px;
-}
-
-.hang-work:hover .hang-title,
-.hang-work:focus-visible .hang-title {
+.hang a:hover .hang-title {
   text-decoration: underline;
-  text-decoration-color: var(--surface-accent);
-  text-decoration-thickness: 1px;
-  text-underline-offset: 0.2em;
 }
 
-/* The focus ring is around the work. */
-.hang-work:focus-visible {
-  outline: none;
+/* With a colour filter the rows are not full any more: the works have the same height. */
+.room[data-filtered] .hang-work {
+  width: min(100%, clamp(11rem, 24vw, 21rem) * var(--ratio));
 }
 
-.hang-work:focus-visible .hang-image {
-  outline: 2px solid var(--surface-text);
-  outline-offset: 3px;
+/* The series: the rooms of an exhibition, wall to wall */
+
+.rooms {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
 }
 
-@media (min-width: 48rem) {
-  .hang-frame-sparse {
-    max-width: calc(min(85svh, 44rem) * var(--aspect));
-    margin-inline: auto;
-  }
+.rooms a {
+  display: grid;
+  grid-template-rows: 1fr auto auto;
+  height: 100%;
+  padding: clamp(1rem, 3vw, 2.5rem);
+  text-decoration: none;
+}
 
-  .hang {
-    position: relative;
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0 1.5rem;
-    padding-block-start: calc(100% / var(--aspect) + 0.6rem);
-    container-type: inline-size;
-  }
+.room-work {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 1;
+  margin-block-end: 1.25rem;
+}
 
-  .hang-row {
-    display: contents;
-  }
+.room-work picture {
+  width: min(100%, 100% * var(--ratio));
+  transition: scale 0.5s var(--ease-out);
+}
 
-  .hang-work {
-    justify-content: center;
-    width: auto;
-  }
+.room-work img {
+  width: 100%;
+}
 
-  .hang-image {
-    position: absolute;
-    inset-block-start: calc(var(--y) * 100cqw);
-    inset-inline-start: calc(var(--x) * 100cqw);
-    width: calc(var(--w) * 100cqw);
+.rooms a:hover picture {
+  scale: 1.03;
+}
+
+.rooms a:hover h3 {
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+}
+
+.rooms a:focus-visible {
+  outline-offset: -6px;
+}
+
+.room-count {
+  color: var(--quiet);
+}
+
+@media (min-width: 60rem) {
+  .rooms {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
   }
 }
 
-/* The two views of the gallery */
+/* The gallery: one room after the other */
 
-.view-toggle {
-  display: inline-flex;
+.gallery-head {
+  padding-block: clamp(1.25rem, 3vw, 2.5rem) 1.5rem;
+}
+
+.gallery-head .lead {
   margin-block-start: 1.25rem;
-  border: 1px solid var(--surface-rule);
-  background: var(--colour-stone);
 }
 
-.view-toggle button {
-  min-width: 6.5rem;
-  padding: 0 1rem;
-  border-color: transparent;
-  color: var(--surface-muted);
-}
-
-.view-toggle button[aria-pressed="true"] {
-  border-color: var(--surface-text);
-  background: var(--colour-paper);
-  color: var(--surface-text);
-}
-
-.view-toggle button[aria-pressed="false"]:hover {
-  border-color: var(--surface-text);
-  background: var(--surface-text);
-  color: var(--surface-inverse);
-}
-
-@media (min-width: 48rem) {
-  .page-gallery .opener-text {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: baseline;
-    gap: 0 1.5rem;
-  }
-
-  .page-gallery .opener-note {
-    margin: 0;
-  }
-
-  .page-gallery .view-toggle {
-    margin: 0 0 0 auto;
-    align-self: center;
-  }
-}
-
-.page-gallery .opener {
-  padding-block-end: 1rem;
-}
-
-.page-gallery .page-body {
-  padding-block-start: 0;
-}
-
-/* Series of a gallery: a navigation that stays in view, then one chapter for each series */
-
-.chapter-navigation {
-  position: sticky;
-  z-index: 3;
-  inset-block-start: 0;
-  /* The band extends to the viewport edges. */
-  margin-inline: calc(50% - 50vw);
-  padding-inline: calc(50vw - 50%);
-  border-block: 1px solid var(--surface-rule);
-  background: rgb(255 255 255 / 0.90);
-  backdrop-filter: blur(8px);
-}
-
-@supports (color: color-mix(in srgb, black, transparent)) {
-  .chapter-navigation {
-    background: color-mix(in srgb, var(--colour-paper) 90%, transparent);
-  }
-}
-
-.chapter-navigation ol {
+.colour-filter {
   display: flex;
-  gap: clamp(1.25rem, 2.5vw, 2.25rem);
-  margin: 0;
-  padding: 0 2.5rem 0 0;
-  overflow-x: auto;
-  list-style: none;
-  scrollbar-width: none;
-  /* The alpha mask fades the tabs into the paper background. */
-  mask-image: linear-gradient(to right, #000 calc(100% - 2.5rem), transparent);
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-block-start: 1.5rem;
 }
 
-.chapter-navigation a {
+html:not(.js) .colour-filter {
+  display: none;
+}
+
+.colour-filter button {
   display: inline-flex;
   align-items: center;
-  gap: 0.45rem;
-  min-height: 3rem;
-  border-block-end: 2px solid transparent;
-  color: var(--surface-muted);
-  font-size: var(--text-ui);
-  letter-spacing: 0.015em;
-  line-height: 1.4;
+  gap: 0.6rem;
+  min-height: 2.75rem;
+  padding: 0.25rem 1rem;
+  border: 1px solid var(--colour-quiet);
+  border-radius: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-weight: 600;
+  line-height: 1.2;
+  cursor: pointer;
+}
+
+.colour-filter button[class]::before {
+  content: '';
+  width: 1.1rem;
+  height: 1.1rem;
+  background: var(--sample);
+}
+
+.colour-rouges { --sample: #c5345a; }
+.colour-ocres { --sample: #d9823b; }
+.colour-jaunes { --sample: #f0c02c; }
+.colour-verts { --sample: #6f9a3e; }
+.colour-bleus { --sample: #2f6fae; }
+
+.colour-filter button:hover {
+  border-color: var(--colour-ink);
+  box-shadow: inset 0 0 0 1px var(--colour-ink);
+}
+
+.colour-filter button[aria-pressed="true"] {
+  border-color: var(--colour-ink);
+  background: var(--colour-ink);
+  color: #ffffff;
+}
+
+.colour-filter button:focus-visible {
+  outline-color: var(--colour-ink);
+}
+
+.room-navigation {
+  position: sticky;
+  z-index: 2;
+  inset-block-start: 0;
+  background: var(--colour-paper);
+}
+
+.room-navigation ol {
+  display: flex;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.room-navigation li {
+  flex: 1 0 auto;
+}
+
+.room-navigation a {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 3.25rem;
+  padding-inline: 1rem;
+  background: var(--ground);
+  color: #ffffff;
+  font-weight: 600;
   text-decoration: none;
   white-space: nowrap;
 }
 
-.chapter-navigation a:focus-visible {
-  outline-offset: -2px;
+.room-navigation a:hover {
+  text-decoration: underline;
 }
 
-.chapter-navigation a:hover,
-.chapter-navigation a[aria-current] {
-  color: var(--surface-text);
+.room-navigation a[aria-current] {
+  background: var(--colour-paper);
+  color: var(--colour-ink);
 }
 
-.chapter-navigation a[aria-current] {
-  border-block-end-color: var(--surface-accent);
+.room-navigation a:focus-visible {
+  outline-offset: -4px;
 }
 
-.chapter-navigation-count {
-  font-size: var(--text-micro);
-  line-height: 1.3;
+.room {
+  padding-block: clamp(2.25rem, 5vw, 4.5rem);
 }
 
-.chapter {
-  padding-block-start: clamp(2.5rem, 6vw, 4.5rem);
-  scroll-margin-block-start: 2.5rem;
-}
-
-.chapter-head {
+.room-head {
   display: flex;
   flex-wrap: wrap;
   align-items: baseline;
-  gap: 0.25rem 1.25rem;
-  margin-block-end: clamp(1.5rem, 3vw, 2.25rem);
+  gap: 0.25rem 1.5rem;
+  margin-block-end: clamp(1.25rem, 3vw, 2.25rem);
 }
 
-.chapter-head h2 {
-  margin: 0;
-  font-size: var(--text-h3);
-  letter-spacing: -0.01em;
-  line-height: 1.15;
-  scroll-margin-block-start: 4.5rem;
+.room-head > p {
+  color: var(--quiet);
 }
 
-.chapter-head p {
-  margin: 0;
-}
-
-.series-links {
-  margin: 0;
-  font-size: var(--text-ui);
-  letter-spacing: 0.015em;
-  line-height: 1.4;
-}
-
-.chapter-head .series-links {
-  margin-inline-start: auto;
-}
-
-.series-links-label {
-  color: var(--surface-muted);
+/* The number of works and the series do not match a filtered room. */
+.room[data-filtered] .room-head > p {
+  display: none;
 }
 
 .series-links a {
   display: inline-block;
   padding-block: 0.6rem;
-}
-
-.commission-gallery .series-links {
-  margin-block-start: 1.5rem;
 }

@@ -1,86 +1,53 @@
 ---
-// A salon hang: several works on one wall, each one whole.
-// One link holds a work and its title. See src/utilities/hang.ts for the layout.
+// Several works in rows, each one whole and with its label below it. All the works of a row
+// have the same height. The layout comes from the proportions of the images: see
+// src/utilities/hang.ts. There are two layouts: from 48 rem, and below.
 import ArtworkPicture from './ArtworkPicture.astro';
-import { sitePath } from '../utilities/deployment.mjs';
-import { hang } from '../utilities/hang';
-import type { Artwork } from '../utilities/artwork';
+import { workTitle, type Artwork } from '../utilities/artwork';
+import { hangRows } from '../utilities/hang';
+import { formatSize, languageOf, localPath } from '../utilities/language';
 
 interface Props {
   works: Artwork[];
-  // `wall`: oil paintings on the wall colour, with the shadow of a canvas.
-  // `paper`: works on paper, with a thin line.
-  tone: 'wall' | 'paper';
-  // Wanted proportions of the wall (width / height) from 48 rem, and below.
-  aspect?: number;
-  narrowAspect?: number;
-  // From 48 rem: `columns` stacks works for a salon hang, `rows` sets them side by side in
-  // rows that fill the width. `maxGroup` is the largest number of works in a column or a row.
-  direction?: 'columns' | 'rows';
-  maxGroup?: number;
-  // Show the dimensions of each work after its title.
-  dimensions?: boolean;
-  // Width of the wall from 48 rem, as in the HTML `sizes` attribute.
-  width?: string;
-  // Load the images at once: only for a wall in the first viewport.
-  eager?: boolean;
+  // Wanted proportions of a row (width / height) from 48 rem, and below.
+  row?: number;
+  narrowRow?: number;
+  // Number of images to load at once, for a gallery at the top of the page.
+  eager?: number;
 }
 
-const {
-  works, tone, aspect = 2.3, narrowAspect = 0.62, eager = false,
-  direction = 'columns', maxGroup = 2, dimensions = false,
-  width = 'min(100vw - 2 * clamp(1rem, 4vw, 3.25rem), 88rem)',
-} = Astro.props;
+const { works, row = 3.3, narrowRow = 1.5, eager = 0 } = Astro.props;
 const ratios = works.map(({ data: { image } }) => image.width / image.height);
-const wide = hang(ratios, { aspect, gap: 0.012, direction, maxGroup });
-const narrow = hang(ratios, { aspect: narrowAspect, gap: 0.03, direction: 'rows' });
-const fraction = (value: number) => value.toFixed(5);
-const format = new Intl.NumberFormat('fr');
-const rows: number[][] = [];
-for (const [index, box] of narrow.boxes.entries()) {
-  if (box.x === 0) rows.push([]);
-  rows.at(-1)!.push(index);
-}
-const sparse = works.length <= 2;
-const wideWidth = sparse ? `min(${width}, min(85svh, 44rem) * ${fraction(wide.aspect)})` : width;
+const wide = hangRows(ratios, row, 5);
+const narrow = hangRows(ratios, narrowRow, 2);
+const language = languageOf(Astro.currentLocale);
+const wall = 'min(100vw - 2 * clamp(1rem, 4vw, 3.25rem), 88rem)';
 ---
 
 {works.length > 0 && (
-  <div class:list={['hang-frame', { 'hang-frame-sparse': sparse }]} style={`--aspect: ${fraction(wide.aspect)}`}>
-    <div class:list={['hang', `hang-${tone}`]}>
-      {rows.map((row) => (
-        <div class="hang-row">
-          {row.map((index) => {
-            const work = works[index];
-            const box = wide.boxes[index];
-            const narrowWidth = fraction(narrow.boxes[index].width);
-            return (
-              <a
-                class="hang-work"
-                href={sitePath(`/oeuvres/${work.id}`)}
-                aria-label={work.data.title}
-                style={`--x: ${fraction(box.x)}; --y: ${fraction(box.y)}; --w: ${fraction(box.width)}; --narrow-w: ${narrowWidth}`}
-              >
-                <span class="hang-image">
-                  <ArtworkPicture
-                    {work}
-                    sizes={`(min-width: 48rem) calc(${fraction(box.width)} * ${wideWidth}), calc(${narrowWidth} * (100vw - 2 * clamp(1rem, 4vw, 3.25rem)))`}
-                    maxWidth={1280}
-                    {eager}
-                    decorative
-                  />
-                </span>
-                <span class="hang-title">
-                  {work.data.title}
-                  {dimensions && work.data.size_cm && (
-                    <span class="hang-size">{format.format(work.data.size_cm[0])} x {format.format(work.data.size_cm[1])}&nbsp;cm</span>
-                  )}
-                </span>
-              </a>
-            );
-          })}
-        </div>
-      ))}
-    </div>
-  </div>
+  <ul class="hang" role="list">
+    {works.map((work, index) => {
+      const { size_cm: dimensions, colours, technique } = work.data;
+      const [w, n] = [wide[index], narrow[index]];
+      return (
+        <li
+          class:list={['hang-work', { 'hang-paper': technique !== 'huile' }]}
+          style={`--w: ${w.part.toFixed(5)}; --k: ${w.count}; --n: ${n.part.toFixed(5)}; --m: ${n.count}; --ratio: ${ratios[index].toFixed(4)}`}
+          data-colours={colours.families.join(' ')}
+        >
+          <a href={localPath(`/oeuvres/${work.id}`, language)}>
+            <ArtworkPicture
+              {work}
+              sizes={`(min-width: 48rem) calc(${w.part.toFixed(4)} * ${wall}), calc(${n.part.toFixed(4)} * 100vw)`}
+              maxWidth={1280}
+              eager={index < eager}
+              decorative
+            />
+            <span class="hang-title">{workTitle(work, language)}</span>
+            {dimensions && <span class="hang-size">{formatSize(dimensions, language)}</span>}
+          </a>
+        </li>
+      );
+    })}
+  </ul>
 )}

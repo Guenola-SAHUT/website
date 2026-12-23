@@ -140,3 +140,23 @@ export function hang(ratios: number[], options: HangOptions): HangLayout {
 
   return best?.layout ?? layout(ratios, ratios.map(() => 1), gap, 'rows');
 }
+
+export interface HangRow {
+  // Part of the width of the row that the work takes, without the spaces between the works.
+  part: number;
+  // Number of works in the row.
+  count: number;
+}
+
+// Splits the works in full rows. `row` is the wanted proportion of a row (width / height).
+export function hangRows(ratios: number[], row: number, maxGroup: number): HangRow[] {
+  const sum = ratios.reduce((total, ratio) => total + ratio, 0);
+  const rows = Math.max(1, Math.round(sum / row));
+  const { boxes } = hang(ratios, { aspect: sum / rows ** 2, gap: 0, direction: 'rows', maxGroup });
+  const groups: number[][] = [];
+  for (const box of boxes) {
+    if (box.x === 0) groups.push([]);
+    groups.at(-1)!.push(box.width);
+  }
+  return groups.flatMap((group) => group.map((part) => ({ part, count: group.length })));
+}

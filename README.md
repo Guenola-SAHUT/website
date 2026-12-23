@@ -22,6 +22,14 @@ mise exec -- npm run build
 mise exec -- npm run preview
 ```
 
+## Languages
+
+The site is in French, and in English under `/en`. Each file of `src/content/pages/` has a file with the same name in `src/content/english/`: the build fails when it is absent. The French file also holds the works, the order and the prices of the page. The short texts of the components are in the component, in one object for each language.
+
+`src/utilities/language.ts` translates the addresses: `/aquarelle/portraits-de-maison` becomes `/en/watercolour/house-portraits`. The identifier of a work and the anchors (`#tarifs`) stay the same in both languages. The catalogue holds the English titles and descriptions (`title_english`, `description_english`). Without them, an English page shows the French title and no description.
+
+The legal notice and the privacy policy have an English translation. The French version is the reference. GitHub Pages has one page for wrong addresses: it is in both languages.
+
 ## Artwork catalogue
 
 Set `ARTWORK_CATALOGUE` to the root of the catalogue repository. The default is `../oeuvres`, relative to the website root. Astro reads the entries in `catalogue/<series>/<slug>.yaml`. The slug must be unique across the catalogue because it identifies the work at `/oeuvres/<slug>`.
@@ -51,18 +59,18 @@ For unvalidated entries, the development server with a preview origin checks the
 
 ## Select works for the home page and the technique overviews
 
-- In [accueil.md](src/content/pages/accueil.md), edit `walls` for the home page walls and `planCardWorks` for the studio plan cards. Both fields use the keys `huile`, `aquarelle` and `sanguine`. Only `accueil.md` reads `walls` and `planCardWorks`.
-- In [huile/index.md](src/content/pages/huile/index.md) and [aquarelle/index.md](src/content/pages/aquarelle/index.md), edit `wall` for the opening hang on each overview.
-- The other pages ignore `wall`, `walls` and `planCardWorks`.
+- In [accueil.md](src/content/pages/accueil.md), edit `stripes` for the paintings of the stripes (the first one opens the page) and `wall` for the rows below. Both hold oil paintings.
+- In a technique or commission page, edit `opener` for the work that opens the page. The page takes its colour.
+- In [galerie.md](src/content/pages/huile/galerie.md), edit `cover` in `galleryGroups` for the work that gives its colour to a room.
 
-List the catalogue identifiers in order of preference. Each identifier is the name of the catalogue file without its extension. Every identifier must exist in the catalogue and match the technique of its key, or the technique of its page for `wall`. An unknown identifier, an identifier of the wrong technique or a duplicate in the same list fails the build and names the page file, the key and the identifier. The technique check covers well-formed draft entries. A draft that cannot be parsed has no technique check.
+List the catalogue identifiers in order of preference. Each identifier is the name of the catalogue file without its extension. Every identifier must exist in the catalogue and match the technique of its page. An unknown identifier, an identifier of the wrong technique or a duplicate in the same list fails the build and names the page file, the key and the identifier. The technique check covers well-formed draft entries. A draft that cannot be parsed has no technique check.
 
 The build also fails in these cases:
 
 - The home page file `src/content/pages/accueil.md` is missing.
 - Two catalogue files parse successfully and have the same basename, even in different directories or without images.
 
-The home page shows up to 7 oils, 6 watercolours and 6 sanguine drawings. The oil and watercolour overviews each show up to 5 works. Each wall takes available works from its list in order, then fills any places with other available works of the same technique. Each plan card uses the first available work of its list. When none is available, the card uses the first work of that technique in catalogue order.
+The home page shows up to 12 stripes and 9 oil paintings. Each list takes its available works in order, then fills the other places with available works of the same technique.
 
 Production skips unvalidated works. A preview can use them when a preview image is available. A malformed draft catalogue entry is skipped with a warning, while a malformed published entry fails the build.
 
@@ -74,33 +82,25 @@ Set the Actions repository variable `WEBSITE_ORIGIN` to `https://www.guenola-sah
 
 ## Visual identity
 
-The site uses the original logo and icon of 2019 from the [identite](https://github.com/Guenola-SAHUT/identite) repository (`originale/`), and the brand colour `#88A2AA`.
+The colours of the site are the colours of the paintings. [DESIGN.md](DESIGN.md) describes the design rules. [PRODUCT.md](PRODUCT.md) holds the product facts.
 
-The art direction is "the studio of an architect-painter". The pages are on white watercolour paper. The brand colour is a wall of the studio: the header, the surface behind an oil painting and the contact band use it, with the white logo as it was designed. One accent, the red of the sanguine drawings, marks the numbers and the current item. Bands across the page use white paper, stone and the wall colour. A work is always shown whole, with a label (title, technique and dimensions). [DESIGN.md](DESIGN.md) describes the design rules. [PRODUCT.md](PRODUCT.md) holds the product facts.
-
-- Styles: `src/styles/website.css` holds the colour, font and spacing variables, the contrast ratio of every text and background pair, and the parts that every page uses. `home.css`, `gallery.css`, `artwork.css` and `pages.css` hold the styles of the pages.
-- Fonts: Newsreader (titles and titles of works; variable font with optical sizes) and Lato (text and labels, and the typeface of the logo). Both are under the SIL Open Font License 1.1. `public/fonts/` holds only the files in use, in WOFF2, with the licence files.
-- Text on the wall uses the ink colour. White on the brand colour has a contrast ratio of 2.69:1, so only the logo uses it.
-- Home page: the watercolour board of the studio is the map of the site. `src/components/Home.astro` holds the list of places. Each place has a position in fractions of the drawing (`x`, `y`), a link and a preview. Each place is one link: the row of the key, the numbered ring on the drawing and the preview card. The links work without JavaScript. The preview cards appear on hover and on keyboard focus, on wide screens only.
-- Walls of works: `src/components/Hang.astro` shows several works on one wall, each one whole. `src/utilities/hang.ts` computes the layout from the proportions of the images. The home page has one wall for each technique. The pages "Huile" and "Aquarelle" and the commission pages use the same component.
-- Vignettes: `sh scripts/make-studio-vignettes.sh <scan of the studio board>` cuts the small drawings of the board, with their handwritten labels, into `src/assets/atelier/plan/vignettes/`. `src/components/Vignette.astro` shows a vignette. The pages use the vignettes as illustrations beside the headings, the prices, the testimonials and the contact band. The script requires ImageMagick 7 and the 8226 pixel scan.
-- `src/assets/atelier/` holds the illustrations of the site. They are not works of the catalogue.
-  - `plan-atelier.jpg` is the watercolour board of the studio (3200 pixels, from an 8226 pixel scan that stays out of the repository). `plan/` holds the crops of the board for the key of the plan, and `plan/vignettes/` holds the vignettes.
-  - `atelier.jpg` is the watercolour perspective of the studio.
-  - `stages/` holds the workshop photographs of the former site (2400 pixels at most, without metadata). Confirm the consent of the participants before you publish a photograph in which a person can be recognised.
-  - The three photographs of the artist are for the page "À propos": one for each chapter of the text.
-- Motion: the rings of the plan appear one after the other, the pages use a view transition, and links and images react to the pointer. All motion stops when the visitor asks for reduced motion.
-- Galleries: `/huile/galerie` groups the works in chapters, one for each `galleryGroups` entry, with a chapter navigation that stays in view. The rows have an equal height and no image is cropped. A work with a known width of 110 cm or more takes a full row on the wall. The "Accrochage" and "Index" buttons change the size of the images.
-- Artwork page: the work, its label and its actions fit in one viewport. "Agrandir" opens the image in a `dialog`. "Voir le détail" shows it at full size. The left and right arrow keys open the previous and the next work.
-- Every preview page shows a "Version de travail" strip above the header. On pages with unvalidated images, it explains that the artist still needs to check the colours and framing. On other preview pages it identifies the site as a test version. Production pages omit the strip.
-- Favicon and default sharing image: `sh scripts/make-brand-images.sh` makes `public/favicon.svg`, the PNG icons at 16, 32 and 180 pixels and `public/brand/partage.png` (1200 x 630 pixels) from the SVG masters of `../identite/originale`. Pages without artwork use this sharing image.
-- `src/components/Prose.astro` groups the HTML of the Markdown pages: one section for each second-level heading, blocks for the third-level headings, figures for the testimonials and terms for the price and career lists. Keep the Markdown structure (`##`, `###`, a quotation followed by "Name, Technique - Year") so that the layout stays correct. The text before the first second-level heading is the introduction: the page layout shows it beside the title.
+- Mark: the painted signature of the artist, digitised in the [identite](https://github.com/Guenola-SAHUT/identite) repository (`signature/`). `sh scripts/make-brand-images.sh` copies it and makes the icons and the default sharing image (1200 x 630 pixels). It needs Inkscape, ImageMagick 7 and `ARTWORK_CATALOGUE`.
+- Colours of a work: `src/utilities/colour.ts` measures them when the catalogue is loaded. `scripts/check-colours.mjs` checks the text contrast for every hue.
+- Fonts: Young Serif (headings) and Ysabeau (text). Both are under the SIL Open Font License 1.1. `public/fonts/` holds only the files in use, in WOFF2, with the licence files.
+- Home page: a stripe shows its painting and changes the wall colour. Without JavaScript the stripe is a link to the page of the work.
+- Gallery: `/huile/galerie` has one room for each `galleryGroups` entry. The buttons at the top show only the works that hold a colour. They need JavaScript.
+- Artwork page: "Agrandir" opens the image in a `dialog`. "Voir le détail" shows it at full size. The left and right arrow keys open the previous and the next work.
+- `src/assets/atelier/` holds the illustrations of the site. They are not works of the catalogue. Confirm the consent of the participants before you publish a workshop photograph in which a person can be recognised.
+- `sh scripts/make-studio-vignettes.sh <scan of the studio board>` cuts the small drawings of the board into `src/assets/atelier/plan/vignettes/`. It needs ImageMagick 7 and the 8226 pixel scan.
+- Every preview page shows a "Version de travail" strip above the header. Production pages omit it.
+- `src/components/Prose.astro` groups the HTML of the Markdown pages: one section for each second-level heading, blocks for the third-level headings, figures for the testimonials and terms for the price and career lists. Keep the Markdown structure (`##`, `###`, a quotation followed by "Name, Technique - Year") so that the layout stays correct.
 
 ## Open choices
 
 - Decide whether to add an enquiry form. Visitors currently contact the artist by email or telephone.
 - Choose the newsletter service and how visitors subscribe. The static site has no subscription form.
-- Complete the legal notice with the publisher’s legal status, professional address, and SIREN or SIRET number.
+- Confirm the new visual identity with the artist.
+- Write the deposit and cancellation terms of the workshops. The page "Stages" does not state any.
 - Complete the legal notice with the workshop consumer mediator’s name, postal address, and website.
 
 ## About
