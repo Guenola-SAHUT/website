@@ -15,10 +15,13 @@ trap 'rm -rf "$scratch"' EXIT
 cp "$identity/signature.svg" "$root/src/assets/brand/signature.svg"
 cp "$identity/icone.svg" "$root/public/favicon.svg"
 
-for size in 16 32 180; do
+# The browser tab has the stripes. The home screen of a telephone has the signature too.
+for size in 16 32; do
   inkscape "$identity/icone.svg" --export-type=png \
     --export-width="$size" --export-filename="$scratch/icone-$size.png"
 done
+inkscape "$identity/icone-grande.svg" --export-type=png \
+  --export-width=180 --export-filename="$scratch/icone-180.png"
 magick "$scratch/icone-16.png" -strip "$root/public/favicon-16.png"
 magick "$scratch/icone-32.png" -strip "$root/public/favicon-32.png"
 magick "$scratch/icone-180.png" -strip "$root/public/apple-touch-icon.png"
