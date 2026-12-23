@@ -41,8 +41,8 @@ export function courseInstances(sessions: Session[]) {
   return instances.length > 0 ? instances : undefined;
 }
 
-// "Les 6, 8 et 9 juillet 2027", "Du 29 mars 2027 au 5 avril 2027" or "6, 8 and 9 July 2027",
-// "29 March 2027 to 5 April 2027".
+// "Les 6, 8 et 9 juillet 2027", "Du 29 mars au 5 avril 2027" or "6, 8 and 9 July 2027",
+// "29 March to 5 April 2027".
 function sessionLabel({ dates, endDate }: Session, language: Language) {
   const locale = language === 'fr' ? 'fr-FR' : 'en-GB';
   const french = language === 'fr';
@@ -51,7 +51,12 @@ function sessionLabel({ dates, endDate }: Session, language: Language) {
   const list = new Intl.ListFormat(locale);
   const day = (date: string) => full.format(new Date(date));
   const [first, ...others] = dates;
-  if (endDate) return french ? `Du ${day(first)} au ${day(endDate)}` : `${day(first)} to ${day(endDate)}`;
+  if (endDate) {
+    // The year appears once when both dates have the same one.
+    const short = new Intl.DateTimeFormat(locale, { timeZone: 'UTC', day: 'numeric', month: 'long' });
+    const start = first.slice(0, 4) === endDate.slice(0, 4) ? short.format(new Date(first)) : day(first);
+    return french ? `Du ${start} au ${day(endDate)}` : `${start} to ${day(endDate)}`;
+  }
   if (others.length === 0) return french ? `Le ${day(first)}` : day(first);
 
   const last = dates.at(-1)!;
@@ -165,11 +170,9 @@ export function upcomingWorkshops(language: Language) {
     .filter(({ sessions, materials }) => sessions.length > 0 || materials !== undefined);
 }
 
-// The workshops in the studio first, then the trips, each in the order of the dates.
+// All the dates in their order: a visitor compares them with a calendar.
 export function workshopAgenda(language: Language) {
   return upcomingWorkshops(language).flatMap(({ identifier, name, agendaName, duration, price, sessions }) =>
     sessions.map((session) => ({ ...session, identifier, name: agendaName ?? name, duration, price })),
-  ).sort((first, second) =>
-    Number(second.emailLink !== undefined) - Number(first.emailLink !== undefined)
-    || first.startDate.localeCompare(second.startDate));
+  ).sort((first, second) => first.startDate.localeCompare(second.startDate));
 }

@@ -32,4 +32,6 @@ assert.equal(workshopSession({ name: 'Voyage' }, { dates: ['2027-03-29'], endDat
 const english = (session) => workshopSession({ name: 'Oil painting workshop' }, session, { language: 'en' }).dateLabel;
 assert.equal(english(july), '6, 8 and 9 July 2027');
 assert.equal(english({ dates: ['2027-01-13'] }), '13 January 2027');
-assert.equal(english({ dates: ['2027-03-29'], endDate: '2027-04-05' }), '29 March 2027 to 5 April 2027');
+assert.equal(english({ dates: ['2027-03-29'], endDate: '2027-04-05' }), '29 March to 5 April 2027');
+// A stay over the end of a year keeps both years.
+assert.equal(english({ dates: ['2027-12-28'], endDate: '2028-01-03' }), '28 December 2027 to 3 January 2028');
