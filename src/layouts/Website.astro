@@ -2,6 +2,7 @@
 import { getCollection } from 'astro:content';
 import Signature from '../components/Signature.astro';
 import SignedSignature from '../components/SignedSignature.astro';
+import MailHelp from '../components/MailHelp.astro';
 import { contactEmail, contactTelephone, contactTelephoneLink, instagram, internationalTelephone, pinterest } from '../utilities/contact';
 import { getArtwork } from '../utilities/artwork';
 import { frenchPath, languageOf, localPath, type Language } from '../utilities/language';
@@ -221,6 +222,7 @@ const band = spectrum.map((colour, index) =>
         </nav>
       </div>
     </footer>
+    <MailHelp />
     <script is:inline>
       // From a list to the page of a work, and back: the same painting moves from one page to the
       // other. The browser needs the same name on the image of each page. A browser without

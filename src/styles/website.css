@@ -875,3 +875,41 @@ body:has(.contact) .site-footer address a {
     animation-delay: 0s !important;
   }
 }
+
+/* The help for a visitor without a mail program: see MailHelp.astro. */
+
+.mail-help {
+  position: fixed;
+  inset-block-end: 1rem;
+  inset-inline: var(--gutter);
+  z-index: 20;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem 2rem;
+  max-width: 52rem;
+  margin-inline: auto;
+  padding: 1rem 1.25rem;
+  border: 2px solid var(--colour-ink);
+  background: var(--colour-paper);
+  color: var(--colour-ink);
+}
+
+.mail-help-actions {
+  display: flex;
+  align-items: center;
+  gap: 1.25rem;
+}
+
+.mail-help .link {
+  min-height: 2.75rem;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-weight: 650;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+  cursor: pointer;
+}

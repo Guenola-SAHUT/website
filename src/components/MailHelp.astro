@@ -1,0 +1,54 @@
+---
+// The help for a visitor without a mail program: a `mailto:` link does nothing there, without a
+// message. If the window keeps the focus after a click on such a link, no program opened, and
+// this part shows the address with a button that copies it.
+import { contactEmail } from '../utilities/contact';
+import { languageOf } from '../utilities/language';
+
+const text = {
+  fr: { label: 'Aide pour écrire', question: 'Votre messagerie ne s’est pas ouverte ? Mon adresse est', copy: 'Copier l’adresse', copied: 'Adresse copiée', close: 'Fermer' },
+  en: { label: 'Help to write', question: 'Your mail program did not open? My address is', copy: 'Copy the address', copied: 'Address copied', close: 'Close' },
+}[languageOf(Astro.currentLocale)];
+---
+
+<aside class="mail-help" aria-label={text.label} data-mail-help data-address={contactEmail} hidden>
+  <p role="status" data-mail-status data-question={`${text.question} ${contactEmail}`} data-copied={text.copied}></p>
+  <p class="mail-help-actions">
+    <button type="button" class="button" data-mail-copy>{text.copy}</button>
+    <button type="button" class="link" data-mail-close>{text.close}</button>
+  </p>
+</aside>
+<script>
+  const help = document.querySelector<HTMLElement>('[data-mail-help]')!;
+  const status = help.querySelector<HTMLElement>('[data-mail-status]')!;
+  const { address } = help.dataset;
+  let origin: HTMLElement | undefined;
+
+  document.addEventListener('click', (event) => {
+    const link = (event.target as Element).closest<HTMLAnchorElement>('a[href^="mailto:"]');
+    // Only a message to the artist: another link gives its own address or lets the visitor choose.
+    if (!link?.href.startsWith(`mailto:${address}`)) return;
+    origin = link;
+    setTimeout(() => {
+      if (document.hidden || !document.hasFocus()) return;
+      help.hidden = false;
+      status.textContent = status.dataset.question!;
+    }, 1500);
+  });
+  help.querySelector('[data-mail-copy]')!.addEventListener('click', async () => {
+    try {
+      await navigator.clipboard.writeText(address!);
+      status.textContent = status.dataset.copied!;
+    } catch {
+      // The browser refuses the clipboard: the address stays visible, and the visitor can select it.
+      getSelection()?.selectAllChildren(status);
+    }
+  });
+  function close() {
+    const inside = help.contains(document.activeElement);
+    help.hidden = true;
+    if (inside) origin?.focus();
+  }
+  help.querySelector('[data-mail-close]')!.addEventListener('click', close);
+  document.addEventListener('keydown', ({ key }) => { if (key === 'Escape' && !help.hidden) close(); });
+</script>
