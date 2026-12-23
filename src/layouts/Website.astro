@@ -112,8 +112,10 @@ const navigation = [
   { id: 'contact', path: '/contact' },
 ].map(({ id, path }) => {
   const href = localPath(path, language);
-  return { href, label: text.labels[id as keyof typeof text.labels], current: pathname === href || pathname.startsWith(`${href}/`) };
+  return { id, href, label: text.labels[id as keyof typeof text.labels], current: pathname === href || pathname.startsWith(`${href}/`) };
 });
+// The header leads to the works, the workshops and the artist. The footer lists every page.
+const headerNavigation = navigation.filter(({ id }) => id !== 'commander' && id !== 'contact');
 const home = localPath('/', language);
 
 // The whole catalogue as one band: one stripe for each work, in the order of the hues.
@@ -183,7 +185,7 @@ const band = spectrum.map((colour, index) =>
         <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="navigation" data-close={text.close} hidden>Menu</button>
         <nav id="navigation" class="site-navigation" aria-label={text.navigation}>
           <ul role="list">
-            {navigation.map(({ href, label, current }) => (
+            {headerNavigation.map(({ href, label, current }) => (
               <li><a href={href} aria-current={current ? 'page' : undefined}>{label}</a></li>
             ))}
             <li class="language-wide"><a href={localPath(french, other.language)} lang={other.language} hreflang={other.language} data-language-link>{other.label}</a></li>
