@@ -26,6 +26,8 @@ export const artworkMetadata = z.object({
   // Position of the work in the main gallery of its technique. For watercolours, the
   // position is in the gallery of the series.
   order: z.number().int().positive().optional(),
+  // Keeps the work off every website.
+  withheld: z.boolean().optional(),
 });
 
 export async function readCatalogue(root: string) {
@@ -125,6 +127,12 @@ export function artworkLoader(): Loader {
             const error = entry.error ?? identifier.error;
             if (published) throw error;
             logger.warn(`Skipping malformed or empty draft ${path}: ${error?.message}`);
+            continue;
+          }
+
+          // For example, the image shows the address of a client.
+          if (entry.data.withheld) {
+            if (published) throw new Error('A withheld work cannot have valide: true.');
             continue;
           }
 
