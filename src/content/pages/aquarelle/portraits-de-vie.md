@@ -1,6 +1,6 @@
 ---
 title: "Aquarelle - Portraits de vie"
-description: "Les portraits de vie à l’aquarelle, les étapes de commande et les tarifs de Guénola Sahut."
+description: "Les lieux et les objets de votre vie, réunis dans une aquarelle. À partir de 340 €. Formats, tarifs et étapes de la commande."
 order: 2
 heading: "Aquarelle - portraits de vie"
 contactSubject: "Demande de portrait de vie"
@@ -28,6 +28,8 @@ En tant qu’artiste, je suis attentive à vos impressions devant mon travail. S
 <h2 id="tarifs">Tarifs</h2>
 
 Ces prix sont indicatifs. Un devis confirme le montant de votre commande.
+
+Les formats sont dessinés à l’échelle. Le rectangle gris représente une feuille A4.
 
 - 50 x 40 cm : 340 € TTC
 - 50 x 50 cm : 420 € TTC

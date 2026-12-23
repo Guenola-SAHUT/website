@@ -1,0 +1,41 @@
+---
+// A work above a sofa, drawn to scale: the visitor sees how large it is. Only for a work whose
+// dimensions are in the catalogue. The scene is 340 cm wide and 215 cm high, the sofa 200 cm.
+import ArtworkPicture from './ArtworkPicture.astro';
+import type { Artwork } from '../utilities/artwork';
+import { formatSize, languageOf } from '../utilities/language';
+
+interface Props {
+  work: Artwork;
+}
+
+const { work } = Astro.props;
+const size = work.data.size_cm!;
+const language = languageOf(Astro.currentLocale);
+const text = language === 'fr'
+  ? { heading: 'Chez vous', caption: `Le tableau (${formatSize(size, language)}) au-dessus d’un canapé de 2 mètres.` }
+  : { heading: 'In your home', caption: `The painting (${formatSize(size, language)}) above a 2-metre sofa.` };
+const [width, height] = size;
+// The centre of the work is 150 cm above the floor, or higher when the work is tall: it stays
+// 15 cm above the sofa.
+const bottom = Math.max(150 - height / 2, 97);
+---
+
+<section class="section container to-scale" aria-labelledby="echelle">
+  <h2 id="echelle">{text.heading}</h2>
+  <figure>
+    <div class="to-scale-room" style={`--room: ${work.data.colours.wash}`}>
+      <div class="to-scale-work" style={`width: ${(width / 340) * 100}%; bottom: ${(bottom / 215) * 100}%`}>
+        <ArtworkPicture {work} sizes="(min-width: 60rem) 36rem, 45vw" maxWidth={960} decorative />
+      </div>
+      <svg class="to-scale-sofa" viewBox="0 0 200 82" aria-hidden="true">
+        <path d="M14 60V8a8 8 0 0 1 8-8h156a8 8 0 0 1 8 8v52z" />
+        <path class="to-scale-seat" d="M18 38h164v18H18z" />
+        <path d="M0 32a9 9 0 0 1 18 0v24h164V32a9 9 0 0 1 18 0v40H0z" />
+        <path d="M10 72h5v10h-5zM185 72h5v10h-5z" />
+        <path class="to-scale-seam" d="M100 2v54M18 38h164" />
+      </svg>
+    </div>
+    <figcaption>{text.caption}</figcaption>
+  </figure>
+</section>

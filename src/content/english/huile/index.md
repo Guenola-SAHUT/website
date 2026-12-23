@@ -9,9 +9,17 @@ Light, warmth and intense colour: that is what I discovered at the École d’É
 
 <h2 id="ma-facon-de-peindre">From shadow to light</h2>
 
-I start with thin washes, to block in the main shapes quickly on the canvas. Then I take my time to prepare a palette with every tone of the subject, and I paint with broad brushes.
+<h3 id="les-jus">The washes</h3>
 
-I save the details and the white paint for the finishing touches. This is how I go “from shadow to light”.
+I start with thin washes, to block in the main shapes quickly on the canvas.
+
+<h3 id="la-palette">The palette</h3>
+
+I take my time to prepare a palette with every tone of the subject, then I paint with broad brushes.
+
+<h3 id="les-dernieres-touches">The finishing touches</h3>
+
+I save the details and the white paint for the end. This is how I go “from shadow to light”.
 
 <h2 id="temoignages">What clients say</h2>
 

@@ -39,8 +39,17 @@ const galleryGroups = z.array(z.object({
   series: z.array(catalogueIdentifier),
   // Work of the card of the group. The room of the group takes its colour.
   cover: catalogueIdentifier.optional(),
-  // Works that close the room, for example the boards on white paper.
+  // The hang: the works in their order on the wall. A work can come from another room. The works
+  // of the series that are not in the list follow, and the works of `last` close the room.
+  hang: identifierList('hang').optional(),
   last: identifierList('last').optional(),
+}));
+
+// The same person as a child and later. The year is the one that the artist wrote on the drawing.
+const pairs = z.array(z.object({
+  child: catalogueIdentifier,
+  grown: catalogueIdentifier,
+  year: z.number().int(),
 }));
 
 const pages = defineCollection({
@@ -60,12 +69,13 @@ const pages = defineCollection({
       for (const { id, filePath, data } of context.store.values()) {
         const { wall, stripes, opener } = selectedWorks.parse(data);
         const page = filePath ?? id;
-        // The cover and the last works of a room are works of this room. The directory of a work is its series.
-        for (const { cover, last = [], series } of galleryGroups.parse(data.galleryGroups ?? [])) {
-          for (const [key, identifier] of [...(cover ? [['cover', cover]] : []), ...last.map((identifier) => ['last', identifier])]) {
-            if (!files.some((file) => basename(file, '.yaml') === identifier && series.includes(basename(dirname(file))))) {
-              throw new Error(`Unknown artwork identifier "${identifier}" for "${key}" in ${page}: expected a work of the series ${series.join(', ')}.`);
-            }
+        for (const identifier of pairs.parse(data.pairs ?? []).flatMap(({ child, grown }) => [child, grown])) {
+          if (!identifiers.has(identifier)) throw new Error(`Unknown artwork identifier "${identifier}" for "pairs" in ${page}.`);
+        }
+        // The cover of a room is a work of this room. The directory of a work is its series.
+        for (const { cover, series } of galleryGroups.parse(data.galleryGroups ?? [])) {
+          if (cover && !files.some((file) => basename(file, '.yaml') === cover && series.includes(basename(dirname(file))))) {
+            throw new Error(`Unknown artwork identifier "${cover}" for "cover" in ${page}: expected a work of the series ${series.join(', ')}.`);
           }
         }
         // The home page shows oil paintings.
@@ -74,6 +84,10 @@ const pages = defineCollection({
           ...(wall ?? []).map((identifier) => ({ key: 'wall', identifier })),
           ...(stripes ?? []).map((identifier) => ({ key: 'stripes', identifier })),
           ...(opener ? [{ key: 'opener', identifier: opener }] : []),
+          ...galleryGroups.parse(data.galleryGroups ?? []).flatMap(({ hang = [], last = [] }) => [
+            ...hang.map((identifier) => ({ key: 'hang', identifier })),
+            ...last.map((identifier) => ({ key: 'last', identifier })),
+          ]),
         ];
         for (const { key, identifier } of selection) {
           if (!identifiers.has(identifier)) {
@@ -94,6 +108,7 @@ const pages = defineCollection({
     description: z.string(),
     order: z.number().int(),
     galleryGroups: galleryGroups.optional(),
+    pairs: pairs.optional(),
     contactSubject: z.string().optional(),
   }),
 });
@@ -119,12 +134,15 @@ const artwork = defineCollection({
   loader: artworkLoader(),
   schema: ({ image }) => artworkMetadata.extend({
     image: image(),
+    // The close-up that artwork-loader.ts cuts out of the image.
+    detail: image().optional(),
     workingVersion: z.boolean(),
     colours: z.object({
       accent: z.string(),
       wall: z.string(),
       wash: z.string(),
       families: z.array(z.enum(colourFamilies)),
+      pale: z.boolean(),
     }),
   }),
 });

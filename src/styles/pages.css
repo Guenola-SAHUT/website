@@ -54,32 +54,45 @@
   list-style: none;
 }
 
+/* Each format is a sheet drawn to scale. The small grey sheet in its corner is an A4. */
 [data-section="tarifs"] .term-list {
+  --centimetre: calc((min(100vw, var(--page-width)) - 2 * var(--gutter)) / 330);
   display: grid;
-  gap: 0 clamp(2rem, 5vw, 5rem);
-  margin-block-start: 1.75rem;
+  grid-template-columns: repeat(3, auto);
+  justify-content: start;
+  align-items: end;
+  gap: 2.25rem clamp(0.75rem, 2.5vw, 2.5rem);
+  margin-block-start: 2.25rem;
 }
 
 [data-section="tarifs"] .term-list li {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 0 1rem;
-  padding-block: 0.6rem;
-  border-block-end: 1px solid var(--line);
+  display: grid;
   font-family: var(--font-display);
-  font-size: var(--text-h3);
+  font-size: clamp(1.0625rem, 0.95rem + 0.5vw, 1.375rem);
+  line-height: 1.3;
+  white-space: nowrap;
+}
+
+[data-section="tarifs"] .term-list li::before {
+  content: "";
+  width: calc(var(--sheet-width) * var(--centimetre));
+  aspect-ratio: var(--sheet-width) / var(--sheet-height);
+  margin-block-end: 0.75rem;
+  border: 1px solid var(--colour-quiet);
+  background:
+    linear-gradient(var(--colour-rule), var(--colour-rule)) left bottom / calc(21 * var(--centimetre)) calc(29.7 * var(--centimetre)) no-repeat
+    var(--sheet, var(--colour-paper));
 }
 
 [data-section="tarifs"] .term {
   font-family: var(--font-text);
-  font-size: var(--text-lead);
+  font-size: var(--text-body);
 }
 
 @media (min-width: 60rem) {
   [data-section="tarifs"] .term-list {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+    --centimetre: calc((min(100vw, var(--page-width)) - 2 * var(--gutter)) / 520);
+    grid-template-columns: repeat(6, auto);
   }
 }
 
@@ -392,4 +405,65 @@
 
 .not-found-english {
   margin-block-start: 1.75rem;
+}
+
+/* The way of painting: a close-up above each step */
+
+.prose-block > a:has(> picture) {
+  display: block;
+  margin-block-end: 1rem;
+}
+
+.prose-block > a img {
+  width: 100%;
+}
+
+/* The same person as a child and later: two works of the same height, side by side */
+
+.diptychs h2 {
+  margin-block-end: clamp(1.25rem, 2.5vw, 2rem);
+}
+
+.diptych + .diptych {
+  margin-block-start: clamp(2.5rem, 6vw, 5rem);
+}
+
+.diptych-works {
+  display: flex;
+  gap: clamp(0.5rem, 1.2vw, 1rem);
+}
+
+.diptych-works img {
+  width: 100%;
+}
+
+.diptych-text {
+  margin-block-start: 1rem;
+}
+
+.diptych-text h3 {
+  margin-block-end: 0.35rem;
+}
+
+.diptych-words {
+  max-width: 22em;
+  margin-block-start: clamp(2.5rem, 6vw, 5rem);
+  font-family: var(--font-display);
+  font-size: clamp(1.625rem, 1.2rem + 1.8vw, 2.75rem);
+  letter-spacing: -0.015em;
+  line-height: 1.12;
+  text-wrap: balance;
+}
+
+@media (min-width: 60rem) {
+  .diptych {
+    display: flex;
+    align-items: end;
+    gap: clamp(2rem, 4vw, 4rem);
+  }
+
+  .diptych-works {
+    flex: none;
+    width: min(70%, min(78svh, 38rem) * var(--ratio));
+  }
 }

@@ -38,7 +38,6 @@ Mon atelier est ouvert aux enfants, aux amis, à vous aussi…
   - Galerie Levasseur à Paris
   - Galerie Saint Romain à Rouen
   - Villa-vogue à Rouen
-  - et plein d’autres…
 - Depuis 2000 : Perspectives
 - Depuis 2000 : Stages pour adultes
 - 2003 : Nouvel atelier à Rouen

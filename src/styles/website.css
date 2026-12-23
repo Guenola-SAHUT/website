@@ -342,6 +342,24 @@ main:not(:has(> :is(.contact, .room, .not-found, .text-page, .work-pagination)))
   text-decoration-thickness: 4px;
 }
 
+/* A button that looks like a link: it sends the address of the page */
+
+.share {
+  display: inline-flex;
+  align-items: center;
+  justify-self: start;
+  min-height: 2.75rem;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: start;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+  cursor: pointer;
+}
+
 /* The label of a work, as on a museum wall */
 
 .cartel {

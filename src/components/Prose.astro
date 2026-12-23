@@ -11,6 +11,8 @@
 // `part` selects what the component renders: the introduction (the content before the first
 // second-level heading), the sections, or both. A page uses two instances to put the
 // introduction in its opening and the sections in its body.
+// A slot named `figure-<identifier>` adds a figure above the third-level heading that has this
+// identifier.
 // A slot named `chapter-<n>` starts a chapter at the element number n of the introduction,
 // from 0: the chapter holds the content of the slot, then the elements up to the next chapter.
 import render from 'dom-serializer';
@@ -44,6 +46,7 @@ function wrap(name: string, attributes: Record<string, string>, children: ChildN
 
 // Puts the text before " : " of each list item in <span class="term">.
 // An item without " : " stays as it is.
+// A price for "50 x 40 cm" also gets its width and its height: the styles draw the sheet to scale.
 function markTerms(list: Element) {
   list.attribs.class = [list.attribs.class, 'term-list'].filter(Boolean).join(' ');
   list.attribs.role = 'list';
@@ -53,6 +56,8 @@ function markTerms(list: Element) {
     const first = container.children[0];
     const match = first && isText(first) ? term.exec(first.data) : null;
     if (!match) continue;
+    const size = /(\d+) x (\d+)/.exec(match[2]);
+    if (size) item.attribs.style = `--sheet-width: ${size[1]}; --sheet-height: ${size[2]}`;
     container.children.splice(0, 1,
       new Text(match[1]),
       wrap('span', { class: 'term' }, [new Text(match[2])]),
@@ -97,7 +102,8 @@ function section(nodes: ChildNode[], identifier: string | undefined) {
   parts.forEach(({ kind, node, body }, index) => {
     let item = node;
     if (kind === 'block') {
-      item = wrap('div', { class: 'prose-block' }, [node, ...body!]);
+      const figure = figures.get((node as Element).attribs.id) ?? [];
+      item = wrap('div', { class: 'prose-block' }, [...figure, node, ...body!]);
     }
     if (!kind) {
       output.push(item);
@@ -111,6 +117,11 @@ function section(nodes: ChildNode[], identifier: string | undefined) {
 }
 
 const document = parseDocument(await Astro.slots.render('default'));
+const figures = new Map<string, ChildNode[]>();
+for (const heading of DomUtils.getElementsByTagName('h3', document)) {
+  const name = `figure-${heading.attribs.id}`;
+  if (heading.attribs.id && Astro.slots.has(name)) figures.set(heading.attribs.id, parseDocument(await Astro.slots.render(name)).children);
+}
 const groups: { identifier?: string; nodes: ChildNode[] }[] = [{ nodes: [] }];
 for (const node of document.children) {
   if (isElement(node, 'h2')) groups.push({ identifier: node.attribs.id, nodes: [] });

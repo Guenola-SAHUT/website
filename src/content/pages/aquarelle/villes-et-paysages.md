@@ -29,6 +29,8 @@ En tant qu’artiste, je suis attentive à vos impressions devant mon travail. S
 
 Ces prix sont indicatifs. Un devis confirme le montant de votre commande.
 
+Les formats sont dessinés à l’échelle. Le rectangle gris représente une feuille A4.
+
 - 50 x 40 cm : 250 € TTC
 - 50 x 50 cm : 300 € TTC
 - 70 x 50 cm : 350 € TTC

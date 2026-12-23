@@ -61,7 +61,7 @@ For unvalidated entries, the development server with a preview origin checks the
 
 - In [accueil.md](src/content/pages/accueil.md), edit `stripes` for the paintings of the stripes (the first one opens the page) and `wall` for the rows below. Both hold oil paintings.
 - In a technique or commission page, edit `opener` for the work that opens the page. The page takes its colour.
-- In [galerie.md](src/content/pages/huile/galerie.md), edit `cover` in `galleryGroups` for the work that gives its colour to a room. `last` lists the works that close the room.
+- In [galerie.md](src/content/pages/huile/galerie.md), edit `cover` in `galleryGroups` for the work that gives its colour to a room. `hang` lists the works in their order on the wall, and can take a work from another series. `last` lists the works that close the room.
 
 List the catalogue identifiers in order of preference. Each identifier is the name of the catalogue file without its extension. Every identifier must exist in the catalogue and match the technique of its page. An unknown identifier, an identifier of the wrong technique or a duplicate in the same list fails the build and names the page file, the key and the identifier. The technique check covers well-formed draft entries. A draft that cannot be parsed has no technique check.
 

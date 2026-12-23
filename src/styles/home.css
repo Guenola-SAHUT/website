@@ -107,11 +107,12 @@ html:not(.js) .stripes-hint {
 
   .hero-work {
     width: min(100vw, 54svh * var(--ratio));
-    margin-inline-start: auto;
+    margin-inline: auto;
   }
 
+  /* A narrow painting hangs in the middle of its wall. Its label starts at its edge. */
   .hero-work .cartel {
-    padding-inline: var(--gutter);
+    padding-inline: max(0px, var(--gutter) - (100vw - min(100vw, 54svh * var(--ratio))) / 2);
   }
 }
 
@@ -229,6 +230,46 @@ html:not(.js) .stripes-hint {
 
 .home-oils-end figcaption {
   color: var(--quiet);
+}
+
+/* The brushwork: a close-up across the window, then the words of the artist on its wall */
+
+.brushwork {
+  margin-block-start: var(--space-section);
+  background: var(--ground);
+  color: #ffffff;
+}
+
+.close-up img,
+img.close-up {
+  display: block;
+  width: 100%;
+}
+
+@media (max-width: 47.99rem) {
+  /* A close-up is already a part of a work: a square shows the strokes larger on a telephone. */
+  :is(.brushwork, .work-close-up) img {
+    aspect-ratio: 1;
+    object-fit: cover;
+  }
+}
+
+.brushwork figcaption {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  justify-content: space-between;
+  gap: 1rem 3rem;
+  padding-block: clamp(1.75rem, 4vw, 3.5rem);
+}
+
+.brushwork-words {
+  max-width: 22em;
+  font-family: var(--font-display);
+  font-size: clamp(1.625rem, 1.2rem + 1.8vw, 2.75rem);
+  letter-spacing: -0.015em;
+  line-height: 1.12;
+  text-wrap: balance;
 }
 
 /* The workshops: a photograph to the edge, and the dates */

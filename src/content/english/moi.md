@@ -37,7 +37,6 @@ My studio is open to children, to friends, and to you too…
   - Galerie Levasseur, Paris
   - Galerie Saint Romain, Rouen
   - Villa-vogue, Rouen
-  - and many more…
 - Since 2000 : Perspective drawings
 - Since 2000 : Workshops for adults
 - 2003 : New studio in Rouen

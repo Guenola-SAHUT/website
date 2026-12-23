@@ -27,6 +27,8 @@ As an artist, I pay close attention to how you respond to my work. You only pay 
 
 These prices are a guide and include all taxes. A quote confirms the price of your commission.
 
+The sizes are drawn to scale. The grey rectangle is an A4 sheet.
+
 - 50 x 40 cm : €250
 - 50 x 50 cm : €300
 - 70 x 50 cm : €350

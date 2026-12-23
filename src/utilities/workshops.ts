@@ -165,8 +165,11 @@ export function upcomingWorkshops(language: Language) {
     .filter(({ sessions, materials }) => sessions.length > 0 || materials !== undefined);
 }
 
+// The workshops in the studio first, then the trips, each in the order of the dates.
 export function workshopAgenda(language: Language) {
   return upcomingWorkshops(language).flatMap(({ identifier, name, agendaName, duration, price, sessions }) =>
     sessions.map((session) => ({ ...session, identifier, name: agendaName ?? name, duration, price })),
-  ).sort((first, second) => first.startDate.localeCompare(second.startDate));
+  ).sort((first, second) =>
+    Number(second.emailLink !== undefined) - Number(first.emailLink !== undefined)
+    || first.startDate.localeCompare(second.startDate));
 }

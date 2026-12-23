@@ -1,6 +1,6 @@
 ---
 title: "Watercolours - Life portraits"
-description: "Life portraits in watercolour: the places and objects of a life in one composition. Guide prices and how a commission works."
+description: "The places and objects of your life, in one watercolour. From €340. Sizes, prices and how a commission works."
 heading: "Life portraits"
 contactSubject: "Life portrait commission"
 ---
@@ -26,6 +26,8 @@ As an artist, I pay close attention to how you respond to my work. You only pay 
 <h2 id="tarifs">Prices</h2>
 
 These prices are a guide and include all taxes. A quote confirms the price of your commission.
+
+The sizes are drawn to scale. The grey rectangle is an A4 sheet.
 
 - 50 x 40 cm : €340
 - 50 x 50 cm : €420

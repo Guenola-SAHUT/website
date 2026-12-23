@@ -203,3 +203,71 @@
 .work-pagination a:hover .work-pagination-title {
   text-decoration: underline;
 }
+
+/* Under the stage: the address of the painter, the close-up and the work drawn to scale */
+
+.work-contact {
+  display: grid;
+  justify-items: start;
+}
+
+.work-contact a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+}
+
+.to-scale h2 {
+  margin-block-end: clamp(1.25rem, 2.5vw, 2rem);
+}
+
+.to-scale-room {
+  position: relative;
+  aspect-ratio: 340 / 215;
+  overflow: hidden;
+  background: linear-gradient(color-mix(in oklab, var(--room) 35%, #ffffff) 93%, var(--colour-rule) 93%);
+}
+
+.to-scale-work {
+  position: absolute;
+  inset-inline-start: 50%;
+  translate: -50%;
+}
+
+.to-scale-work img {
+  width: 100%;
+  box-shadow: 0 0.35rem 1rem rgb(28 26 36 / 0.28);
+}
+
+.to-scale-sofa {
+  position: absolute;
+  inset-inline-start: 50%;
+  bottom: 3.5%;
+  width: calc(200% / 3.4);
+  translate: -50%;
+  fill: #6d6a72;
+}
+
+.to-scale-seat {
+  fill: #7d7a82;
+}
+
+.to-scale-seam {
+  fill: none;
+  stroke: #57545c;
+}
+
+.to-scale figcaption {
+  margin-block-start: 0.6rem;
+  color: var(--quiet);
+}
+
+@media (min-width: 60rem) {
+  .to-scale figure {
+    max-width: 62rem;
+  }
+}
+
+.counterpart-heading {
+  margin-block-end: clamp(1.25rem, 2.5vw, 2rem);
+}

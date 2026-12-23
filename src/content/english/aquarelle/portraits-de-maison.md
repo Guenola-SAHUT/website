@@ -1,7 +1,7 @@
 ---
 title: "Watercolours - House portraits"
 seoTitle: "Watercolour house portraits to commission"
-description: "I paint a watercolour portrait of your house from your photographs. Sizes, guide prices and how a commission works."
+description: "Your house in watercolour, from your photographs and your memories. From €250. Sizes, prices and how a commission works."
 heading: "House portraits"
 contactSubject: "House portrait commission"
 ---
@@ -29,6 +29,8 @@ As an artist, I pay close attention to how you respond to my work. You only pay 
 <h2 id="tarifs">Prices</h2>
 
 These prices are a guide and include all taxes. A quote confirms the price of your commission.
+
+The sizes are drawn to scale. The grey rectangle is an A4 sheet.
 
 - 50 x 40 cm : €250
 - 50 x 50 cm : €300

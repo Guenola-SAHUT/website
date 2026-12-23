@@ -9,8 +9,6 @@ contactSubject: "Sanguine portrait commission"
 
 First of all, I try to understand my young sitters: what makes them happy, what makes them sad? Are they dreamers? Are they quick to laugh? Then my pencil moves over the paper, line by line, patiently, trying to catch the sensitivity and the truth of the child.
 
-The portrait will always be a faithful record of a moment in their life.
-
 <h2 id="etapes-de-creation">How it works</h2>
 
 ### What do you have in mind?
@@ -30,6 +28,8 @@ As an artist, I pay close attention to how you respond to my work. You only pay 
 <h2 id="tarifs">Prices</h2>
 
 These prices are a guide and include all taxes. A quote confirms the price of your commission.
+
+The sizes are drawn to scale. The grey rectangle is an A4 sheet.
 
 - 30 x 30 cm : €200
 - 40 x 30 cm : €200

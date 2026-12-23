@@ -1,0 +1,48 @@
+---
+// The same person drawn as a child and painted later, side by side and at the same height.
+import ArtworkPicture from './ArtworkPicture.astro';
+import { techniqueNames, workTitle, type Artwork } from '../utilities/artwork';
+import { languageOf, localPath } from '../utilities/language';
+
+interface Props {
+  pairs: { child: Artwork; grown: Artwork; year: number }[];
+}
+
+const { pairs } = Astro.props;
+const language = languageOf(Astro.currentLocale);
+const text = language === 'fr'
+  ? {
+      heading: 'Le temps qui passe',
+      child: (year: number) => `Enfant, à la sanguine, en ${year}.`,
+      grown: 'Jeune homme, à l’huile, au bord de la mer.',
+      words: 'Ce portrait sera pour toujours le témoignage fidèle d’un instant de sa vie.',
+    }
+  : {
+      heading: 'As time goes by',
+      child: (year: number) => `As a child, in sanguine, in ${year}.`,
+      grown: 'As a young man, in oils, by the sea.',
+      words: 'The portrait will always be a faithful record of a moment in their life.',
+    };
+const ratio = (work: Artwork) => work.data.image.width / work.data.image.height;
+---
+
+<section class="section container diptychs" aria-labelledby="le-temps-qui-passe">
+  <h2 id="le-temps-qui-passe">{text.heading}</h2>
+  {pairs.map(({ child, grown, year }) => (
+    <article class="diptych">
+      <div class="diptych-works" style={`--ratio: ${(ratio(child) + ratio(grown)).toFixed(4)}`}>
+        {[child, grown].map((work) => (
+          <a href={localPath(`/oeuvres/${work.id}`, language)} style={`flex: ${ratio(work).toFixed(4)} 1 0`} aria-label={`${workTitle(work, language)}, ${techniqueNames[language][work.data.technique].toLowerCase()}`}>
+            <ArtworkPicture {work} sizes={`(min-width: 60rem) ${Math.round(ratio(work) * 37)}rem, ${Math.round((ratio(work) / (ratio(child) + ratio(grown))) * 100)}vw`} decorative />
+          </a>
+        ))}
+      </div>
+      <div class="diptych-text">
+        <h3>{workTitle(child, language)}</h3>
+        <p>{text.child(year)}</p>
+        <p>{text.grown}</p>
+      </div>
+    </article>
+  ))}
+  <p class="diptych-words">{text.words}</p>
+</section>

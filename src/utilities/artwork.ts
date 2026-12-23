@@ -1,4 +1,4 @@
-import { getCollection, type CollectionEntry } from 'astro:content';
+import { getCollection, getEntry, type CollectionEntry } from 'astro:content';
 import { preview } from './deployment.mjs';
 import type { Language } from './language';
 
@@ -95,11 +95,32 @@ export function pickWorks(works: Artwork[], preferred: string[], count: number, 
   return [...chosen, ...works.filter((work) => matches(work) && !chosen.includes(work))].slice(0, count);
 }
 
-// The works of a room of the gallery. The works of `last` come at the end, in the order of this list.
-export function roomWorks(works: Artwork[], { series, last = [] }: { series: string[]; last?: string[] }) {
-  const room = works.filter((work) => series.includes(work.data.series));
+// The portraits of the same person as a child and later, when both works are available.
+export async function portraitPairs() {
+  const works = await getArtwork();
+  const find = (id: string) => works.find((work) => work.id === id);
+  const page = await getEntry('pages', 'sanguine');
+  return (page?.data.pairs ?? []).flatMap(({ child, grown, year }) => {
+    const [first, second] = [find(child), find(grown)];
+    return first && second ? [{ child: first, grown: second, year }] : [];
+  });
+}
+
+export interface Room {
+  series: string[];
+  hang?: string[];
+  last?: string[];
+}
+
+// The works of a room of the gallery, in the order of its hang. A work that the hang of another
+// room holds is in that room only.
+export function roomWorks(works: Artwork[], room: Room, rooms: Room[]) {
+  const listed = ({ hang = [], last = [] }: Room) => [...hang, ...last];
+  const elsewhere = new Set(rooms.filter((other) => other !== room).flatMap(listed));
+  const find = (ids: string[]) => ids.map((id) => works.find((work) => work.id === id)).filter((work) => work !== undefined);
   return [
-    ...room.filter((work) => !last.includes(work.id)),
-    ...last.map((id) => room.find((work) => work.id === id)).filter((work) => work !== undefined),
+    ...find(room.hang ?? []),
+    ...works.filter((work) => room.series.includes(work.data.series) && !listed(room).includes(work.id) && !elsewhere.has(work.id)),
+    ...find(room.last ?? []),
   ];
 }

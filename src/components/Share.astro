@@ -1,0 +1,32 @@
+---
+// Sends the address of the page: with the sharing menu of the device, else a copy of the link.
+// Without the script the button is absent.
+import { languageOf } from '../utilities/language';
+
+const text = languageOf(Astro.currentLocale) === 'fr'
+  ? { share: 'Envoyer à quelqu’un', copied: 'Le lien est copié' }
+  : { share: 'Send to someone', copied: 'The link is copied' };
+---
+
+<button class="share" type="button" data-share data-copied={text.copied} aria-live="polite" hidden>{text.share}</button>
+<script>
+  // The types say that every browser has the sharing menu. Several desktop browsers do not.
+  const canShare = typeof navigator.share === 'function';
+  for (const button of document.querySelectorAll<HTMLButtonElement>('[data-share]')) {
+    if (!canShare && !navigator.clipboard) continue;
+    button.hidden = false;
+    button.addEventListener('click', async () => {
+      const url = document.querySelector<HTMLLinkElement>('link[rel="canonical"]')!.href;
+      try {
+        if (canShare) {
+          await navigator.share({ title: document.title, url });
+        } else {
+          await navigator.clipboard.writeText(url);
+          button.textContent = button.dataset.copied!;
+        }
+      } catch {
+        // The visitor closed the sharing menu.
+      }
+    });
+  }
+</script>

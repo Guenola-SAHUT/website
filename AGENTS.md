@@ -8,7 +8,7 @@ Website of Guénola SAHUT (guenola-sahut.fr), a French painter: static Astro sit
 - Artwork images come from the [oeuvres](https://github.com/Guenola-SAHUT/oeuvres) repository (corrected web sources). Do not add artwork images by hand.
 - The mark is the painted signature of the artist (`src/assets/brand/signature.svg`, master in `identite/signature`), in madder `#8a1346` or in white. The logo of 2019 and the colour `#88A2AA` are not in use.
 - The colours of the pages come from the works: `src/utilities/colour.ts` measures them. Do not choose a wall colour by hand.
-- Show each work whole. Do not crop a work with `object-fit: cover` or a fixed frame.
+- Show each work whole. Do not crop a work with `object-fit: cover` or a fixed frame. The close-ups of `src/components/CloseUp.astro` are the only exception.
 - DNS is on Cloudflare. Mail uses Cloudflare Email Routing: never change the MX or the SPF record.
 
 ## Rules

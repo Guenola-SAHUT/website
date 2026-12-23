@@ -11,9 +11,17 @@ La lumière, la chaleur, l’intensité des couleurs : c’est ce que j’ai d�
 
 <h2 id="ma-facon-de-peindre">De l’ombre à la lumière</h2>
 
-Je commence par le travail des jus, pour situer rapidement les masses sur la toile. Puis je prépare lentement une palette riche de tous les tons du sujet, et je peins avec des pinceaux à large brosse.
+<h3 id="les-jus">Les jus</h3>
 
-Je garde les détails et la couleur blanche pour les dernières touches du tableau. C’est ainsi que l’on « passe de l’ombre à la lumière ».
+Je commence par le travail des jus, pour situer rapidement les masses sur la toile.
+
+<h3 id="la-palette">La palette</h3>
+
+Je prépare lentement une palette riche de tous les tons du sujet, puis je peins avec des pinceaux à large brosse.
+
+<h3 id="les-dernieres-touches">Les dernières touches</h3>
+
+Je garde les détails et la couleur blanche pour la fin. C’est ainsi que l’on « passe de l’ombre à la lumière ».
 
 <h2 id="temoignages">Témoignages</h2>
 

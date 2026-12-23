@@ -1,16 +1,17 @@
 import { getCollection } from 'astro:content';
-import { getArtwork, roomWorks, type Artwork } from './artwork';
+import { getArtwork, portraitPairs, roomWorks, type Artwork } from './artwork';
 import { colourDifference } from './colour';
 
 // One page for each work, with its neighbours in the gallery and the works of near colours.
 export async function artworkPaths() {
   const works = await getArtwork();
+  const pairs = await portraitPairs();
   const groups = (await getCollection('pages', ({ id }) => id === 'huile/galerie'))[0]?.data.galleryGroups ?? [];
   // The oil paintings follow the order of /huile/galerie: the groups in their order,
   // then the other series. The other works follow the gallery of their series page.
   const oils = works.filter((work) => work.data.technique === 'huile');
   const oilOrder = [
-    ...groups.flatMap((group) => roomWorks(oils, group)),
+    ...groups.flatMap((group) => roomWorks(oils, group, groups)),
     ...oils.filter((work) => !groups.some((group) => group.series.includes(work.data.series))),
   ];
   return works.map((work) => {
@@ -28,7 +29,15 @@ export async function artworkPaths() {
       .slice(0, 4);
     return {
       params: { slug: work.id },
-      props: { work, previous: siblings[index - 1], next: siblings[index + 1], related },
+      props: {
+        work,
+        previous: siblings[index - 1],
+        next: siblings[index + 1],
+        related,
+        // The other portrait of the same person.
+        grown: pairs.find(({ child }) => child.id === work.id)?.grown,
+        child: pairs.find(({ grown }) => grown.id === work.id)?.child,
+      },
     };
   });
 }

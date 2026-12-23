@@ -5,13 +5,14 @@ order: 3
 heading: "Sanguine"
 contactSubject: "Demande de portrait à la sanguine"
 opener: chloe
+pairs:
+  - { child: quentin-sanguine, grown: quentin, year: 2012 }
+  - { child: clement-sanguine, grown: clement, year: 2011 }
 ---
 
 > « Un enfant est beau lorsqu’il est naturel. »
 
 Avant tout, je cherche à comprendre mon jeune modèle : quels sont ses bonheurs, ses chagrins ? Est-il songeur, rieur ? Puis mon crayon glisse sur la feuille, essayant, trait par trait, patiemment, de capter la sensibilité et la vérité de l’enfant.
-
-Ce portrait sera pour toujours le témoignage fidèle d’un instant de sa vie.
 
 <h2 id="etapes-de-creation">Les étapes de création</h2>
 
@@ -32,6 +33,8 @@ En tant qu’artiste, je suis attentive à vos impressions devant mon travail. S
 <h2 id="tarifs">Tarifs</h2>
 
 Ces prix sont indicatifs. Un devis confirme le montant de votre commande.
+
+Les formats sont dessinés à l’échelle. Le rectangle gris représente une feuille A4.
 
 - Format 30 x 30 cm : 200 € TTC
 - Format 40 x 30 cm : 200 € TTC

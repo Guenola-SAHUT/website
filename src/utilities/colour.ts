@@ -6,7 +6,9 @@
 //   differs from the hue of the accent when the work allows it, so that the accent stands out.
 //   A blue work keeps a blue wall;
 // - `wash`: a light tint for a work on paper, from its skies and its trees when it has some;
-// - `families`: the colour families that cover a visible part of the work, for the gallery.
+// - `families`: the colour families that cover a visible part of the work, for the gallery;
+// - `pale`: a light painting, for example a beach at noon. A deep wall crushes it: its page has
+//   the wash as its ground.
 //
 // The calculation uses the OKLCH colour space. The walls and the washes have a fixed
 // lightness. So white text on every wall and ink text on every wash pass WCAG AA:
@@ -21,6 +23,7 @@ export interface WorkColours {
   wall: string;
   wash: string;
   families: ColourFamily[];
+  pale: boolean;
 }
 
 interface Colour {
@@ -38,6 +41,8 @@ type Point = [number, number, number];
 
 export const wallLightness = 0.33;
 export const washLightness = 0.945;
+// Mean lightness (OKLCH) above which a work is pale.
+const paleLightness = 0.697;
 
 function toLinear(channel: number) {
   const value = channel / 255;
@@ -169,5 +174,6 @@ export async function workColours(image: string): Promise<WorkColours> {
     wall: toHex({ lightness: wallLightness, chroma, hue }),
     wash: toHex({ lightness: washLightness, chroma: 0.03, hue: tint.hue }),
     families: colourFamilies.filter((name) => families.has(name)),
+    pale: points.reduce((sum, [lightness]) => sum + lightness, 0) / points.length > paleLightness,
   };
 }

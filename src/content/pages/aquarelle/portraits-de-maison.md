@@ -1,7 +1,7 @@
 ---
 title: "Aquarelle - Portraits de maison"
 seoTitle: "Portrait de maison à l’aquarelle sur commande"
-description: "Je peins le portrait de votre maison à l’aquarelle d’après vos photos. Formats, tarifs indicatifs et étapes de la commande."
+description: "Votre maison peinte à l’aquarelle, d’après vos photos et vos souvenirs. À partir de 250 €. Formats, tarifs et étapes de la commande."
 order: 1
 heading: "Aquarelle - portraits de maison"
 contactSubject: "Demande de portrait de maison"
@@ -31,6 +31,8 @@ En tant qu’artiste, je suis attentive à vos impressions devant mon travail. S
 <h2 id="tarifs">Tarifs</h2>
 
 Ces prix sont indicatifs. Un devis confirme le montant de votre commande.
+
+Les formats sont dessinés à l’échelle. Le rectangle gris représente une feuille A4.
 
 - 50 x 40 cm : 250 € TTC
 - 50 x 50 cm : 300 € TTC

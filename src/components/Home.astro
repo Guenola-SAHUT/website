@@ -4,6 +4,7 @@ import { getEntry } from 'astro:content';
 import Agenda from './Agenda.astro';
 import ArtworkPicture from './ArtworkPicture.astro';
 import Cartel from './Cartel.astro';
+import CloseUp from './CloseUp.astro';
 import Commissions from './Commissions.astro';
 import Contact from './Contact.astro';
 import Hang from './Hang.astro';
@@ -11,7 +12,7 @@ import Stripes from './Stripes.astro';
 import studio from '../assets/atelier/atelier.jpg';
 import lesson from '../assets/atelier/stages/explications.jpg';
 import table from '../assets/atelier/stages/table-aquarelle.jpg';
-import { artworkAlt, seriesName } from '../utilities/artwork';
+import { artworkAlt, pickWork, seriesName, workTitle } from '../utilities/artwork';
 import { homeWorks } from '../utilities/home';
 import { languageOf, localPath } from '../utilities/language';
 
@@ -31,6 +32,8 @@ const text = {
     allOils: (number: number) => `Voir les ${number} huiles`,
     guarantee: 'Seule l’œuvre correspondant à vos attentes sera facturée.',
     quote: '« Guénola fait presque partie de notre famille : elle est partout sur nos murs ! »',
+    creed: 'Peindre la réalité avec spontanéité, mais sans trop en dire.',
+    seeWork: (title: string) => `Voir « ${title} » en entier`,
     workshops: 'Peindre avec moi',
     hours: 'À l’atelier de Montigny, de 9 h à 18 h, avec le déjeuner partagé offert.',
     programme: 'Le programme des stages',
@@ -49,6 +52,8 @@ const text = {
     allOils: (number: number) => `See all ${number} oil paintings`,
     guarantee: 'You only pay if you are happy with the finished work.',
     quote: '“Guénola is almost part of the family: she is all over our walls!”',
+    creed: 'Painting what I see with spontaneity, without saying too much.',
+    seeWork: (title: string) => `See the whole of “${title}”`,
     workshops: 'Paint with me',
     hours: 'At the studio in Montigny, 9 am to 6 pm. Lunch together is included.',
     programme: 'More about the workshops',
@@ -63,6 +68,8 @@ const text = {
 const { works, stripeWorks, oilWall } = await homeWorks();
 const oils = works.filter((work) => work.data.technique === 'huile');
 const groups = (await getEntry('pages', 'huile/galerie'))?.data.galleryGroups ?? [];
+// The brushwork, with the words of the artist about her way of painting.
+const brushwork = pickWork(oils, ['tomates-confites', 'le-petit-cuisinier', 'place-du-louxor'], (work) => work.data.detail !== undefined);
 const series = groups.filter((group) => oils.some((work) => group.series.includes(work.data.series)));
 const drawing = {
   src: studio,
@@ -125,6 +132,16 @@ const ratio = (work: (typeof works)[number]) => work.data.image.width / work.dat
       </figure>
     </div>
   </section>
+)}
+
+{brushwork && (
+  <figure class="brushwork" style={`--ground: ${brushwork.data.colours.wall}`}>
+    <CloseUp work={brushwork} />
+    <figcaption class="container">
+      <p class="brushwork-words">{text.creed}</p>
+      <a class="link" href={path(`/oeuvres/${brushwork.id}`)}>{text.seeWork(workTitle(brushwork, language))}</a>
+    </figcaption>
+  </figure>
 )}
 
 <section class="section container" aria-labelledby="commander">

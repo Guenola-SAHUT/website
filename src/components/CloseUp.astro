@@ -1,0 +1,31 @@
+---
+// The brushwork of a painting, across the window: a part of the image at its full size.
+// The whole work is always beside it, or one link away.
+import { Picture } from 'astro:assets';
+import { workTitle, type Artwork } from '../utilities/artwork';
+import { languageOf } from '../utilities/language';
+
+interface Props {
+  work: Artwork;
+  // Displayed width of the image, as in the HTML `sizes` attribute.
+  sizes?: string;
+}
+
+// On a telephone the close-up is a square: the image is 1.7 times as wide as the window.
+const { work, sizes = '(min-width: 48rem) 100vw, 170vw' } = Astro.props;
+const title = workTitle(work, languageOf(Astro.currentLocale));
+const alt = languageOf(Astro.currentLocale) === 'fr' ? `Détail du tableau « ${title} » : les coups de pinceau.` : `Detail of the painting “${title}”: the brushwork.`;
+const { detail } = work.data;
+---
+
+{detail && (
+  <Picture
+    class="close-up"
+    src={detail}
+    {alt}
+    formats={['avif', 'webp']}
+    widths={[480, 800, 1100, detail.width].filter((width) => width <= detail.width)}
+    {sizes}
+    loading="lazy"
+  />
+)}

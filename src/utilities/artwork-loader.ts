@@ -5,6 +5,7 @@ import type { Loader } from 'astro/loaders';
 import { z } from 'astro/zod';
 import { parseDocument } from 'yaml';
 import { workColours } from './colour';
+import { closeUp } from './close-up';
 import { preview } from './deployment.mjs';
 
 const techniques = ['huile', 'aquarelle', 'sanguine'] as const;
@@ -17,6 +18,8 @@ export const artworkMetadata = z.object({
   description: z.string().min(1).optional(),
   title_english: z.string().min(1).optional(),
   description_english: z.string().min(1).optional(),
+  // Centre of the close-up, as fractions of the image.
+  detail: z.tuple([z.number().min(0).max(1), z.number().min(0).max(1)]).optional(),
   technique: z.enum(techniques),
   series: catalogueIdentifier,
   size_cm: z.tuple([z.number().positive(), z.number().positive()]).nullable(),
@@ -143,7 +146,11 @@ export function artworkLoader(): Loader {
           const filePath = relative(root, path);
           const image = relative(dirname(path), source);
           const colours = await workColours(source);
-          const data = await parseData({ id, filePath, data: { ...entry.data, image, colours, workingVersion: !published } });
+          const detail = entry.data.detail && await closeUp(source, entry.data.detail, join(root, '.astro/close-ups', `${id}.webp`));
+          const data = await parseData({ id, filePath, data: {
+            ...entry.data, image, colours, workingVersion: !published,
+            detail: detail && relative(dirname(path), detail),
+          } });
           works.set(id, { filePath, data });
         } catch (error) {
           const message = error instanceof Error ? error.message : String(error);

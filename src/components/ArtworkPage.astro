@@ -2,9 +2,12 @@
 // The page of a work: the work on its own wall, its label, and the works of near colours.
 import { getImage } from 'astro:assets';
 import ArtworkPicture from './ArtworkPicture.astro';
+import CloseUp from './CloseUp.astro';
+import Share from './Share.astro';
+import ToScale from './ToScale.astro';
 import Hang from './Hang.astro';
 import Website from '../layouts/Website.astro';
-import { emailLink } from '../utilities/contact';
+import { contactEmail, contactTelephone, contactTelephoneLink, internationalTelephone, paintingLink } from '../utilities/contact';
 import {
   artworkAlt, seriesName, seriesPath, techniqueNames, techniquePlurals, workTitle, type Artwork,
 } from '../utilities/artwork';
@@ -15,9 +18,14 @@ interface Props {
   previous?: Artwork;
   next?: Artwork;
   related: Artwork[];
+  // The other portrait of the same person: later, or as a child. A painting with `child` is
+  // an example of a portrait: the page does not offer it for sale.
+  grown?: Artwork;
+  child?: Artwork;
 }
 
-const { work, previous, next, related } = Astro.props;
+const { work, previous, next, related, grown, child } = Astro.props;
+const counterpart = grown ?? child;
 const { technique, series, size_cm: dimensions, image, colours } = work.data;
 const language = languageOf(Astro.currentLocale);
 const title = workTitle(work, language);
@@ -33,10 +41,12 @@ const text = {
     by: 'de Guénola Sahut, série',
     seriesTitle: `« ${seriesLabel} »`,
     price: 'Demander le prix',
-    subject: `Prix et disponibilité : « ${title} »`,
+    portrait: 'Commander un portrait',
     enlarge: 'Agrandir',
+    telephone: contactTelephone,
     breadcrumb: 'Fil d’Ariane',
     allOils: 'Toutes les huiles',
+    counterpart: grown ? `${title}, jeune homme` : `${title}, enfant`,
     colours: 'Des couleurs voisines',
     others: 'Autres œuvres',
     previous: 'Œuvre précédente',
@@ -55,10 +65,12 @@ const text = {
     by: 'by Guénola Sahut, series',
     seriesTitle: `“${seriesLabel}”`,
     price: 'Ask for the price',
-    subject: `Price and availability: “${work.data.title}”`,
+    portrait: 'Commission a portrait',
     enlarge: 'Enlarge',
+    telephone: internationalTelephone,
     breadcrumb: 'Breadcrumb',
     allOils: 'All the oil paintings',
+    counterpart: grown ? `${title} as a young man` : `${title} as a child`,
     colours: 'Similar colours',
     others: 'Other works',
     previous: 'Previous work',
@@ -69,7 +81,7 @@ const text = {
   },
 }[language];
 const isOil = technique === 'huile';
-const ground = isOil ? { tone: 'wall' as const, colour: colours.wall } : { tone: 'wash' as const, colour: colours.wash };
+const ground = isOil && !colours.pale ? { tone: 'wall' as const, colour: colours.wall } : { tone: 'wash' as const, colour: colours.wash };
 const techniqueName = techniqueNames[language][technique];
 const description = `${title}, ${techniqueName.toLowerCase()} ${text.by} ${text.seriesTitle}.`;
 const preview = await getImage({ src: image, width: Math.min(1200, image.width), format: 'jpeg', quality: 85 });
@@ -113,8 +125,10 @@ const structuredData = [{
         {techniqueName}{dimensions && `, ${formatSize(dimensions, language)}`}
         {title !== work.data.title && <><br />French title: <span lang="fr">{work.data.title}</span></>}
       </p>
-      {isOil ? (
-        <a class="button" href={emailLink(text.subject)}>{text.price}</a>
+      {child ? (
+        <a class="button" href={localPath('/commander', language)}>{text.portrait}</a>
+      ) : isOil ? (
+        <a class="button" href={paintingLink(work.data.title, artworkUrl, language)}>{text.price}</a>
       ) : (
         <a class="button" href={localPath(seriesPath(technique, series), language)}>{text.commissions[series] ?? text.commission}</a>
       )}
@@ -122,6 +136,13 @@ const structuredData = [{
         <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" fill="none" stroke="currentColor" stroke-width="1.75" /></svg>
         {text.enlarge}
       </button>
+      {isOil && !child && (
+        <address class="work-contact">
+          <a href={contactTelephoneLink}>{text.telephone}</a>
+          <a href={`mailto:${contactEmail}`}>{contactEmail}</a>
+        </address>
+      )}
+      <Share />
       <nav aria-label={text.breadcrumb}>
         <ol class="breadcrumb" role="list">
           <li><a href={localPath(isOil ? '/huile/galerie' : `/${technique}`, language)}>{isOil ? text.allOils : techniquePlurals[language][technique]}</a></li>
@@ -131,6 +152,14 @@ const structuredData = [{
     </div>
   </div>
   </div>
+  {work.data.detail && <figure class="work-close-up"><CloseUp {work} /></figure>}
+  {dimensions && isOil && <ToScale {work} />}
+  {counterpart && (
+    <section class="section container" aria-labelledby="autre-portrait">
+      <h2 id="autre-portrait" class="counterpart-heading">{text.counterpart}</h2>
+      <Hang works={[counterpart]} />
+    </section>
+  )}
   {related.length > 0 && (
     <section class="section container" aria-labelledby="couleurs">
       <h2 id="couleurs">{text.colours}</h2>

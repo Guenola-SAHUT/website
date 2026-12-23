@@ -54,6 +54,7 @@ The motif is the stripe: the awnings of her cafés, the deck chairs, the beach t
 | Accent | The liveliest colour of the work | Stripes of the home page, band above the footer |
 | Wall | A deep colour (OKLCH lightness 0.33) in the hue of the shadows of the work | Ground of an oil painting and of a room, with white text |
 | Wash | A light tint (OKLCH lightness 0.945) | Ground of a work on paper, with ink text |
+| Pale | A mean lightness (OKLCH) above 0.697 | The page of a pale oil painting has the wash as its ground: a deep wall crushes it |
 | Families | The colour families that cover a visible part of the work | Choice by colour in the gallery |
 
 The lightness of the walls and of the washes is fixed: every hue passes WCAG AA. `scripts/check-colours.mjs` measures the ratios and fails under 4.5:1.
@@ -76,7 +77,7 @@ A surface sets `--text`, `--quiet`, `--line`, `--action` and `--on-action`. Comp
 - The page is 88 rem wide at most.
 - An opening (`Opener.astro`, and the hero of the home page) has the text on the left and one whole work on the right. The work touches the right edge of the window. Below 60 rem the image comes first.
 - The works are in full rows of equal height (`Hang.astro`). Each work has its own label below it. No work is cropped. A work alone in a row is lower than the window.
-- On `/huile` the series are rooms: panels side by side, without a space between them, each on the wall of its cover. In the gallery a white interval separates the rooms. The boards on white paper close their room (`last` in `galerie.md`).
+- On `/huile` the series are rooms: panels side by side, without a space between them, each on the wall of its cover. In the gallery a white interval separates the rooms. `hang` in `galerie.md` is the order on the wall: a strong work opens the room, a calm one closes it, and two works of the same strong colour are not neighbours. The boards on white paper close their room (`last`).
 - Breakpoints: 48 rem (rows) and 60 rem (columns, navigation).
 
 ## Shapes and depth
@@ -91,6 +92,9 @@ All corners are square. There is no shadow. A work on paper has a line of 1 px a
 - Agenda: one row for each date, with its duration, its price and its own enquiry.
 - Header: the techniques, the workshops and the page about the artist. `/commander` and `/contact` are in the footer only: the pages lead to them with their buttons.
 - Language link: beside the menu, on every page. It opens the same page in the other language.
+- Close-up (`CloseUp.astro`): the brushwork at full size, under the whole work, on the home page with the words of the artist, and for each step of her way of painting on `/huile`. The place is chosen by eye (`detail` in the catalogue). It is the only case where a part of a work stands alone, and the whole work is always beside it or one link away.
+- Diptychs (`Diptychs.astro`): the same person drawn as a child and painted later, on `/sanguine` (`pairs` in `sanguine.md`). The caption gives the first name, the technique and the year that the artist wrote on the drawing.
+- To scale (`ToScale.astro`): a work above a sofa of 2 m, only when its dimensions are known. The formats to order are drawn to scale with an A4 sheet.
 - Contact: the button opens a message with the subject and, for a commission, the questions that the artist needs answered. The address and the telephone number stay visible as text. The footer shows them only on the pages without this part.
 - Vignette: a small drawing of the studio board. Use it only where the subject of the drawing agrees with the text.
 
@@ -100,7 +104,7 @@ The stripes unroll, the pages cross-fade, and the wall changes with the painting
 
 ## Rules
 
-- Show each work whole. Do not use `object-fit: cover` on a work. It is allowed on a photograph of the workshops.
+- Show each work whole. Do not use `object-fit: cover` on a work, except on a close-up. It is allowed on a photograph of the workshops.
 - Do not add a colour that does not come from a painting.
 - Do not put two saturated grounds of the same hue one after the other.
 - Do not state a number of works in the text: the build counts them.
