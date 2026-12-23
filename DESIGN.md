@@ -6,6 +6,7 @@ colors:
   ink: "#1c1a24"
   quiet: "#5b5762"
   rule: "#d9d6dc"
+  blue: "#365f6b"
   madder: "#8a1346"
   lemon: "#f0c02c"
 typography:
@@ -41,7 +42,7 @@ spacing:
 
 ## Overview
 
-The artist is a colourist, and she says it first: "La couleur est au cœur de ma vie". The site has no palette of its own. It takes its colours from the paintings, by measurement. A visitor goes from one painting to another and the room changes colour.
+The artist is a colourist, and she says it first: "La couleur est au cœur de ma vie". Apart from one blue, the site takes its colours from the paintings, by measurement. A visitor goes from one painting to another and the room changes colour.
 
 The motif is the stripe: the awnings of her cafés, the deck chairs, the beach tents of Cabourg.
 
@@ -59,9 +60,11 @@ The motif is the stripe: the awnings of her cafés, the deck chairs, the beach t
 
 The lightness of the walls and of the washes is fixed: every hue passes WCAG AA. `scripts/check-colours.mjs` measures the ratios and fails under 4.5:1.
 
-Two fixed colours come from paintings too:
+Blue `#365f6b` is the brand colour: buttons on light grounds, footer, ground of the icon of the home screen. It keeps the hue of `#88A2AA`, the blue of the logo of 2019, with a lower lightness (OKLCH 0.46): white text has a contrast of 7.0 instead of 2.7.
 
-- Madder `#8a1346`, from the signature in *Fontaine de Provence*: signature, buttons on light grounds, footer.
+Two fixed colours come from paintings:
+
+- Madder `#8a1346`, from the signature in *Fontaine de Provence*: the signature on light grounds only.
 - Lemon `#f0c02c`, from *Citrons et azulejos*: everything about the workshops, the preview notice and the page that is not found.
 
 A surface sets `--text`, `--quiet`, `--line`, `--action` and `--on-action`. Components use only these properties, so they work on every ground.
@@ -105,7 +108,7 @@ The stripes unroll, the pages cross-fade, and the wall changes with the painting
 ## Rules
 
 - Show each work whole. Do not use `object-fit: cover` on a work, except on a close-up. It is allowed on a photograph of the workshops.
-- Do not add a colour that does not come from a painting.
+- Do not add a colour that does not come from a painting. The brand blue is the only exception.
 - Do not put two saturated grounds of the same hue one after the other.
 - Do not state a number of works in the text: the build counts them.
 - Do not write facts that the content, the catalogue or an image does not show.

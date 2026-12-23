@@ -6,7 +6,7 @@ Website of Guénola SAHUT (guenola-sahut.fr), a French painter: static Astro sit
 
 - Keep the URL paths of the former site (`/huile`, `/huile/galerie`, `/aquarelle/portraits-de-maison`, `/aquarelle/portraits-de-vie`, `/aquarelle/villes-et-paysages`, `/sanguine`, `/stages`, `/moi`, `/terms`). GitHub Pages cannot send 301 redirects.
 - Artwork images come from the [oeuvres](https://github.com/Guenola-SAHUT/oeuvres) repository (corrected web sources). Do not add artwork images by hand.
-- The mark is the painted signature of the artist (`src/assets/brand/signature.svg`, master in `identite/signature`), in madder `#8a1346` or in white. The logo of 2019 and the colour `#88A2AA` are not in use.
+- The mark is the painted signature of the artist (`src/assets/brand/signature.svg`, master in `identite/signature`), in madder `#8a1346` or in white. The brand colour is the blue `#365f6b` (buttons, footer, icon ground): it has the hue of `#88A2AA`, the blue of the logo of 2019, which is too light for white text. The logo of 2019 is not in use.
 - The colours of the pages come from the works: `src/utilities/colour.ts` measures them. Do not choose a wall colour by hand.
 - Show each work whole. Do not crop a work with `object-fit: cover` or a fixed frame. The close-ups of `src/components/CloseUp.astro` are the only exception.
 - DNS is on Cloudflare. Mail uses Cloudflare Email Routing: never change the MX or the SPF record.

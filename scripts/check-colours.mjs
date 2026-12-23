@@ -31,11 +31,12 @@ function check(name, first, second) {
   lowest[name] = Math.min(lowest[name] ?? Infinity, ratio);
 }
 
-const [ink, quiet, madder, lemon] = ['ink', 'quiet', 'madder', 'lemon'].map(colour);
+const [ink, quiet, blue, madder, lemon] = ['ink', 'quiet', 'blue', 'madder', 'lemon'].map(colour);
 check('ink on white', ink, '#ffffff');
 check('quiet on white', quiet, '#ffffff');
 check('madder on white', madder, '#ffffff');
-check('quiet white on madder', quietWhite(madder), madder);
+check('blue on white', blue, '#ffffff');
+check('quiet white on blue', quietWhite(blue), blue);
 check('ink on lemon', ink, lemon);
 for (let hue = 0; hue < 360; hue += 5) {
   for (const chroma of [0.045, 0.1]) {
@@ -47,5 +48,6 @@ for (let hue = 0; hue < 360; hue += 5) {
   check('ink on a wash', ink, wash);
   check('quiet on a wash', quiet, wash);
   check('madder on a wash', madder, wash);
+  check('blue on a wash', blue, wash);
 }
 for (const [name, ratio] of Object.entries(lowest)) console.log(`${name}: ${ratio.toFixed(2)}`);

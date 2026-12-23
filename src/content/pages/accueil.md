@@ -4,6 +4,7 @@ description: "Les huiles, aquarelles, sanguines et stages de peinture de Guénol
 order: 0
 heading: "La couleur est au cœur de ma vie"
 stripes:
+  - roses-sur-turquoise
   - le-petit-bistrot-du-marche
   - citrons-et-azulejos
   - chalutier-au-port
@@ -15,7 +16,6 @@ stripes:
   - la-lectrice
   - mer-agitee
   - voiture-traversant-la-foret
-  - transats-rouges-sous-le-pommier
 wall:
   - marche-daix-en-provence
   - tomates-confites
@@ -25,7 +25,7 @@ wall:
   - jardin-cache
   - lattente
   - plage-du-marais-sale
-  - roses-sur-turquoise
+  - cafe-au-store-rouge
 ---
 
 Un lieu lumineux au cœur de la nature. Je travaille ici chaque jour, en bougeant les meubles et les chevalets en fonction des sujets de peinture.

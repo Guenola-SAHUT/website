@@ -4,14 +4,14 @@
  * The pages are white. The colour comes from the works: src/utilities/colour.ts measures a
  * lively accent, a deep wall and a light wash in each image. The accents make the stripes, the
  * walls carry the oil paintings and the washes carry the works on paper. The brand colour is
- * the madder of her signature, in the painting "Fontaine de Provence".
+ * a deep blue with the hue of the former logo. The signature keeps the madder in which it is
+ * painted.
  *
  * This file holds the variables, the base styles and the parts that every page uses. home.css,
  * gallery.css, artwork.css and pages.css hold the other parts.
  *
  * A surface sets --text, --quiet (secondary text), --line (rules) and --action, --on-action
- * (buttons). Text ratios (WCAG 2.2) on white: ink 17.2, quiet 7.0, madder 9.3. White on madder
- * 9.3. scripts/check-colours.mjs checks these values, the walls and the washes.
+ * (buttons). Text ratios (WCAG 2.2) on white: ink 17.2, quiet 7.0, blue 7.0, madder 9.3. scripts/check-colours.mjs checks these values, the walls and the washes.
  */
 
 @font-face {
@@ -43,6 +43,8 @@
   --colour-ink: #1c1a24;
   --colour-quiet: #5b5762;
   --colour-rule: #d9d6dc;
+  /* The hue of #88a2aa, the blue of the logo of 2019, which is too light for white text. */
+  --colour-blue: #365f6b;
   /* The signature in "Fontaine de Provence". */
   --colour-madder: #8a1346;
   /* The lemons of "Citrons et azulejos". */
@@ -71,7 +73,7 @@
   --text: var(--colour-ink);
   --quiet: var(--colour-quiet);
   --line: var(--colour-rule);
-  --action: var(--colour-madder);
+  --action: var(--colour-blue);
   --on-action: #ffffff;
 }
 
@@ -97,7 +99,7 @@
 }
 
 .site-footer {
-  --ground: var(--colour-madder);
+  --ground: var(--colour-blue);
 }
 
 *,
@@ -114,7 +116,7 @@ html {
   -webkit-text-size-adjust: 100%;
   text-size-adjust: 100%;
   scroll-padding-block-start: 5rem;
-  accent-color: var(--colour-madder);
+  accent-color: var(--colour-blue);
 }
 
 body {
