@@ -24,6 +24,7 @@ const { detail } = work.data;
     src={detail}
     {alt}
     formats={['avif', 'webp']}
+    fallbackFormat="jpg"
     widths={[480, 800, 1100, detail.width].filter((width) => width <= detail.width)}
     {sizes}
     loading="lazy"

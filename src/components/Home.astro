@@ -193,12 +193,19 @@ const ratio = (work: (typeof works)[number]) => work.data.image.width / work.dat
 <Contact subject={text.contact} />
 
 <script>
-  // A stripe shows its work on the wall of the opening. The wall takes the colour of the work.
+  // A stripe shows its work on the wall of the opening, and the wall takes the colour of the work.
   // Without this script, the stripe is a link to the page of the work.
+  // The opening also changes by itself, slowly: once through all the paintings, then it rests on
+  // the first one. It waits while the pointer or the focus is on it, and a choice stops it.
+  const pace = 7000;
+  const fade = 1100;
   const stripes = [...document.querySelectorAll<HTMLAnchorElement>('[data-stripe]')];
   const works = [...document.querySelectorAll<HTMLElement>('[data-work]')];
+  const opening = document.querySelector<HTMLElement>('.hero');
   const themeColour = document.querySelector('meta[name="theme-color"]');
   const status = document.querySelector('[data-hero-status]');
+  const pause = document.querySelector<HTMLButtonElement>('[data-pause]');
+  const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
   let requested: string | undefined;
 
   function mark(identifier: string) {
@@ -209,24 +216,71 @@ const ratio = (work: (typeof works)[number]) => work.data.image.width / work.dat
     }
   }
 
-  async function show(identifier: string) {
+  async function show(identifier: string, announce: boolean) {
     const work = works.find(({ dataset }) => dataset.work === identifier);
     const image = work?.querySelector('img');
     if (!work || !image) return;
     requested = identifier;
-    mark(identifier);
     image.loading = 'eager';
     await image.decode().catch(() => {});
     // The visitor chose another stripe while the image was loading.
     if (requested !== identifier) return;
-    const change = () => {
-      for (const other of works) other.hidden = other !== work;
-      document.body.style.setProperty('--ground', work.dataset.wall!);
-      themeColour?.setAttribute('content', work.dataset.wall!);
-      if (status) status.textContent = work.dataset.description!;
-    };
-    if (document.startViewTransition && !matchMedia('(prefers-reduced-motion: reduce)').matches) document.startViewTransition(change);
-    else change();
+    mark(identifier);
+    const before = works.filter((other) => !other.hidden && other !== work);
+    work.hidden = false;
+    document.body.style.setProperty('--ground', work.dataset.wall!);
+    themeColour?.setAttribute('content', work.dataset.wall!);
+    if (announce && status) status.textContent = work.dataset.description!;
+    if (still || before.length === 0) {
+      for (const other of before) other.hidden = true;
+      return;
+    }
+    const options = { duration: announce ? fade / 2 : fade, easing: 'ease-in-out' };
+    work.animate({ opacity: [0, 1] }, options);
+    for (const other of before) {
+      other.animate({ opacity: [1, 0] }, options).finished.catch(() => {}).then(() => {
+        if (requested !== other.dataset.work) other.hidden = true;
+      });
+    }
+  }
+
+  // The automatic change.
+  const reasons = new Set<string>();
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  let position = 0;
+  let running = false;
+
+  function schedule() {
+    clearTimeout(timer);
+    if (running && reasons.size === 0) timer = setTimeout(next, pace);
+  }
+
+  async function next() {
+    position += 1;
+    const last = position >= stripes.length;
+    await show(stripes[last ? 0 : position].dataset.stripe!, false);
+    if (last) {
+      position = 0;
+      run(false);
+    } else schedule();
+  }
+
+  function run(state: boolean) {
+    running = state;
+    if (pause) pause.textContent = state ? pause.dataset.stop! : pause.dataset.play!;
+    schedule();
+  }
+
+  function wait(reason: string, state: boolean) {
+    if (state) reasons.add(reason);
+    else reasons.delete(reason);
+    schedule();
+  }
+
+  function choose(stripe: HTMLAnchorElement) {
+    position = stripes.indexOf(stripe);
+    run(false);
+    show(stripe.dataset.stripe!, true);
   }
 
   for (const stripe of stripes) {
@@ -234,13 +288,28 @@ const ratio = (work: (typeof works)[number]) => work.data.image.width / work.dat
     stripe.addEventListener('click', (event) => {
       if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
       event.preventDefault();
-      show(stripe.dataset.stripe!);
+      choose(stripe);
     });
     stripe.addEventListener('keydown', (event) => {
       if (event.key !== ' ') return;
       event.preventDefault();
-      show(stripe.dataset.stripe!);
+      choose(stripe);
     });
   }
   if (works[0]) mark(works[0].dataset.work!);
+
+  const connection = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection;
+  if (opening && pause && stripes.length > 1 && !still && !connection?.saveData) {
+    pause.dataset.stop = pause.textContent!;
+    pause.hidden = false;
+    pause.addEventListener('click', () => run(!running));
+    const wall = opening.querySelector<HTMLElement>('.hero-works')!;
+    wall.addEventListener('pointerenter', ({ pointerType }) => { if (pointerType === 'mouse') wait('pointer', true); });
+    wall.addEventListener('pointerleave', () => wait('pointer', false));
+    opening.addEventListener('focusin', ({ target }) => { if (target !== pause) wait('focus', true); });
+    opening.addEventListener('focusout', () => wait('focus', false));
+    document.addEventListener('visibilitychange', () => wait('hidden', document.hidden));
+    new IntersectionObserver(([entry]) => wait('away', !entry.isIntersecting), { threshold: 0.4 }).observe(wall);
+    run(true);
+  }
 </script>

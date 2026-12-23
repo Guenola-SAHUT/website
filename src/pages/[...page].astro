@@ -17,6 +17,7 @@ import Prose from '../components/Prose.astro';
 import Share from '../components/Share.astro';
 import Rooms from '../components/Rooms.astro';
 import SeriesLinks from '../components/SeriesLinks.astro';
+import Video from '../components/Video.astro';
 import Workshops from '../components/Workshops.astro';
 import Website from '../layouts/Website.astro';
 import {
@@ -105,13 +106,13 @@ const text = {
     bookByPhone: `Réserver par téléphone : ${contactTelephone}`,
     duringWorkshop: 'Pendant le stage',
     duringWorkshopText: 'Je passe de l’un à l’autre pour vous conseiller.',
-    video: 'Voir un stage de peinture à l’huile en vidéo, sur YouTube',
     guidanceAlt: 'Penchée vers une stagiaire assise devant sa palette, la peintre lui montre un geste, un chiffon à la main.',
     about: 'Peintre, architecte de formation',
     exhibitions: 'J’ai exposé place des Vosges et à la galerie Levasseur à Paris, à la galerie Saint Romain à Rouen et au musée de San Angelo au Texas.',
     seeCareer: 'Mon parcours',
     outdoorsAlt: 'Guénola Sahut assise dans le coffre ouvert de sa voiture, son chevalet posé devant elle dans un champ.',
     planAlt: 'Planche à l’aquarelle de l’atelier de Guénola Sahut : le plan de l’atelier au centre, entouré de vues de l’entrée, de la grande table centrale, du coin ordinateur, des peintures à l’huile, du rangement des couleurs, du jardin, des bibliothèques, d’une lampe-botte, d’une boîte d’aquarelle et d’une perspective sur le jardin, avec des légendes écrites à la main.',
+    videos: 'Vidéos',
     enlargePlan: 'Agrandir le plan pour lire les légendes',
     contact: 'Prise de contact',
   },
@@ -149,13 +150,13 @@ const text = {
     bookByPhone: `Book by telephone: ${internationalTelephone}`,
     duringWorkshop: 'During the workshop',
     duringWorkshopText: 'I come round to give each of you advice.',
-    video: 'Watch an oil painting workshop on YouTube (in French)',
     guidanceAlt: 'Leaning towards a participant who sits in front of her palette, the painter shows her a gesture, a cloth in her hand.',
     about: 'Painter, trained as an architect',
     exhibitions: 'I have shown my work on Place des Vosges and at Galerie Levasseur in Paris, at Galerie Saint Romain in Rouen and at the San Angelo Museum in Texas.',
     seeCareer: 'My biography',
     outdoorsAlt: 'Guénola Sahut sitting in the open boot of her car, her easel in front of her in a field.',
     planAlt: 'Watercolour board of the studio of Guénola Sahut: the floor plan in the centre, surrounded by views of the entrance, the large central table, the computer corner, the oil paintings, the colour storage, the garden, the bookshelves, a lamp made from a boot, a watercolour box and a view towards the garden, with handwritten captions in French.',
+    videos: 'Videos',
     enlargePlan: 'Enlarge the plan to read the captions (in French)',
     contact: 'Contact',
   },
@@ -479,6 +480,7 @@ const townView = kind === 'about'
           {entry?.id === 'sanguine' && <SeriesLinks technique="sanguine" {works} />}
         </section>
       )}
+      {entry?.id === 'aquarelle/portraits-de-vie' && <div class="section container"><div class="video-alone"><Video name="lifePortrait" /></div></div>}
       {pairs.length > 0 && <Diptychs {pairs} />}
       {Content && <div class="container"><Prose part="sections"><Content /></Prose></div>}
     </>
@@ -519,7 +521,7 @@ const townView = kind === 'about'
             </li>
           ))}
         </ul>
-        <p class="section-action"><a class="link" href="https://www.youtube.com/watch?v=nEcaNqY9wtk">{text.video}</a></p>
+        <div class="section-action video-alone"><Video name="workshop" /></div>
       </section>
       {Content && (
         <div class="container">
@@ -576,6 +578,10 @@ const townView = kind === 'about'
           </Prose>
         </div>
       )}
+      <section class="section container videos" aria-label={text.videos}>
+        <Video name="presentation" />
+        <Video name="exhibition" sizes="(min-width: 60rem) 36vw, 100vw" />
+      </section>
       <figure class="studio-plan container">
         <Picture
           src={studioPlan}

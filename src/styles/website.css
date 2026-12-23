@@ -362,6 +362,58 @@ main:not(:has(> :is(.contact, .room, .not-found, .text-page, .work-pagination)))
   cursor: pointer;
 }
 
+/* A video: an image of the site, then the player when the visitor starts it */
+
+.video a {
+  display: block;
+  position: relative;
+  color: #ffffff;
+}
+
+.video :is(a, iframe) {
+  width: 100%;
+  aspect-ratio: 16 / 9;
+}
+
+.video iframe {
+  display: block;
+  border: 0;
+}
+
+.video img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.video svg {
+  position: absolute;
+  inset: auto auto 1.25rem 1.25rem;
+  width: clamp(3.25rem, 7vw, 5rem);
+  padding: 0.35rem;
+  background: var(--colour-blue);
+  fill: currentColor;
+}
+
+.video a:hover svg {
+  background: var(--colour-ink);
+}
+
+.video figcaption {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 0.7rem;
+  padding-block-start: 0.6rem;
+}
+
+.video strong {
+  font-weight: 650;
+}
+
+.video figcaption span {
+  color: var(--quiet);
+}
+
 /* The label of a work, as on a museum wall */
 
 .cartel {
@@ -784,10 +836,33 @@ body:has(.contact) .site-footer address a {
   }
 }
 
-/* Motion, only for visitors who accept it: the pages cross-fade. */
+/* Motion, only for visitors who accept it: the pages cross-fade, and a painting moves from its
+   place in a list to its own page. */
 @media (prefers-reduced-motion: no-preference) {
   @view-transition {
     navigation: auto;
+  }
+
+  ::view-transition-group(work) {
+    animation-duration: 0.55s;
+    animation-timing-function: var(--ease-out);
+  }
+
+  /* The signature of the footer signs itself. */
+  .signed[data-sign="waiting"] mask path,
+  .signed[data-sign="signing"] mask path {
+    stroke-dasharray: 1 1.1;
+    stroke-dashoffset: 1.01;
+  }
+
+  .signed[data-sign="signing"] mask path {
+    animation: sign var(--duration) var(--start) ease-in-out forwards;
+  }
+
+  @keyframes sign {
+    to {
+      stroke-dashoffset: 0;
+    }
   }
 }
 

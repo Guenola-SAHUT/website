@@ -478,3 +478,31 @@
     width: min(70%, min(78svh, 38rem) * var(--ratio));
   }
 }
+
+@media (prefers-reduced-motion: no-preference) {
+  .diptych[data-diptych="child"] :is(.diptych-works a:last-child, .diptych-text p:last-child) {
+    opacity: 0;
+  }
+
+  .diptych[data-diptych="grown"] :is(.diptych-works a:last-child, .diptych-text p:last-child) {
+    transition: opacity 2.2s ease-in-out 0.9s;
+  }
+}
+
+/* Two videos side by side */
+
+.videos {
+  display: grid;
+  gap: 2rem clamp(1.25rem, 2.5vw, 2.25rem);
+}
+
+@media (min-width: 60rem) {
+  .videos {
+    grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr);
+    align-items: end;
+  }
+
+  .video-alone {
+    max-width: 62rem;
+  }
+}

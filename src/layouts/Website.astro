@@ -1,6 +1,7 @@
 ---
 import { getCollection } from 'astro:content';
 import Signature from '../components/Signature.astro';
+import SignedSignature from '../components/SignedSignature.astro';
 import { contactEmail, contactTelephone, contactTelephoneLink, instagram, internationalTelephone, pinterest } from '../utilities/contact';
 import { getArtwork } from '../utilities/artwork';
 import { frenchPath, languageOf, localPath, type Language } from '../utilities/language';
@@ -199,7 +200,7 @@ const band = spectrum.map((colour, index) =>
     {spectrum.length > 0 && <div class="spectrum" aria-hidden="true" style={`background-image: linear-gradient(to right, ${band})`} />}
     <footer class="site-footer">
       <div class="container site-footer-content">
-        <a class="footer-brand" href={home} aria-label={text.home}><Signature /></a>
+        <a class="footer-brand" href={home} aria-label={text.home}><SignedSignature /></a>
         <address>
           <span>{text.painter}</span>
           <a href={`mailto:${contactEmail}`}>{contactEmail}</a>
@@ -220,6 +221,42 @@ const band = spectrum.map((colour, index) =>
         </nav>
       </div>
     </footer>
+    <script is:inline>
+      // From a list to the page of a work, and back: the same painting moves from one page to the
+      // other. The browser needs the same name on the image of each page. A browser without
+      // transitions between pages ignores this.
+      (() => {
+        const name = (image, value) => { if (image) image.style.viewTransitionName = value; };
+        const visible = (image) => {
+          const box = image?.getBoundingClientRect();
+          return box && box.width > 0 && box.bottom > 0 && box.top < innerHeight;
+        };
+        const imageOf = (address) => {
+          const { pathname } = new URL(address);
+          for (const link of document.querySelectorAll('main a[href]')) {
+            if (link.pathname !== pathname) continue;
+            const image = link.querySelector('img');
+            if (visible(image)) return image;
+          }
+          return null;
+        };
+        const main = () => document.querySelector('.work-figure img');
+        addEventListener('pageswap', ({ viewTransition, activation }) => {
+          if (!viewTransition || !activation?.entry?.url) return;
+          const image = imageOf(activation.entry.url);
+          name(main(), image ? 'none' : 'work');
+          name(image, 'work');
+        });
+        addEventListener('pagereveal', async ({ viewTransition }) => {
+          const from = globalThis.navigation?.activation?.from?.url;
+          if (!viewTransition || !from) return;
+          const image = main() ?? imageOf(from);
+          name(image, 'work');
+          await viewTransition.finished.catch(() => {});
+          name(image, '');
+        });
+      })();
+    </script>
     <script is:inline>
       // Menu of small screens: the button opens and closes the navigation. Without this
       // script the button stays hidden and the navigation is always visible.

@@ -29,7 +29,7 @@ const ratio = (work: Artwork) => work.data.image.width / work.data.image.height;
 <section class="section container diptychs" aria-labelledby="le-temps-qui-passe">
   <h2 id="le-temps-qui-passe">{text.heading}</h2>
   {pairs.map(({ child, grown, year }) => (
-    <article class="diptych">
+    <article class="diptych" data-diptych>
       <div class="diptych-works" style={`--ratio: ${(ratio(child) + ratio(grown)).toFixed(4)}`}>
         {[child, grown].map((work) => (
           <a href={localPath(`/oeuvres/${work.id}`, language)} style={`flex: ${ratio(work).toFixed(4)} 1 0`} aria-label={`${workTitle(work, language)}, ${techniqueNames[language][work.data.technique].toLowerCase()}`}>
@@ -46,3 +46,21 @@ const ratio = (work: Artwork) => work.data.image.width / work.data.image.height;
   ))}
   <p class="diptych-words">{text.words}</p>
 </section>
+<script>
+  // The drawing of the child comes first. The young man appears beside it a moment later.
+  if (!matchMedia('(prefers-reduced-motion: reduce)').matches && 'IntersectionObserver' in window) {
+    const observer = new IntersectionObserver((entries) => {
+      for (const { target, isIntersecting } of entries) {
+        if (!isIntersecting) continue;
+        (target as HTMLElement).dataset.diptych = 'grown';
+        observer.unobserve(target);
+      }
+    }, { threshold: 0.55 });
+    for (const diptych of document.querySelectorAll<HTMLElement>('[data-diptych]')) {
+      // Already on the screen when the page opens: it stays as it is.
+      if (diptych.getBoundingClientRect().top < innerHeight * 0.5) continue;
+      diptych.dataset.diptych = 'child';
+      observer.observe(diptych);
+    }
+  }
+</script>

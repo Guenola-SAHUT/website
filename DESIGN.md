@@ -98,12 +98,21 @@ All corners are square. There is no shadow. A work on paper has a line of 1 px a
 - Close-up (`CloseUp.astro`): the brushwork at full size, under the whole work, on the home page with the words of the artist, and for each step of her way of painting on `/huile`. The place is chosen by eye (`detail` in the catalogue). It is the only case where a part of a work stands alone, and the whole work is always beside it or one link away.
 - Diptychs (`Diptychs.astro`): the same person drawn as a child and painted later, on `/sanguine` (`pairs` in `sanguine.md`). The caption gives the first name, the technique and the year that the artist wrote on the drawing.
 - To scale (`ToScale.astro`): a work above a sofa of 2 m, only when its dimensions are known. The formats to order are drawn to scale with an A4 sheet.
+- Video (`Video.astro`): an image of the site with a play mark. The player of YouTube comes only when the visitor starts the video, so the pages load nothing from another site.
 - Contact: the button opens a message with the subject and, for a commission, the questions that the artist needs answered. The address and the telephone number stay visible as text. The footer shows them only on the pages without this part.
 - Vignette: a small drawing of the studio board. Use it only where the subject of the drawing agrees with the text. The site uses four: the paint box and the oil tubes beside the materials of the workshops, the painter at her desk in the contact part, and the sign on the page that is not found. They take the place of icons: do not add an icon set.
 
 ## Motion
 
-The stripes unroll, the pages cross-fade, and the wall changes with the painting. Nothing moves on scroll. `prefers-reduced-motion` stops all of it.
+Each motion says something about the work of the artist. There is no other one: no text that slides in on scroll, no parallax.
+
+- The stripes unroll once when the home page opens.
+- The opening of the home page goes once through the paintings, one every 7 seconds, and the wall changes with the painting. It waits under the pointer, a choice stops it, and a button pauses it.
+- A painting moves from its place in a list to its own page, and back (view transitions between pages).
+- On `/sanguine` the drawing of the child is there first. The young man appears beside it.
+- The signature of the footer signs itself, stroke after stroke, in the order of the hand (`SignedSignature.astro`).
+
+`prefers-reduced-motion` stops all of it. Without JavaScript everything is visible from the start.
 
 ## Rules
 

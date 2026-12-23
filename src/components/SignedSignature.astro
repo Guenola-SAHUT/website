@@ -1,0 +1,42 @@
+---
+// The signature at the end of a page: it signs itself when it comes into view, stroke after
+// stroke, as the artist ends a canvas. A mask along the centre line of each stroke uncovers its
+// shape. Without the script, or without motion, the signature is there from the start.
+// The strokes come from the identite repository (signature/gestes.json).
+import signature from '../assets/brand/gestes.json';
+
+// Units per second, and the time that the brush is in the air between two strokes.
+const speed = 2300;
+const lift = 0.07;
+let time = 0.25;
+const strokes = signature.strokes.map((stroke) => {
+  const duration = Math.max(stroke.length / speed, 0.1);
+  const start = time;
+  time += duration + lift;
+  return { ...stroke, start, duration };
+});
+---
+
+<span class="signature signed" aria-hidden="true" data-sign>
+  <svg viewBox={`0 0 ${signature.width} ${signature.height}`} fill="currentColor">
+    <defs>
+      {strokes.map(({ line, width, start, duration }, index) => (
+        <mask id={`geste-${index}`} maskUnits="userSpaceOnUse" x="-20" y="-20" width={signature.width + 40} height={signature.height + 40}>
+          <path d={line} pathLength="1" fill="none" stroke="#fff" stroke-width={width} style={`--start: ${start.toFixed(2)}s; --duration: ${duration.toFixed(2)}s`} />
+        </mask>
+      ))}
+    </defs>
+    {strokes.map(({ shape }, index) => <path d={shape} mask={`url(#geste-${index})`} />)}
+  </svg>
+</span>
+<script>
+  const signature = document.querySelector<HTMLElement>('[data-sign]');
+  if (signature && !matchMedia('(prefers-reduced-motion: reduce)').matches && 'IntersectionObserver' in window) {
+    signature.dataset.sign = 'waiting';
+    new IntersectionObserver((entries, observer) => {
+      if (!entries.some(({ isIntersecting }) => isIntersecting)) return;
+      signature.dataset.sign = 'signing';
+      observer.disconnect();
+    }, { threshold: 0.6 }).observe(signature);
+  }
+</script>

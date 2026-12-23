@@ -10,6 +10,9 @@ interface Props {
 
 const { works } = Astro.props;
 const language = languageOf(Astro.currentLocale);
+const text = language === 'fr'
+  ? { hint: 'Choisissez une couleur', pause: 'Pause', play: 'Reprendre' }
+  : { hint: 'Pick a colour', pause: 'Pause', play: 'Resume' };
 ---
 
 <div class="stripes" role="group" aria-labelledby="choisir-une-couleur">
@@ -22,5 +25,8 @@ const language = languageOf(Astro.currentLocale);
       </li>
     ))}
   </ul>
-  <p id="choisir-une-couleur" class="stripes-hint">{language === 'fr' ? 'Choisissez une couleur, le tableau change.' : 'Pick a colour to change the painting.'}</p>
+  <div class="stripes-foot">
+    <p id="choisir-une-couleur" class="stripes-hint">{text.hint}</p>
+    <button type="button" class="stripes-pause" data-pause data-play={text.play} hidden>{text.pause}</button>
+  </div>
 </div>

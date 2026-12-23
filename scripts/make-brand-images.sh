@@ -13,6 +13,7 @@ mkdir -p "$scratch" "$root/public/brand" "$root/src/assets/brand"
 trap 'rm -rf "$scratch"' EXIT
 
 cp "$identity/signature.svg" "$root/src/assets/brand/signature.svg"
+cp "$identity/gestes.json" "$root/src/assets/brand/gestes.json"
 cp "$identity/icone.svg" "$root/public/favicon.svg"
 
 # The browser tab has the stripes. The home screen of a telephone has the signature too.
