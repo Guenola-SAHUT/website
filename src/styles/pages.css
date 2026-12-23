@@ -311,8 +311,11 @@
   gap: 1.5rem clamp(2rem, 5vw, 5rem);
 }
 
+/* She tells her story: the text is larger than a practical text. */
 .prose-chapter-text p {
-  max-width: var(--text-width);
+  max-width: 34rem;
+  font-size: clamp(1.1875rem, 1.1rem + 0.35vw, 1.375rem);
+  line-height: 1.5;
 }
 
 :is(.chapter-work, .workshop-work) {
@@ -329,9 +332,8 @@
 
 @media (min-width: 60rem) {
   .prose-chapter {
-    grid-template-columns: minmax(0, var(--text-width)) minmax(0, 32rem);
-    justify-content: space-between;
-    align-items: start;
+    grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+    align-items: center;
   }
 
   .prose-chapter > :first-child {
@@ -466,16 +468,20 @@
   text-wrap: balance;
 }
 
+/* One person fills the window. The two works stay lower than it, so the eye holds both. */
 @media (min-width: 60rem) {
-  .diptych {
-    display: flex;
-    align-items: end;
-    gap: clamp(2rem, 4vw, 4rem);
+  .diptych-works {
+    width: min(100%, max(30rem, 82svh) * var(--ratio));
   }
 
-  .diptych-works {
-    flex: none;
-    width: min(70%, min(78svh, 38rem) * var(--ratio));
+  .diptych-text {
+    display: flex;
+    align-items: baseline;
+    gap: 0.35rem 1.5rem;
+  }
+
+  .diptych-text h3 {
+    margin-block-end: 0;
   }
 }
 
@@ -489,7 +495,12 @@
   }
 }
 
-/* Two videos side by side */
+/* The film of the artist. Beside it, the places where she showed her work, and an exhibition. */
+
+.video-exhibition > p {
+  max-width: 28rem;
+  margin-block-end: 1.5rem;
+}
 
 .videos {
   display: grid;

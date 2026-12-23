@@ -5,7 +5,7 @@ description: "Votre maison peinte à l’aquarelle, d’après vos photos et vos
 order: 1
 heading: "Aquarelle - portraits de maison"
 contactSubject: "Demande de portrait de maison"
-opener: ile-dyeu
+opener: maison-de-famille
 ---
 
 Je peins le portrait de votre maison à l’aquarelle, d’après vos photos et vos souvenirs.

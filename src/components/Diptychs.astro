@@ -33,7 +33,7 @@ const ratio = (work: Artwork) => work.data.image.width / work.data.image.height;
       <div class="diptych-works" style={`--ratio: ${(ratio(child) + ratio(grown)).toFixed(4)}`}>
         {[child, grown].map((work) => (
           <a href={localPath(`/oeuvres/${work.id}`, language)} style={`flex: ${ratio(work).toFixed(4)} 1 0`} aria-label={`${workTitle(work, language)}, ${techniqueNames[language][work.data.technique].toLowerCase()}`}>
-            <ArtworkPicture {work} sizes={`(min-width: 60rem) ${Math.round(ratio(work) * 37)}rem, ${Math.round((ratio(work) / (ratio(child) + ratio(grown))) * 100)}vw`} decorative />
+            <ArtworkPicture {work} sizes={`${Math.round((ratio(work) / (ratio(child) + ratio(grown))) * 100)}vw`} decorative />
           </a>
         ))}
       </div>

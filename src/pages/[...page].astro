@@ -550,7 +550,7 @@ const townView = kind === 'about'
   {kind === 'about' && (
     <>
       <Opener heading={heading} note={text.about} ratio={outdoors.width / outdoors.height}>
-        <p>{text.exhibitions}</p>
+        <p class="lead">{excerpt(page?.body)}</p>
         <p class="actions"><a class="link" href="#parcours">{text.seeCareer}</a></p>
         <Picture
           slot="figure"
@@ -565,22 +565,25 @@ const townView = kind === 'about'
       </Opener>
       {Content && (
         <div class="container">
-          <Prose part="introduction">
+          <Prose part="introduction" from={1}>
             <Content />
             {townView && (
-              <a slot="chapter-0" class="chapter-work" href={path(`/oeuvres/${townView.id}`)}>
+              <a slot="chapter-1" class="chapter-work" href={path(`/oeuvres/${townView.id}`)}>
                 <ArtworkPicture work={townView} sizes="(min-width: 60rem) 50vw, 100vw" decorative />
                 <Cartel work={townView} />
               </a>
             )}
-            <AboutPhotograph slot="chapter-2" name="garden" />
-            <AboutPhotograph slot="chapter-4" name="brittany" />
+            <AboutPhotograph slot="chapter-3" name="garden" />
+            <AboutPhotograph slot="chapter-5" name="brittany" />
           </Prose>
         </div>
       )}
       <section class="section container videos" aria-label={text.videos}>
         <Video name="presentation" />
-        <Video name="exhibition" sizes="(min-width: 60rem) 36vw, 100vw" />
+        <div class="video-exhibition">
+          <p>{text.exhibitions}</p>
+          <Video name="exhibition" sizes="(min-width: 60rem) 36vw, 100vw" />
+        </div>
       </section>
       <figure class="studio-plan container">
         <Picture

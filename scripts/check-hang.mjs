@@ -26,3 +26,10 @@ for (const count of [1, 2, 3, 9, 75]) {
     assert.ok(Math.abs(row.reduce((sum, { part }) => sum + part, 0) - 1) < 1e-6);
   }
 }
+
+// On a telephone, no work is narrower than the smallest part of its row.
+for (const count of [1, 2, 3, 9, 75]) {
+  const rows = hangRows(ratios.slice(0, count), 1.5, 2, 0.3);
+  assert.equal(rows.length, count);
+  assert.ok(rows.every(({ part }) => part >= 0.3 - 1e-6));
+}

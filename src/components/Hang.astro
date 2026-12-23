@@ -19,7 +19,7 @@ interface Props {
 const { works, row = 3.3, narrowRow = 1.5, eager = 0 } = Astro.props;
 const ratios = works.map(({ data: { image } }) => image.width / image.height);
 const wide = hangRows(ratios, row, 5);
-const narrow = hangRows(ratios, narrowRow, 2);
+const narrow = hangRows(ratios, narrowRow, 2, 0.3);
 const language = languageOf(Astro.currentLocale);
 const wall = 'min(100vw - 2 * clamp(1rem, 4vw, 3.25rem), 88rem)';
 ---

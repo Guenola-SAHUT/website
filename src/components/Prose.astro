@@ -21,9 +21,11 @@ import { DomUtils, parseDocument } from 'htmlparser2';
 
 interface Props {
   part?: 'introduction' | 'sections';
+  // Number of elements at the start of the introduction that the page shows in another place.
+  from?: number;
 }
 
-const { part } = Astro.props;
+const { part, from = 0 } = Astro.props;
 const termSections = new Set(['tarifs', 'parcours']);
 const attribution = /^[^«»]+ - \d{4}$/;
 const term = /^(\s*)(\S.*?)[\s ]: ([\s\S]*)$/;
@@ -140,6 +142,7 @@ function withChapters(content: ChildNode[]) {
   const output: ChildNode[] = [];
   let text: ChildNode[] | undefined;
   content.forEach((node, index) => {
+    if (index < from) return;
     const figure = chapters.get(index);
     if (figure) {
       text = [];

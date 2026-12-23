@@ -28,6 +28,8 @@ interface HangOptions {
   direction: 'columns' | 'rows';
   // Largest number of works in one group.
   maxGroup?: number;
+  // Smallest part of a row that a work can take. A work that would be narrower gets another row.
+  minPart?: number;
 }
 
 function layout(ratios: number[], sizes: number[], gap: number, direction: HangOptions['direction']): HangLayout {
@@ -87,7 +89,7 @@ function groupSpans(ratios: number[], { aspect, gap, direction, maxGroup = 2 }: 
 // deviation from the mean span. Compare those partitions using their actual
 // wall proportions and the range of artwork sizes.
 export function hang(ratios: number[], options: HangOptions): HangLayout {
-  const { aspect, gap, direction, maxGroup = 2 } = options;
+  const { aspect, gap, direction, maxGroup = 2, minPart = 0 } = options;
   const count = ratios.length;
   if (count === 0) return { aspect, boxes: [] };
 
@@ -113,6 +115,8 @@ export function hang(ratios: number[], options: HangOptions): HangLayout {
       for (let end = firstEnd; end <= lastEnd; end += 1) {
         for (let size = 1; size <= Math.min(end, maxGroup); size += 1) {
           const start = end - size;
+          const group = ratios.slice(start, end);
+          if (Math.min(...group) < minPart * group.reduce((sum, ratio) => sum + ratio, 0)) continue;
           const cost = costs[start] + (spans[start][size - 1] - mean) ** 2;
           if (cost < next[end]) {
             next[end] = cost;
@@ -123,6 +127,9 @@ export function hang(ratios: number[], options: HangOptions): HangLayout {
       steps.push(sizes);
       costs = next;
     }
+
+    // No partition respects the smallest part with this number of groups.
+    if (costs[count] === Infinity) continue;
 
     let end = count;
     const sizes = steps.reverse().map((step) => {
@@ -149,10 +156,10 @@ export interface HangRow {
 }
 
 // Splits the works in full rows. `row` is the wanted proportion of a row (width / height).
-export function hangRows(ratios: number[], row: number, maxGroup: number): HangRow[] {
+export function hangRows(ratios: number[], row: number, maxGroup: number, minPart = 0): HangRow[] {
   const sum = ratios.reduce((total, ratio) => total + ratio, 0);
   const rows = Math.max(1, Math.round(sum / row));
-  const { boxes } = hang(ratios, { aspect: sum / rows ** 2, gap: 0, direction: 'rows', maxGroup });
+  const { boxes } = hang(ratios, { aspect: sum / rows ** 2, gap: 0, direction: 'rows', maxGroup, minPart });
   const groups: number[][] = [];
   for (const box of boxes) {
     if (box.x === 0) groups.push([]);

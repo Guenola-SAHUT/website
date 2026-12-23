@@ -103,14 +103,14 @@ const ratio = (work: (typeof works)[number]) => work.data.image.width / work.dat
             data-description={artworkAlt(work, language)}
             hidden={index > 0}
           >
-            <ArtworkPicture {work} sizes={`(min-width: 60rem) min(56vw, max(23.5rem, 100svh - 17.5rem) * ${ratio(work).toFixed(3)}), min(100vw, 54svh * ${ratio(work).toFixed(3)})`} priority={index === 0} decorative />
+            <ArtworkPicture {work} sizes={`(min-width: 60rem) min(50vw, max(23.5rem, 100svh - 15.5rem) * ${ratio(work).toFixed(3)}), min(100vw, 54svh * ${ratio(work).toFixed(3)})`} priority={index === 0} decorative />
             <Cartel {work} />
           </a>
         ))}
         <p class="visually-hidden" role="status" data-hero-status></p>
       </div>
     ) : (
-      <div class="hero-works"><Picture {...drawing} loading="eager" sizes="(min-width: 60rem) 56vw, 100vw" /></div>
+      <div class="hero-works"><Picture {...drawing} loading="eager" sizes="(min-width: 60rem) 54vw, 100vw" /></div>
     )}
   </div>
 </section>
@@ -125,7 +125,7 @@ const ratio = (work: (typeof works)[number]) => work.data.image.width / work.dat
     </div>
     <Hang works={oilWall} />
     <div class="section-action home-oils-end">
-      <a class="link" href={path('/huile/galerie')}>{text.allOils(oils.length)}</a>
+      <a class="button" href={path('/huile/galerie')}>{text.allOils(oils.length)}</a>
       <figure>
         <blockquote><p>{text.quote}</p></blockquote>
         <figcaption>Florence G., 2025</figcaption>
